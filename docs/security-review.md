@@ -2,6 +2,8 @@
 
 This is an internal self-review performed during development. **It is not a substitute for an independent third-party security audit.** Commercial release requires external review of the Rust core, platform bridges, and release artifacts.
 
+**Naming note:** PixlGuard's encryption suite is branded **QuillSeal-256** (see [`quillseal.md`](quillseal.md)). That is a display name for the existing Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction; no primitives, format identifiers or cryptographic code changed, and the branding implies no novelty, audit or independent validation.
+
 ## 1. Review scope
 
 - `rust/crates/crypto`: Argon2id, HKDF-SHA256, XChaCha20-Poly1305, key wrap/unwrap, CSPRNG IDs, zeroization, AAD encoding.

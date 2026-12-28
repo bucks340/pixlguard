@@ -23,13 +23,15 @@
   // Non-secret configuration. Secrets (LICENSE_SIGNING_KEY) are set with
   // `wrangler secret put` and never committed.
   //
-  // To open sales after the independent security audit is complete:
-  //   1. Set LTC_ADDRESS to the receiving Litecoin wallet (bech32, ltc1...).
-  //   2. Apply migrations and set the LICENSE_SIGNING_KEY secret.
+  // LTC_ADDRESS is the PixlGuard receiving wallet (mainnet, lowercase bech32).
+  // Sales stay closed until the independent security audit is complete and the
+  // apps can accept license keys. To open sales after that:
+  //   1. Confirm the LICENSE_SIGNING_KEY secret matches LICENSE_PUBLIC_KEY.
+  //   2. Run one small real test payment end-to-end (see docs/licensing.md).
   //   3. Flip SALES_OPEN to "true" and redeploy.
   "vars": {
     "SALES_OPEN": "false",
-    "LTC_ADDRESS": "",
+    "LTC_ADDRESS": "ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0",
     "PRICE_EUR_CENTS": "500",
     "MAX_DEVICES": "10",
     "QUOTE_MINUTES": "30",

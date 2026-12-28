@@ -168,3 +168,5 @@ Open **Security & integrity** from the Explorer sidebar or a vault's menu (unloc
 ## 10. Security expectations
 
 PixlGuard protects vault data at rest. It does not protect against malware, keyloggers, a compromised operating system, memory forensics, or someone using your already-unlocked device. Keep your operating system updated, use full-disk encryption and a screen lock, and lock vaults when you step away. See `docs/threat-model.md`.
+
+PixlGuard calls its encryption suite **QuillSeal-256** — the name shown in the app (vault cards, Create vault, Security & integrity, Settings → About). It is a name for a construction built from standard primitives — Argon2id (password key derivation), HKDF-SHA256 (subkeys) and XChaCha20-Poly1305 (authenticated encryption) — not a new cipher, and it has not been independently audited yet. See `docs/quillseal.md`.

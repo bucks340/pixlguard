@@ -237,3 +237,35 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - No real-money live transaction was made (sales closed; no wallet configured). Chain API parsing was verified against the live Litecoin Space API; full tx-confirmation flow was tested with the mock upstream.
 - No cleanup job for old/abandoned orders; no admin dashboard (manual D1 operations only); single chain API provider (no second-explorer cross-check yet).
 - Paid launch, tax/VAT/refund terms and seller identity remain gated on the independent security audit and parent/guardian seller setup.
+
+## 11. QuillSeal-256 naming & beta 2 pass (2026-12-28, final pass)
+
+### Naming
+
+- PixlGuard's encryption suite is now branded **QuillSeal-256** — a display name for the existing Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305 construction (not a new cipher, not an audit claim). Terminology and usage rules: [`quillseal.md`](quillseal.md). No format identifiers changed (`pixlguard-vault` v1, suite `xchacha20poly1305`/`0x01`); no Rust or cryptographic code changed.
+- **App:** new constants file `lib/core/brand/quillseal.dart`. UI strings updated in the Dashboard vault card (`QuillSeal-256 · Argon2id`), Explorer status bar (`ENCRYPTED IN MEMORY · QUILLSEAL-256`), Create vault footer (`Protected with QuillSeal-256 · Argon2id + XChaCha20-Poly1305`), Security & integrity Cipher suite (`QuillSeal-256 · XChaCha20-Poly1305 · 256-bit key · 192-bit nonce`) and Master password description, and Settings → About (`Encryption: QuillSeal-256 · XChaCha20-Poly1305 · HKDF-SHA256`, description “sealed with QuillSeal-256”). Argon2id derivation progress messages stay as they are.
+- **Version/build:** bumped to build 2 — `pubspec.yaml` `0.1.0+2`, `appBuild = '2'` (Settings shows `0.1.0 beta (build 2)`), Android `versionCode` 2 / `versionName` 0.1.0.
+- **Website:** landing hero archive plate (`Cipher: QuillSeal-256`), Rust-core architecture node, new spec-table row “Encryption suite”, audit box, FAQ “What is QuillSeal-256?”, download intro/fine print; security dossier meta description, design rule (“Only established primitives — named QuillSeal-256”), Passwords and keys intro, stamp `v0.1.0-beta.2` and status copy. Download section now points at `v0.1.0-beta.2` assets/checksums; no `beta.1` references remain on the live homepage.
+- **Docs:** new [`quillseal.md`](quillseal.md); naming notes added to README, user guide, vault format, architecture, threat model, security self-review, development notes and website README.
+
+### Checks & artifacts (beta 2)
+
+- `flutter analyze`: **No issues found**; `flutter test`: **26 passed**. Rust unchanged since §1 (52 tests, fmt/clippy clean).
+- Rebuilt release artifacts (staged in `..\pixlguard-release\v0.1.0-beta.2\`):
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.0-beta.2-windows-x64.zip` | 15,788,271 | `7e40936e09f38b24722afdc916db71b61f879f2f135b3ae2e6dd80daba10f2ab` |
+| `PixlGuard-0.1.0-beta.2-android.apk` | 70,861,623 | `f524380a3f810c1b305eedb03b6fe1b661c1554e85a05e583e930644c96266e1` |
+| `SHA256SUMS.txt` | 208 | `f083bac212e296b6dca41c5164dbd58c8168747e4a35ff7d0c2f6f6d50eb4c5f` |
+
+- Windows EXE metadata: CompanyName=Infinitepixelworks, ProductName=PixlGuard, FileVersion=0.1.0+2; release launched (window title PixlGuard) and app data cleaned afterwards.
+- Android APK: `aapt2` badging `versionCode='2'`, `versionName='0.1.0'`, package `com.infinitepixelworks.pixlguard`; `apksigner verify --print-certs`: **Verifies**, APK Signature Scheme v2 **true**, signer certificate SHA-256 `349303c4…8f21` (same permanent release key, so beta 2 installs in place over beta 1).
+- GitHub prerelease **v0.1.0-beta.2** (“PixlGuard 0.1.0 beta 2 — QuillSeal naming”) published with the three assets; API digests match the local hashes; the beta.1 release remains available. `CHANGELOG.md` updated in the public repo.
+- **Website:** `LTC_ADDRESS` set to `ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0` (the owner's own Litecoin address — no other wallet configured), `SALES_OPEN` remains `false`; deployed version **`1274dc18-84d5-4786-bde4-87ac37e4cfaf`**. `npm test` 15 passed (Worker code unchanged; config-only change).
+- Live checks: `GET /api/status` → `200`, `sales_open:false`, `sales_flag_open:false`, `payment_configured:true`; `POST /api/orders` → `503 SALES_CLOSED`; `/license` still shows “Licenses are not on sale yet.”; beta.2 ZIP/APK/SHA256SUMS URLs return `200` with the expected sizes (15,788,271 / 70,861,623 / 208); live homepage contains the beta.2 links, both new hashes, 7 QuillSeal mentions and zero beta.1 references; `/security` has 5 QuillSeal mentions and the beta.2 stamp; headless Chrome on `/` reported no console errors and the download-section screenshot was reviewed.
+
+### Remaining limitations
+
+- Beta 2 carries the same pre-audit limitations as beta 1: no independent audit, unsigned Windows build, local-clock beta expiry, no emulator re-run after beta gating.
+- Sales remain closed (`SALES_OPEN=false`); app-side license key entry/offline certificate verification is still not implemented; no real-money LTC payment has been tested yet.

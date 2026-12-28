@@ -2,7 +2,7 @@
 
 This document describes the paid-release licence system that lives in the website Worker (`website/src/`): **€5 one-time, up to 10 devices per key, paid in Litecoin (LTC) on-chain to the receiving wallet, no accounts and no email**.
 
-> **Current status: built, tested and deployed in sales-closed mode.** `SALES_OPEN` is `false` and `LTC_ADDRESS` is empty in production, so `/license` shows “Licenses are not on sale yet.” Sales must only be opened after the independent security audit is complete, the parent/guardian-owned receiving wallet is configured, and the app-side license entry (see [Not yet implemented](#not-yet-implemented)) ships.
+> **Current status: built, tested and deployed in sales-closed mode.** `SALES_OPEN` is `false` in production. The receiving wallet is configured to the owner's Litecoin address `ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0` (`LTC_ADDRESS`, mainnet bech32), so `payment_configured` is `true`; because the sales switch is off, `/license` still shows “Licenses are not on sale yet.” Sales must only be opened after the independent security audit is complete and the app-side license entry (see [Not yet implemented](#not-yet-implemented)) ships. Parent/guardian involvement remains for seller terms, tax and cashing out LTC.
 
 ## Overview
 
@@ -71,7 +71,7 @@ Non-secret settings in `website/wrangler.jsonc` → `vars`:
 | Var | Current value | Meaning |
 |---|---|---|
 | `SALES_OPEN` | `"false"` | Master switch. Keep `false` until the audit is complete, the wallet is set and the apps can accept keys. |
-| `LTC_ADDRESS` | `""` | Receiving Litecoin wallet (mainnet, lowercase `ltc1…` bech32 v0). **Empty until the parent/guardian-owned wallet address is set.** Orders are refused while empty. |
+| `LTC_ADDRESS` | `ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0` | The owner's receiving Litecoin wallet (mainnet, lowercase `ltc1…` bech32 v0). Validated at runtime; orders are refused while empty or invalid. Change it in `wrangler.jsonc` and redeploy if the wallet changes. |
 | `PRICE_EUR_CENTS` | `"500"` | €5.00 |
 | `MAX_DEVICES` | `"10"` | Active devices per key |
 | `QUOTE_MINUTES` | `"30"` | Locked quote lifetime |
@@ -97,8 +97,8 @@ The D1 database `pixlguard-licenses` (binding `DB`, id `868dd94f-8a91-486b-9bc1-
 
 ## Opening sales after the audit
 
-1. Finish the independent audit, parent/guardian seller terms, tax/records process and app-side license entry.
-2. Put the **parent/guardian-owned receiving wallet** address in `wrangler.jsonc` → `vars.LTC_ADDRESS` (must be lowercase `ltc1…`; validated by the Worker).
+1. Finish the independent audit, arrange parent/guardian-owned seller terms, tax/records process and app-side license entry.
+2. Confirm the receiving wallet in `wrangler.jsonc` → `vars.LTC_ADDRESS` — already set to the owner's address `ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0` (lowercase `ltc1…`, validated by the Worker). Update it and redeploy if the receiving wallet changes.
 3. Confirm the Worker secret `LICENSE_SIGNING_KEY` matches `LICENSE_PUBLIC_KEY`.
 4. Send a small real test payment end-to-end from a wallet to that address, create an order, submit the txid, confirm 2 confirmations and that the license key appears and activates a device. (Optionally temporarily use a small `PRICE_EUR_CENTS` for the live test, then restore `500`.)
 5. Set `SALES_OPEN` to `"true"`, deploy (`npx wrangler deploy`), and check `GET /api/status` → `"sales_open": true`.
@@ -107,11 +107,12 @@ The D1 database `pixlguard-licenses` (binding `DB`, id `868dd94f-8a91-486b-9bc1-
 ## Deployment record (28 Dec 2026)
 
 - D1 `pixlguard-licenses` created and migration `0001_licensing.sql` applied remotely (9 statements).
-- Worker deployed as version **`855d86b7-5606-4a82-a80b-8324887fc009`** (100% of traffic) at <https://pixlguard.infinitepixelworks.workers.dev>; secret `LICENSE_SIGNING_KEY` uploaded.
-- Current production vars: `SALES_OPEN=false`, `LTC_ADDRESS=""`, price 500 cents, max devices 10, quote 30 min, grace 24 h, 2 confirmations, buffer 200 bps, 12 orders/h, certificates 45 days.
+- Licensing backend first deployed as version `855d86b7-5606-4a82-a80b-8324887fc009` (with `LTC_ADDRESS=""`); secret `LICENSE_SIGNING_KEY` uploaded (confirmed via `wrangler secret list`).
+- **Current active version: `1274dc18-84d5-4786-bde4-87ac37e4cfaf`** (28 Dec 2026, later pass) at <https://pixlguard.infinitepixelworks.workers.dev>. This pass set `LTC_ADDRESS` to the owner's address and shipped the QuillSeal-256 naming and `v0.1.0-beta.2` downloads on the website; the Worker code was unchanged apart from config.
+- Current production vars: `SALES_OPEN=false`, `LTC_ADDRESS=ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0`, price 500 cents, max devices 10, quote 30 min, grace 24 h, 2 confirmations, buffer 200 bps, 12 orders/h, certificates 45 days.
 - Live checks (all passed):
-  - `GET /api/status` → `200`, `sales_open: false`, `sales_flag_open: false`, `payment_configured: false`, `price_eur: "5.00"`, `max_devices: 10`, `Cache-Control: no-store`.
-  - `POST /api/orders` → `503 {"error":"SALES_CLOSED", …}`.
+  - `GET /api/status` → `200`, `sales_open: false`, `sales_flag_open: false`, `payment_configured: true`, `price_eur: "5.00"`, `max_devices: 10`, `Cache-Control: no-store`.
+  - `POST /api/orders` → `503 {"error":"SALES_CLOSED", …}` while `SALES_OPEN=false`.
   - `POST /api/license/devices` / `activate` with an unknown key → `404 {"error":"INVALID_KEY", …}` (proves D1 lookup; malformed key → `400 INVALID_KEY`).
   - `GET /api/orders/<unknown>` → `404 ORDER_NOT_FOUND`; unknown `/api/...` routes → JSON `404`.
   - `/`, `/security`, `/license`, `/license.js`, `/vendor/qrcode-generator.js` (+ LICENSE), `/styles.css`, `/sitemap.xml` → `200` with CSP headers; `/nope` → styled `404`.
@@ -158,11 +159,11 @@ node test/e2e.mjs        # 177 checks, see test/e2e.mjs
 - **Expired orders / abandoned orders** stay in D1; there is no automatic cleanup job yet. `order_txids` and `orders` grow slowly at this scale.
 - **No admin dashboard:** refunds and manual fixes are done by the operator via Wrangler D1 queries; there are no admin endpoints in the Worker. Keep operator credentials safe.
 - **Seller/tax/consumer obligations** (VAT, receipts, refunds, terms) sit with the parent/guardian-owned seller. Crypto payments are irreversible; the page states this clearly.
-- **Sales are closed** until after the audit. Do not set `SALES_OPEN=true` before then.
+- **Sales are closed** (`SALES_OPEN=false`) until after the audit and until the apps can accept keys. Do not set `SALES_OPEN=true` before then.
 
 ## Not yet implemented
 
 - **App-side license entry & offline certificate verification** (Windows + Android): reading the Ed25519 public key, storing the certificate, activating/validating via HTTPS, replacing the beta read-only cut-off with “beta active **or** valid license”, and license/device UI in Settings. Until this ships, a purchased key could not be used in the app — which is why sales stay closed.
 - Automated cleanup of old orders and an operator admin view.
 - A second independent Litecoin explorer (optional hardening).
-- Real-money end-to-end test (only possible once the parent's wallet address is available; test on Litecoin mainnet with a tiny amount, or point `LTC_API_BASE` at a testnet explorer with a testnet address and test coins — the bech32 validator currently accepts mainnet `ltc1…` only).
+- Real-money end-to-end test: the receiving wallet (`LTC_ADDRESS`) is configured to the owner's address `ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0`, but sales are closed and no live LTC payment has been tested yet. Before opening sales, send a small real LTC amount to that address, create an order, submit its txid, and confirm 2 confirmations, key issuance and device activation end-to-end. (The bech32 validator accepts mainnet `ltc1…` addresses only.)

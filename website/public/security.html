@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Security dossier — PixlGuard</title>
-  <meta name="description" content="How PixlGuard protects a file: key handling, Argon2id, XChaCha20-Poly1305, the v1 chunked vault format, Android storage, and an honest list of what the vault does not protect against.">
+  <meta name="description" content="How PixlGuard protects a file with QuillSeal-256: key handling, Argon2id, XChaCha20-Poly1305, the v1 chunked vault format, Android storage, and an honest list of what the vault does not protect against.">
   <meta name="theme-color" content="#f2ecdf">
   <meta property="og:title" content="PixlGuard security dossier">
   <meta property="og:description" content="Keys, format, integrity checks, Android storage, and an honest list of limitations.">
@@ -53,7 +53,7 @@
         <p>A plain-language tour of the keys, the file format, the folder tree and the platform boundaries — followed by the parts of your threat model that PixlGuard does not solve.</p>
         <div class="dossier-meta">
           <span class="stamp stamp--plain"><strong>Format v1</strong><span>pixlguard-vault</span></span>
-          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.1</strong><span>Free public beta</span></span>
+          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.2</strong><span>Free public beta</span></span>
           <span class="stamp stamp--plain"><strong>Audit pending</strong><span>Independent review not yet done</span></span>
         </div>
       </div>
@@ -81,7 +81,7 @@
             <p>PixlGuard is built around a small set of non-negotiable rules. They keep the security-critical code in one place and keep the interface from ever needing to see a secret.</p>
             <ul>
               <li><strong>All cryptography lives in Rust.</strong> Key derivation, key wrapping, file encryption, directory encryption and integrity checks are implemented in the Rust workspace. The Flutter/Dart layer never performs cryptographic operations and never receives raw key material.</li>
-              <li><strong>Only established primitives.</strong> Argon2id for password hardening, HKDF-SHA256 for subkey derivation, XChaCha20-Poly1305 for authenticated encryption, and the operating system's CSPRNG for random keys, IDs and nonces. No custom ciphers, no hand-rolled constructions.</li>
+              <li><strong>Only established primitives — named QuillSeal-256.</strong> Argon2id for password hardening, HKDF-SHA256 for subkey derivation, XChaCha20-Poly1305 for authenticated encryption, and the operating system's CSPRNG for random keys, IDs and nonces. PixlGuard calls this combination <strong>QuillSeal-256</strong>; the name is branding for the construction, not a new cipher. No custom ciphers, no hand-rolled constructions.</li>
               <li><strong>Offline by architecture.</strong> There is no account system, cloud sync, analytics, telemetry, remote unlock or update check. The app has no network features to disable.</li>
               <li><strong>SQLite is for app metadata only.</strong> The local database stores your vault library entries and preferences (theme, auto-lock). It never stores file contents, file names, directory structure or keys.</li>
               <li><strong>No silent surprises.</strong> Name collisions stop and ask. Overwrites are explicit. Cancelled operations clean up after themselves. Deletion and orphan cleanup require confirmation.</li>
@@ -90,7 +90,7 @@
 
           <section id="keys">
             <h2><span class="sec-num">02</span> Passwords and keys</h2>
-            <p>Each vault gets its own random 256-bit master key. That key — not your password — is what actually encrypts your data. Your password protects the master key through a wrapped key envelope stored in the vault.</p>
+            <p>Each vault gets its own random 256-bit master key. That key — not your password — is what actually encrypts your data. Your password protects the master key through a wrapped key envelope stored in the vault. Together with the file and folder encryption below, this suite is what PixlGuard calls <strong>QuillSeal-256</strong>.</p>
             <table class="ledger-table">
               <thead>
                 <tr><th>Piece</th><th>What it does</th></tr>
@@ -182,7 +182,7 @@
 
           <section id="status">
             <h2><span class="sec-num">08</span> Release status and verification</h2>
-            <p>Version 0.1.0 beta is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
+            <p>Version 0.1.0 beta 2 (build 2, QuillSeal-256) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
             <div class="status-grid">
               <div class="status-card status-card--ok">
                 <small>Automated checks</small>
