@@ -53,7 +53,7 @@
         <p>A plain-language tour of the keys, the file format, the folder tree and the platform boundaries — followed by the parts of your threat model that PixlGuard does not solve.</p>
         <div class="dossier-meta">
           <span class="stamp stamp--plain"><strong>Format v1</strong><span>pixlguard-vault</span></span>
-          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.2</strong><span>Free public beta</span></span>
+          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.3</strong><span>Free public beta</span></span>
           <span class="stamp stamp--plain"><strong>Audit pending</strong><span>Independent review not yet done</span></span>
         </div>
       </div>
@@ -82,7 +82,7 @@
             <ul>
               <li><strong>All cryptography lives in Rust.</strong> Key derivation, key wrapping, file encryption, directory encryption and integrity checks are implemented in the Rust workspace. The Flutter/Dart layer never performs cryptographic operations and never receives raw key material.</li>
               <li><strong>Only established primitives — named QuillSeal-256.</strong> Argon2id for password hardening, HKDF-SHA256 for subkey derivation, XChaCha20-Poly1305 for authenticated encryption, and the operating system's CSPRNG for random keys, IDs and nonces. PixlGuard calls this combination <strong>QuillSeal-256</strong>; the name is branding for the construction, not a new cipher. No custom ciphers, no hand-rolled constructions.</li>
-              <li><strong>Offline by architecture.</strong> There is no account system, cloud sync, analytics, telemetry, remote unlock or update check. The app has no network features to disable.</li>
+              <li><strong>Offline vault, minimal network surface.</strong> There is no account system, cloud sync, analytics, telemetry or remote unlock, and vault operations never touch the network. On Android the app declares internet access only for in-app beta update checks/downloads (Settings → Updates, from beta 3) and, in the future paid release, license activation. Update downloads come from the official GitHub release over HTTPS and are verified against the published SHA-256 before Android’s installer opens; vault contents, file names and keys are never sent.</li>
               <li><strong>SQLite is for app metadata only.</strong> The local database stores your vault library entries and preferences (theme, auto-lock). It never stores file contents, file names, directory structure or keys.</li>
               <li><strong>No silent surprises.</strong> Name collisions stop and ask. Overwrites are explicit. Cancelled operations clean up after themselves. Deletion and orphan cleanup require confirmation.</li>
             </ul>
@@ -182,27 +182,27 @@
 
           <section id="status">
             <h2><span class="sec-num">08</span> Release status and verification</h2>
-            <p>Version 0.1.0 beta 2 (build 2, QuillSeal-256) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
+            <p>Version 0.1.0 beta 3 (build 3, QuillSeal-256) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
             <div class="status-grid">
               <div class="status-card status-card--ok">
                 <small>Automated checks</small>
-                <strong>52 Rust tests · 26 Flutter tests</strong>
-                <p>Cryptography, tamper detection on chunks, vault lifecycle, tree commits, conflicts, integrity checks, cancellation, auto-lock, streaming, cloud-folder detection/conflict scanning, backup naming, golden format-v1 fixture, beta expiry policy, read-only write guards and expired-beta onboarding UI.</p>
+                <strong>52 Rust tests · 38 Flutter tests · 16 worker tests</strong>
+                <p>Cryptography, tamper detection on chunks, vault lifecycle, tree commits, conflicts, integrity checks, cancellation, auto-lock, streaming, cloud-folder detection/conflict scanning, backup naming, golden format-v1 fixture, beta expiry policy, read-only write guards, page-transition and narrow-Settings layout regressions, in-app update manifest parsing/download/install UI states, and the Litecoin checkout/licence API (unit + 177-check end-to-end test).</p>
               </div>
               <div class="status-card status-card--ok">
                 <small>Builds</small>
-                <strong>Windows + Android beta</strong>
-                <p>Windows portable release build launched and used. The Android release APK is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>).</p>
+                <strong>Windows + Android beta 3</strong>
+                <p>Windows portable release build launched and used. The Android release APK (<code>versionCode</code> 3) is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>). It declares <code>INTERNET</code> and <code>REQUEST_INSTALL_PACKAGES</code> for the in-app updater.</p>
               </div>
               <div class="status-card status-card--ok">
                 <small>Runtime checks</small>
                 <strong>Windows 11 &amp; Android 15 emulator</strong>
-                <p>Create, unlock, import/export, search, integrity check, themes, Android SAF file/folder streaming, encrypted folder backup, single-file <code>.pxbackup</code> save/share, full restore after reinstall, cloud-folder link/upload/restore, background auto-lock.</p>
+                <p>Create, unlock, import/export, search, integrity check, themes, Android SAF file/folder streaming, encrypted folder backup, single-file <code>.pxbackup</code> save/share, full restore after reinstall, cloud-folder link/upload/restore, background auto-lock, in-app update check against the live manifest.</p>
               </div>
               <div class="status-card status-card--warn">
                 <small>Still outstanding</small>
                 <strong>Audit, Windows signing, device matrix</strong>
-                <p>No independent audit yet. Windows beta builds are not code-signed, so SmartScreen may warn. Physical Android devices, OEM storage providers and very large transfers are not yet verified.</p>
+                <p>No independent audit yet. Windows beta builds are not code-signed, so SmartScreen may warn. Physical Android devices, OEM storage providers, the full in-app download → verify → installer cycle on a device, and very large transfers are not yet verified. In-app updates are Android-only for now.</p>
               </div>
             </div>
             <h3>Beta expiry</h3>

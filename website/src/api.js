@@ -70,6 +70,65 @@ export async function handleStatus(env) {
 }
 
 // ---------------------------------------------------------------------------
+// Android in-app update manifest
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the latest published Android build so installed apps can update
+ * themselves from inside the app. The manifest is configured in
+ * wrangler.jsonc (ANDROID_UPDATE_MANIFEST) and is updated on every release.
+ * The APK is downloaded from GitHub Releases over HTTPS by the app and must
+ * match sha256 + size_bytes before Android's installer is opened.
+ */
+export async function handleAndroidUpdate(env) {
+  const raw = env.ANDROID_UPDATE_MANIFEST;
+  if (!raw) {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'No app update manifest is configured yet.');
+  }
+  let manifest;
+  try {
+    manifest = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'The app update manifest is invalid.');
+  }
+  const valid =
+    manifest &&
+    typeof manifest === 'object' &&
+    Number.isSafeInteger(manifest.version_code) &&
+    manifest.version_code > 0 &&
+    typeof manifest.version_name === 'string' &&
+    manifest.version_name.length > 0 &&
+    manifest.version_name.length <= 32 &&
+    typeof manifest.apk_url === 'string' &&
+    /^https:\/\/github\.com\/bucks340\/pixlguard\/releases\/download\//.test(manifest.apk_url) &&
+    typeof manifest.sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(manifest.sha256) &&
+    Number.isSafeInteger(manifest.size_bytes) &&
+    manifest.size_bytes > 0 &&
+    manifest.size_bytes <= 300 * 1024 * 1024;
+  if (!valid) {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'The app update manifest is not valid.');
+  }
+  const notesOk =
+    typeof manifest.release_notes_url === 'string' &&
+    /^https:\/\/github\.com\/bucks340\/pixlguard\/releases\/tag\//.test(manifest.release_notes_url);
+  return {
+    platform: 'android',
+    channel: manifest.channel === 'beta' || manifest.channel === 'stable' ? manifest.channel : 'beta',
+    version_code: manifest.version_code,
+    version_name: manifest.version_name,
+    build_label: typeof manifest.build_label === 'string' && manifest.build_label.length > 0 ? manifest.build_label.slice(0, 48) : manifest.version_name,
+    apk_url: manifest.apk_url,
+    sha256: manifest.sha256,
+    size_bytes: manifest.size_bytes,
+    released_at: typeof manifest.released_at === 'string' ? manifest.released_at.slice(0, 32) : null,
+    release_notes_url: notesOk ? manifest.release_notes_url : null,
+    min_supported_version_code: Number.isSafeInteger(manifest.min_supported_version_code) ? manifest.min_supported_version_code : 1,
+    beta_ends_at: BETA_ENDS_AT,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Orders
 // ---------------------------------------------------------------------------
 

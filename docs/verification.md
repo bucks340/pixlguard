@@ -269,3 +269,52 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 
 - Beta 2 carries the same pre-audit limitations as beta 1: no independent audit, unsigned Windows build, local-clock beta expiry, no emulator re-run after beta gating.
 - Sales remain closed (`SALES_OPEN=false`); app-side license key entry/offline certificate verification is still not implemented; no real-money LTC payment has been tested yet.
+
+## 12. Page-transition fix, in-app updater & beta 3 pass (2026-12-28, final pass)
+
+### Page-transition fix (Android Settings opening animation)
+
+- **Root cause:** Android's default route transition (`PredictiveBackPageTransitionsBuilder` → `FadeForwards`, 450 ms shared-axis: incoming page slides ~30% of screen height while fading) was stacked with a page-level `FadeSlideIn` (340 ms fade + 8 px rise) wrapping the whole Settings body. The page and its content therefore animated separately, which read as a janky double animation when Settings opened.
+- **Fix:** `AppTheme` now sets `pageTransitionsTheme` with `PaperPageTransitionsBuilder` for Android, Windows, Linux and Fuchsia — one 280 ms fade + 14 px rise (220 ms reverse), skipped when reduce-motion is enabled (`lib/core/theme/app_theme.dart`). Page-level `FadeSlideIn` wrappers were removed from all pushed routes: Settings, Create vault (main + beta-ended panel), Unlock, Security & integrity (locked notice + content). `FadeSlideIn` stays on Welcome and Dashboard (home surfaces, not pushed routes).
+- **Narrow-width Settings fixes found by the new tests:** the About header (brand lockup + version stamp) stacks below 360 dp instead of overflowing; the badges / Open-source-licenses row is now a `Wrap` so badges never clip on narrow phones.
+- **Tests:** new `test/page_transition_test.dart` (theme uses `PaperPageTransitionsBuilder` on Android/Windows/Linux in both themes; route push completes one short transition without exceptions; `SettingsScreen` contains no `FadeSlideIn` at 390×844 with no overflow).
+
+### In-app updates (Android, beta 3+)
+
+- **Worker:** `GET /api/updates/android` (`handleAndroidUpdate`) serves a validated manifest from `wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST` (rejects untrusted `apk_url`, bad SHA-256, non-positive/oversized size, invalid `version_code` with `503 UPDATE_MANIFEST_UNAVAILABLE`).
+- **App:** `lib/core/app_info.dart` (version 0.1.0, build 3, manifest URL); `lib/core/update/update_service.dart` (strict manifest parsing with trusted-host allowlist, HTTPS check, streaming download into `<cache>/updates/` with progress + size guards, MethodChannel calls); Settings → Updates card in `settings_screen.dart` (silent auto-check on opening Settings, manual check, update-available info, progress bar, Download & install, install-permission prompt with **Allow update installs** + **Install update** retry, checksum-mismatch/error handling and retry; no update UI or network call on Windows).
+- **Native:** `MainActivity.kt` adds `canInstallUpdates`, `openUpdateInstallSettings`, `installUpdate` (canonical path must be directly inside `<cacheDir>/updates/`, regular `.apk`, exact size, streamed SHA-256 match, stale-download cleanup, FileProvider URI + `ACTION_VIEW` package-archive intent with read grant). `file_paths.xml` adds `<cache-path name="updates" path="updates/"/>`; `AndroidManifest.xml` adds `INTERNET` and `REQUEST_INSTALL_PACKAGES` with explanatory comments.
+- **Tests:** 9 new tests in `test/update_test.dart` (manifest parsing + Settings card states with a fake service: up to date, available → download → install, permission prompt → settings → retry reusing the download, checksum mismatch → re-download, silent check failure quiet + manual error, download failure, narrow layout). `flutter analyze` clean; `flutter test`: **38 passed**. Worker `npm test`: **16 passed**; licensing e2e re-run: **177 checks passed**.
+- **Build metadata:** `pubspec.yaml` `0.1.0+3`, `AppInfo.buildNumber = 3`, Android `versionCode` 3.
+
+### Artifacts (beta 3) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.0-beta.3-windows-x64.zip` | 15,791,974 | `d20c8c9f650cfaf2777dfe7506188f5f52de54edb2c9b0f19b9e100e79a9e795` |
+| `PixlGuard-0.1.0-beta.3-android.apk` | 71,861,875 | `29b0b0691c8cff1c7c3ef37d7afe599d28621f9b7d407b272829ace1c1e1bdbd` |
+| `SHA256SUMS.txt` | 208 | `3e3b1d69499eb757c040d22429c9df5e4c423d7611cec7010ff30f1e0ec32136` |
+
+- `apksigner verify --print-certs`: **Verifies**, APK Signature Scheme v2 **true**, signer certificate SHA-256 `349303c4…8f21` (same permanent release key); `aapt2` badging: `versionCode='3'`, `versionName='0.1.0'`, package `com.infinitepixelworks.pixlguard`; `aapt2 dump permissions`: `android.permission.INTERNET` and `android.permission.REQUEST_INSTALL_PACKAGES` present. Windows EXE `FileVersion=0.1.0+3`.
+- GitHub prerelease **v0.1.0-beta.3** (“PixlGuard 0.1.0 beta 3 — in-app updates & smoother page transitions”) published with the three assets; API digests match local hashes. Beta 2 and beta 1 remain available.
+
+### Website & manifest deployment
+
+- **Copy:** `index.html` updated for beta 3 (download cards, sizes, hashes, links, platform footers, “Vaults 100% offline”, network spec row, audit box build 3 / 52 Rust / 38 Flutter / 16 worker tests, FAQ “How do I update PixlGuard?”, updated beta-cost answer, in-app-updates note on the Android card, download intro); `security.html` updated (stamp `v0.1.0-beta.3`, “Offline vault, minimal network surface” design rule, status section: 52 Rust / 38 Flutter / 16 worker tests, versionCode 3, update-check runtime note, outstanding list).
+- **Config:** `LTC_ADDRESS=ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0` (owner's address), `SALES_OPEN=false`, `ANDROID_UPDATE_MANIFEST` set to the beta 3 manifest, `LICENSE_SIGNING_KEY` secret unchanged.
+- **Deployed versions:** `eb3169ea-def7-4f16-b5f6-0e7ee636ad7d` (site + manifest). For emulator QA a temporary manifest advertised `version_code: 4` (`cbb36f95-2187-4c89-bffc-569de210a169`); the real manifest was then restored and redeployed as **`f05d413a-7e8c-4710-8eac-b8b0d50a2e9d`** (current active version).
+- **Live checks:** `GET /api/updates/android` → `version_code: 3`, `build_label: "0.1.0 beta 3"`, `apk_url` = beta 3 APK release asset, `sha256: 29b0b069…bdbd`, `size_bytes: 71861875`; `GET /api/status` → `payment_configured: true`, `sales_open: false`; beta 3 ZIP/APK/SHA256SUMS URLs → `200` with sizes 15,791,974 / 71,861,875 / 208; homepage contains beta 3 links and both new hashes, zero beta.2 references, in-app updates copy; `/security` shows `v0.1.0-beta.3` and “38 Flutter tests”; headless Chrome on `/` reported no console errors.
+
+### Android emulator QA (Android 15 / API 35 x86_64, debug build, live Worker)
+
+- Fresh install → Welcome → Settings opened cleanly with the new transition (screenshot reviewed; no mojibake, no overflow). Settings shows Sections 01 Appearance, 02 Security, 03 Updates, 04 About; About header stacks (brand on top, version stamp below) and the badges / Open-source licenses wrap; About shows `0.1.0 beta (build 3)`, `QuillSeal-256 · XChaCha20-Poly1305 · HKDF-SHA256`, `No telemetry · updates on request`.
+- Updates card auto-checked the live manifest: “PixlGuard is up to date (build 3).” — proving the network permission, manifest fetch and parsing work in the real app.
+- With a **temporary** build-4 manifest (same beta 3 APK as payload): **Check for updates** → “Update available: 0.1.0 beta 4 test · build 4 · 68.5 MB”; **Download & install** streamed the APK with a live progress bar (8% 5.5 MB → 51% 34.7 MB → complete); the card then showed the Android install-permission prompt; **Allow update installs** opened Android's “Install unknown apps → PixlGuard” screen (`com.android.settings/.spa.SpaActivity`); after enabling “Allow from this source” and pressing Back, **Install update** ran native size + SHA-256 verification and opened the system installer (`com.android.packageinstaller/.PackageInstallerActivity`) showing “PixlGuard — Do you want to update this app?” (screenshot reviewed).
+- The final **UPDATE** tap was not made because the installed app was the debug-signed build while the downloaded APK is release-signed (Android would reject the signature mismatch); the actual in-place replacement will be exercised with the next release (beta 4). Temporary manifest reverted and verified; emulator app uninstalled, emulator shut down.
+
+### Remaining limitations
+
+- Full in-place install (confirming the system installer dialog) not yet exercised on a device; planned with beta 4.
+- Windows has no in-app updater.
+- Android now declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`; website/security/README/user-guide/threat-model wording now says vaults are offline and network access is limited to explicit update checks/downloads (and future license activation).
+- No independent audit yet; Windows beta build remains unsigned; sales remain closed (`SALES_OPEN=false`); app-side license key entry/offline certificate verification still not implemented; no real-money LTC payment tested yet.

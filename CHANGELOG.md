@@ -2,6 +2,42 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.0-beta.3 — 28 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+Build 3 fixes the Settings page opening animation on Android and introduces **in-app updates**: from this build onward, new beta versions are downloaded and installed from inside the app instead of downloading a new APK from the website.
+
+### What's new in beta 3
+
+- **Smoother page transitions:** pushed screens (Settings, Create vault, Unlock, Security & integrity) now use one short, calm fade-and-rise page transition (280 ms) on Android and Windows — no more Android shared-axis slide stacked on top of an extra content fade/slide. The Settings page no longer animates its whole body separately when it opens.
+- **Narrow-phone Settings fixes:** the About header (brand lockup + version stamp) and the badge/open-source-licenses row now wrap cleanly on narrow screens instead of clipping.
+- **In-app updates (Android):** Settings → **Updates** checks for the latest beta build, shows the available version and download size, downloads the APK inside the app with a progress bar, verifies its size and SHA-256 against PixlGuard's update manifest, and hands it to Android's package installer for the final confirmation. From beta 3 onward, future beta updates no longer require visiting the website.
+  - Beta 3 is the first build that contains the updater, so installing beta 3 is a one-time manual download; later builds arrive in-app.
+- **Android permissions:** the app now declares `INTERNET` — used only for the update check/download (and future license activation) — and `REQUEST_INSTALL_PACKAGES` so Android can apply a verified update APK after you confirm. Vault contents, file names and keys are never sent over the network; the vault stays offline.
+- **Paid checkout:** the receiving wallet is configured with the developer's own Litecoin address; sales remain closed until after the independent audit.
+- Build metadata: `0.1.0+3`, Android `versionCode` 3, signed with the same permanent release key (in-place update over beta 1/2).
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.0-beta.3-windows-x64.zip` | 15.8 MB | `d20c8c9f650cfaf2777dfe7506188f5f52de54edb2c9b0f19b9e100e79a9e795` |
+| Android 8.0+ | `PixlGuard-0.1.0-beta.3-android.apk` | 71.9 MB | `29b0b0691c8cff1c7c3ef37d7afe599d28621f9b7d407b272829ace1c1e1bdbd` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 38 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md`, `docs/updates.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates are Android-only for now.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+- **Android vaults live in app-private storage.** Export an encrypted backup (`.pxbackup` or backup folder) before uninstalling.
+- **No password recovery.** If you forget your master password, your files cannot be recovered.
+
+---
+
 ## v0.1.0-beta.2 — 28 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

@@ -7,6 +7,7 @@
 
 import {
   handleActivate,
+  handleAndroidUpdate,
   handleCreateOrder,
   handleDeactivate,
   handleDevices,
@@ -29,6 +30,11 @@ async function route(request, env) {
   if (path === '/api/status') {
     if (method !== 'GET') throw methodNotAllowed('GET');
     return { status: 200, body: await handleStatus(env) };
+  }
+
+  if (path === '/api/updates/android') {
+    if (method !== 'GET') throw methodNotAllowed('GET');
+    return { status: 200, body: await handleAndroidUpdate(env) };
   }
 
   if (path === '/api/orders') {

@@ -37,7 +37,7 @@ import {
   readJson,
   sha256Hex,
 } from '../src/util.js';
-import { handleStatus } from '../src/api.js';
+import { handleAndroidUpdate, handleStatus } from '../src/api.js';
 
 const VALID_LTC_ADDRESS = 'ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0';
 
@@ -354,4 +354,60 @@ test('handleStatus gates sales on both the flag and a valid receiving address', 
   const open = await handleStatus({ ...base, SALES_OPEN: 'true', LTC_ADDRESS: VALID_LTC_ADDRESS });
   assert.equal(open.sales_open, true);
   assert.equal(open.payment_method, 'LTC');
+});
+
+test('handleAndroidUpdate serves only a complete, trustworthy manifest', async () => {
+  const sha = 'ab'.repeat(32);
+  const validManifest = {
+    version_code: 4,
+    version_name: '0.1.0',
+    build_label: '0.1.0 beta 4',
+    channel: 'beta',
+    apk_url: 'https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.4/PixlGuard-0.1.0-beta.4-android.apk',
+    sha256: sha,
+    size_bytes: 70_861_623,
+    released_at: '2026-12-28',
+    release_notes_url: 'https://github.com/bucks340/pixlguard/releases/tag/v0.1.0-beta.4',
+  };
+  const env = (manifest) => ({ ANDROID_UPDATE_MANIFEST: typeof manifest === 'string' ? manifest : JSON.stringify(manifest) });
+
+  const ok = await handleAndroidUpdate(env(validManifest));
+  assert.equal(ok.platform, 'android');
+  assert.equal(ok.channel, 'beta');
+  assert.equal(ok.version_code, 4);
+  assert.equal(ok.sha256, sha);
+  assert.equal(ok.apk_url, validManifest.apk_url);
+  assert.equal(ok.release_notes_url, validManifest.release_notes_url);
+  assert.equal(ok.min_supported_version_code, 1);
+  assert.equal(ok.beta_ends_at, '2027-02-05T23:59:59Z');
+
+  const defaults = await handleAndroidUpdate(env({ ...validManifest, build_label: '', channel: 'nightly' }));
+  assert.equal(defaults.build_label, '0.1.0');
+  assert.equal(defaults.channel, 'beta');
+
+  const invalidCases = [
+    { ...validManifest, version_code: 0 },
+    { ...validManifest, version_code: '4' },
+    { ...validManifest, version_name: '' },
+    { ...validManifest, apk_url: 'http://github.com/bucks340/pixlguard/releases/download/x/y.apk' },
+    { ...validManifest, apk_url: 'https://evil.example/PixlGuard.apk' },
+    { ...validManifest, apk_url: 'https://github.com/someone/else/releases/download/x/y.apk' },
+    { ...validManifest, sha256: 'xyz' },
+    { ...validManifest, sha256: 'AB'.repeat(32) },
+    { ...validManifest, size_bytes: 0 },
+    { ...validManifest, size_bytes: 400 * 1024 * 1024 },
+  ];
+  for (const manifest of invalidCases) {
+    await assert.rejects(
+      handleAndroidUpdate(env(manifest)),
+      (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE' && err.status === 503,
+      JSON.stringify(manifest)
+    );
+  }
+  await assert.rejects(handleAndroidUpdate({}), (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE');
+  await assert.rejects(handleAndroidUpdate({ ANDROID_UPDATE_MANIFEST: 'not json' }), (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE');
+
+  // Optional release notes URL must be a GitHub tag URL, otherwise it is dropped (not an error).
+  const withoutNotes = await handleAndroidUpdate(env({ ...validManifest, release_notes_url: 'javascript:alert(1)' }));
+  assert.equal(withoutNotes.release_notes_url, null);
 });

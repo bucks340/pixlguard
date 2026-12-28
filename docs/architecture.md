@@ -10,7 +10,7 @@ Design constraints:
 
 - All cryptography, key handling, filename/metadata encryption, file processing, and vault format logic live in Rust.
 - Dart never derives keys or encrypts/decrypts data. It orchestrates UI, local metadata, platform pickers, and calls into Rust.
-- No network features of any kind.
+- No network features in the vault/Rust core. Vault operations always stay offline. The only network code is in the Flutter/Android layer: the user-initiated in-app beta updater (beta 3+, see [`updates.md`](updates.md)) and, later, license activation. The website Worker is separate (`website/`).
 - SQLite stores only non-secret app metadata and settings.
 - The Rust core must be testable without Flutter.
 

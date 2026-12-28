@@ -8,7 +8,7 @@ PixlGuard keeps your files inside encrypted vaults on your own device. There are
 
 PixlGuard 0.1.0 is a **free public beta**, available from the [GitHub releases page](https://github.com/bucks340/pixlguard/releases) and the [PixlGuard website](https://pixlguard.infinitepixelworks.workers.dev/#download) **until 5 February 2027, 23:59:59 UTC**. Anyone can download it; no account, email address or license key is needed.
 
-- **During the beta** every feature is free and the app stays fully offline (no license checks, no network calls).
+- **During the beta** every feature is free and no license checks run. The vault itself stays fully offline: vault operations never make network calls. On Android (beta 3+), the app contacts the update server only when you open Settings (a silent update check) or tap **Check for updates** / **Download & install**; vault contents, file names and keys are never sent.
 - **After 5 February 2027, 23:59:59 UTC the beta build becomes read-and-export only.** You can still unlock existing vaults, browse, search, verify integrity, export files and folders, and save/share/export encrypted backups. Creating or importing vaults, changing passwords, creating/renaming/moving/deleting entries, cleaning up unused data, deleting vaults, and Android cloud-folder linking/upload/restore are disabled.
 - Beta builds do not contain a license-key screen. The paid release — planned at **€5 one-time for up to 10 devices per key**, after an independent security audit — will be a separate build. There are no free keys for beta testers.
 - Beta expiry is a local system-clock check, not tamper-proof DRM.
@@ -118,7 +118,8 @@ Open **Security & integrity** from the Explorer sidebar or a vault's menu (unloc
 - **Theme:** System, Dark, or Light.
 - **Automatic locking:** 1, 5, 15, 30, or 60 minutes of inactivity. Changing this applies to currently unlocked vaults.
 - **Lock when app is backgrounded:** recommended; turning it off still keeps the inactivity timeout.
-- **About:** version, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, format/encryption summary, offline badges, and open-source licenses.
+- **Updates (Android only):** in-app beta updates. Opening Settings runs a silent check; **Check for updates** runs it on demand. When a newer build exists, the card shows its version and size with **Download & install**, a download progress bar, Android's install-permission prompt if needed, and an **Install update** button that opens Android's package installer. See section 11.
+- **About:** version/build, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, QuillSeal-256/format summary, network note (no telemetry; updates on request), badges, and open-source licenses.
 
 ## 7. Android notes
 
@@ -170,3 +171,19 @@ Open **Security & integrity** from the Explorer sidebar or a vault's menu (unloc
 PixlGuard protects vault data at rest. It does not protect against malware, keyloggers, a compromised operating system, memory forensics, or someone using your already-unlocked device. Keep your operating system updated, use full-disk encryption and a screen lock, and lock vaults when you step away. See `docs/threat-model.md`.
 
 PixlGuard calls its encryption suite **QuillSeal-256** — the name shown in the app (vault cards, Create vault, Security & integrity, Settings → About). It is a name for a construction built from standard primitives — Argon2id (password key derivation), HKDF-SHA256 (subkeys) and XChaCha20-Poly1305 (authenticated encryption) — not a new cipher, and it has not been independently audited yet. See `docs/quillseal.md`.
+
+## 11. Updating PixlGuard
+
+### Android (in-app updates, beta 3 and later)
+
+1. Open **Settings → Updates**. Opening Settings checks the update server silently; **Check for updates** does the same on demand and shows any error.
+2. When a newer beta is available, the card shows its version, build number and download size. Tap **Download & install**. The APK downloads inside the app with a progress bar (about 70 MB).
+3. If Android has not yet allowed PixlGuard to install updates, the card explains this. Tap **Allow update installs**, enable **Allow from this source** on Android's “Install unknown apps” screen for PixlGuard, press Back, then tap **Install update**. (This permission is only needed once.)
+4. PixlGuard verifies the downloaded file's size and SHA-256 before opening Android's package installer. Confirm **Update** in the system dialog (“Do you want to update this app?”). The app restarts as the new build; your vaults, library and settings are kept because every beta is signed with the same permanent release key.
+5. If you cancel the system dialog, nothing changes — tap **Install update** again later. A corrupted or tampered download is discarded automatically; tap **Try again** to download it again.
+
+Beta 3 is the first build that contains the updater, so installing beta 3 is a one-time manual download (website or GitHub release). Later builds are delivered in-app. Android needs internet access for these checks/downloads (`INTERNET`) and permission to hand the verified APK to the installer (`REQUEST_INSTALL_PACKAGES`); no vault data is ever sent.
+
+### Windows
+
+There is no in-app updater for Windows yet. Lock your vaults, close PixlGuard, download the latest portable ZIP from the website or GitHub releases, verify its SHA-256, and replace the old folder (your vault folders and library are separate and unaffected).
