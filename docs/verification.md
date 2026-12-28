@@ -11,7 +11,7 @@ Environment: Windows 11 (25H2/26300), Flutter 3.50.4, Dart 3.14.4, Rust 1.94.0, 
 | Rust formatting | `cargo fmt --all -- --check` | Pass |
 | Rust lints | `cargo clippy --workspace --all-targets -- -D warnings` | Pass |
 | Flutter analysis | `flutter analyze` | **No issues found** |
-| Flutter tests | `flutter test` | **19 passed** (helpers + Welcome widget tests desktop/phone/default window + 8 cloud-sync unit tests) |
+| Flutter tests | `flutter test` | **26 passed** (helpers + Welcome widget tests desktop/phone/default window + 8 cloud-sync unit tests + 7 beta policy / write-guard / expired onboarding UI tests) |
 | FRB bindings | `flutter_rust_bridge_codegen generate` (FRB 2.13.0) | Success; generated Rust/Dart committed |
 
 Automated tests include: vault creation/opening, correct/incorrect passwords, storage confidentiality scans, Argon2id bounds, AEAD/HKDF/key wrap tests, file chunk tamper/reorder/remove/duplicate/truncate/append, boundary sizes, large multi-chunk files, folder imports/exports/merges/KeepBoth/Overwrite, rename/move/delete/search, password changes, integrity tampering in root/metadata/file layers, orphan cleanup, cancellation cleanup, auto-lock reaper, multiple vaults, chunked streaming import/export, lock cleanup of streaming sessions, folder listing for move picker, and golden format-v1 fixture compatibility.
@@ -21,11 +21,12 @@ Automated tests include: vault creation/opening, correct/incorrect passwords, st
 | Artifact | Result |
 |---|---|
 | Windows debug `flutter build windows --debug` | Built (`build/windows/x64/runner/Debug/pixlguard.exe`) |
-| Windows release `flutter build windows --release` | **Built** (`build/windows/x64/runner/Release/pixlguard.exe`, 147.0 s) and launched successfully |
+| Windows release `flutter build windows --release` | **Built** (`build/windows/x64/runner/Release/pixlguard.exe`; final beta build 51.2 s) and launched successfully; packaged as portable ZIP (unsigned) |
 | Android debug APK | **Built** (`app-debug.apk`, all three ABIs contain `librust_lib_pixlguard.so`) |
-| Android release APK | **Built** (`app-release.apk`, 67.4 MB, arm64-v8a/armeabi-v7a/x86_64 Rust libraries verified inside APK) |
-| Android release signing | **Development signing only** (template debug key). Configure production keystore before distribution. |
-| Windows installer/MSIX | Not produced (portable Release folder is the artifact). |
+| Android release APK | **Built** (`app-release.apk`, 70,861,623 bytes / 67.6 MiB, arm64-v8a/armeabi-v7a/x86_64 Rust libraries verified inside APK) |
+| Android release signing | **Permanent release key** (`pixlguard` alias in external PKCS12 keystore; cert SHA-256 `349303c4…8f21`; `apksigner verify` passes, APK Signature Scheme v2 true). Keystore and `android/key.properties` are outside/ignored by the repo. Debug signing is only a compile fallback when `key.properties` is absent — never distributed. |
+| Windows signing | Unsigned beta build: SmartScreen may warn. Integrity is communicated via SHA-256 checksums. |
+| Windows installer/MSIX | Not produced (portable ZIP of the Release folder is the beta artifact). |
 
 Note: First Android release build compiles the transitive `cnativeapi` native C++ library for each ABI and can take ~5 minutes on a cold cache. The produced release APK bundles that third-party native library for all ABIs; see security review open items (dependency bloat/supply chain).
 
@@ -101,8 +102,9 @@ Not verified on Android:
 | Android functionality | Working; debug + release built; SAF/backup/lifecycle verified on API 35 emulator |
 | UI/branding/themes | Implemented; visual QA on Windows and Android emulator |
 | Documentation | Format, architecture, threat model, security self-review, user/development guides, this matrix |
-| External security audit | **Not performed — required before commercial release** |
-| Production signing/installers | **Not configured** |
+| External security audit | **Not performed — paid release waits on it; a free public beta runs until 5 Feb 2027 23:59:59 UTC and then becomes read/export-only** |
+| Signing / installers | Android APK signed with the permanent release key (verified with `apksigner`); Windows beta is an unsigned portable ZIP (no installer/MSIX) |
+| Public beta distribution | Free public beta v0.1.0-beta.1 on GitHub Releases (`bucks340/pixlguard`) and the website download section; feedback via GitHub Issues; no free tester keys |
 | Physical Android device testing | **Not performed** |
 | Biometric quick unlock | **Not implemented (optional feature, honestly omitted)** |
 | Windows Explorer integration | **Not implemented (future scope)** |
@@ -133,9 +135,9 @@ Verification performed after the redesign:
 
 - Source: `website/` (static HTML/CSS/JS, no framework/build step, no third-party scripts, no cookies or analytics).
 - Pages: landing page (`public/index.html`), security dossier (`public/security.html`), styled 404 (`public/404.html`), `sitemap.xml`, `robots.txt`, `favicon.svg`, `og.png`.
-- Features: custom paper-and-ink visual language matching the app (layered archive plate with engraved dial SVG, mini encrypted-file listing, feature cards with diagrams, app-workspace mockup, dark architecture/spec section, honest "audit pending / private preview" status, platforms, FAQ, closing seal), fully responsive.
+- Features: custom paper-and-ink visual language matching the app (layered archive plate with engraved dial SVG, mini encrypted-file listing, feature cards with diagrams, app-workspace mockup, dark architecture/spec section, audit-pending status, platforms, FAQ, closing seal), fully responsive.
 - Hosting: **Cloudflare Workers Static Assets** via Wrangler 4.177.0 (`website/wrangler.jsonc`, asset directory `./public`).
-- Deployed: **<https://pixlguard.infinitepixelworks.workers.dev>** (current deployment version ID `953ed9f1-e255-4575-8dff-adeedf4e620f`; `/security` also live). Company name is **Infinitepixelworks** across app, website and docs.
+- Deployed: **<https://pixlguard.infinitepixelworks.workers.dev>** (`/security` also live). Company name is **Infinitepixelworks** across app, website and docs. (Version ID at the redesign pass was `953ed9f1-e255-4575-8dff-adeedf4e620f`; superseded by the public-beta deployment in §9.)
 - Cloud-folder pass updated the FAQ, Android platform bullets and Android/security dossier copy to describe linked SAF cloud folders and `.pxbackup` sharing to Dropbox, and refreshed the Flutter test count to 19.
 
 ## 8. Cloud folders & Android backup pass (2026-12-28, later pass)
@@ -177,3 +179,33 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - Security headers from `public/_headers`: strict CSP (`default-src 'self'`, no inline scripts/styles), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, immutable font caching. All fonts/images/scripts are same-origin.
 - Verified: `npm run dry-run` passed; deployed routes return 200 (`/`, `/security`, `/og.png`, `/favicon.svg`, `/styles.css`, `/fonts/*`, `/sitemap.xml`, `/robots.txt`) and `/nope` returns the styled 404 page with HTTP 404. Headless Chrome renders of the live and local site reported **no console errors**; desktop, mobile and Open Graph screenshots were reviewed.
 - Not yet configured: custom domain (e.g. `pixlguard.com`), analytics (intentionally none), and production CDN cache rules beyond defaults.
+
+## 9. Public beta pass (2026-12-28, final pass)
+
+### Implemented
+
+- **Beta policy** (`apps/pixlguard_flutter/lib/core/beta/beta_policy.dart`): `endsAtUtc = 2027-02-05 23:59:59 UTC`, `isExpired`/`isActive`, `setClockForTesting` hook, labels and URLs (`github.com/bucks340/pixlguard/issues`, `/releases`). `BETA_EXPIRED` maps to a friendly read/export-only message in `friendlyPixlError`.
+- **Engine write guard** (`EngineService._ensureWriteAllowed`): blocks `createVault`, `deleteVault`, `changePassword`, `createFolder`, `renameEntry`, `deleteEntry`, `moveEntry`, `importFile`, `importFolder`, `streamImportBegin`, `cleanupOrphans` and `cleanupOrphansLocked` after expiry. Unlock, browse, search, verify, export, list and settings paths remain available.
+- **UI read-only gating:** shared `BetaBanner` on Welcome, Dashboard, Unlock, Explorer, Security & integrity and Settings; expired Welcome/Dashboard/Create vault show ended panels; Dashboard hides *Import existing*/*Create vault*; Explorer hides import/new folder/drag-and-drop and disables those shortcuts, row menus keep only Open/Export, empty-folder actions are hidden; Details disables change password, Android cloud link/upload/restore/unlink, unused-data cleanup and delete vault while keeping verify, rename alias and save/share/export encrypted backups; `importExistingVault`, `importExistingVaultAndroid`, link/upload/restore helpers guard with a snackbar.
+- **Tests:** new `test/beta_policy_test.dart` (7 tests: end timestamp, boundary at 23:59:59 vs one second after, non-UTC clock conversion, friendly error mapping, all 12 guarded `EngineService` calls throw `BETA_EXPIRED`, guard inactive during beta, expired Welcome onboarding panel). `test/widget_test.dart` pins the beta clock so onboarding tests stay deterministic after Feb 2027. `flutter analyze` clean; `flutter test` **26 passed**. Rust code unchanged: **52 tests**, `cargo fmt --check` and `cargo clippy -D warnings` clean.
+- **Android release signing:** permanent PKCS12 keystore generated outside the repo (`..\pixlguard-keys\pixlguard-release.jks`; alias `pixlguard`; RSA 4096; validity 10,000 days; password stored in git-ignored `apps/pixlguard_flutter/android/key.properties` and an offline credentials note beside the keystore). `android/app/build.gradle.kts` loads `key.properties` and signs release builds with it; debug signing is only a compile fallback when the file is missing (warning logged). `apksigner verify --verbose --print-certs`: **Verifies**, APK Signature Scheme v2 **true**, signer DN `CN=Infinitepixelworks, OU=PixlGuard, O=Infinitepixelworks, C=DE`, certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`.
+- **Final beta artifacts** (kept outside the source tree in `..\pixlguard-release\v0.1.0-beta.1\` and attached to the GitHub release):
+
+| Asset | Size | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.0-beta.1-windows-x64.zip` | 15,788,012 bytes | `a97a01ed8dd7f1f9ea0c8e3935e73d392fa52f50a59cf49d5b9977542b0d6bd2` |
+| `PixlGuard-0.1.0-beta.1-android.apk` | 70,861,623 bytes | `db00442578f0e80685b356250d4e16ea2c65534060df2d3d405bf5768762d297` |
+| `SHA256SUMS.txt` | 208 bytes | `ce260b95f9a05a898cc564f0fe93b8c7c63cf5cad85c65be754f0b54c6aa7662` |
+
+- Artifact checks: ZIP lists the portable folder (`pixlguard.exe`, DLLs, `data/`); Windows EXE metadata `CompanyName=Infinitepixelworks`, `ProductName=PixlGuard`, `FileVersion=0.1.0+1`; APK badging `com.infinitepixelworks.pixlguard`, versionCode 1, versionName 0.1.0, minSdk 26, targetSdk 36. GitHub release asset digests match the local hashes and all three asset URLs return HTTP 200. Windows release launched on Windows 11 and the Welcome screenshot was reviewed (shows the “Free public beta · ends 5 February 2027.” banner).
+- **GitHub public repo + release:** created public <https://github.com/bucks340/pixlguard> (`main`) with public README, `SECURITY.md`, `CHANGELOG.md`, issue forms (`bug_report.yml`, `feature_request.yml`, `config.yml`), public docs (user guide, cloud sync, threat model, architecture, vault format, security self-review, verification) and website source. Issues enabled, private vulnerability reporting enabled, wiki/projects disabled, homepage and topics set. Prerelease **v0.1.0-beta.1** published with Windows ZIP, Android APK, `SHA256SUMS.txt` and release notes. Application source stays private and is not in the public repo.
+- **Website:** public-beta hero note/CTA, new `#download` section (Windows/Android cards with size, version, SHA-256 + copy buttons, signing notes; beta facts strip with live countdown; fine print and GitHub links), updated audit box, platform footers, FAQ (cost/expiry, planned €5/10-device/LTC price, feedback/security, source/audit), closing and footer columns; `security.html` status section updated (26 tests, release key fingerprint, beta expiry, release gate, download CTA, GitHub footer column). `script.js` swaps the download panel for a “Beta closed” notice after 5 Feb 2027 23:59:59 UTC, updates CTA labels, the countdown and copy buttons; no inline scripts, CSP unchanged.
+- **Website verification:** pre-deploy local `wrangler dev` and post-deploy live site rendered with headless Chrome: **no console errors/warnings**; desktop (1440×1000) and mobile (390×844) screenshots reviewed (download cards, hashes and facts strip). Simulated post-expiry clock (6 Feb 2027 00:00 UTC) on local dev: downloads hidden, closed panel + updated nav/CTA/hero labels + countdown shown, no errors.
+- **Deployed:** version ID **`66bff267-e33f-4c5b-95a2-57242e93a5d2`** → <https://pixlguard.infinitepixelworks.workers.dev>. Live checks: `/`, `/security`, `/styles.css`, `/script.js`, `/og.png`, `/favicon.svg`, `/sitemap.xml`, `/robots.txt` return 200 with CSP headers; `/nope` returns the styled 404. Live homepage contains the download section, release download links and GitHub Issues links; old “private preview” wording and `#availability` references removed.
+
+### Not done / limitations (honest status)
+
+- No independent third-party security audit yet. License key entry, license/activation backend, Litecoin checkout and `/license` device management are intentionally deferred until after the audit and parent/guardian-owned seller setup. The €5 price (10 devices per key) and LTC address are only described as planned on the site and docs.
+- Windows beta builds are unsigned (no code-signing certificate): SmartScreen warnings are expected; SHA-256 checksums are the integrity reference. The Android APK is signed with the permanent release key.
+- Beta expiry is a local clock check, not tamper-proof DRM.
+- The Android beta-gated build was compiled and its signature verified, but was not re-exercised on the emulator after the beta-gating change (Dart-only UI/guard changes, covered by `flutter analyze` and 26 tests; earlier emulator passes remain in §4 and §8).

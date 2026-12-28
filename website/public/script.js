@@ -75,9 +75,9 @@ document.addEventListener('DOMContentLoaded', function () {
   if (expired) {
     countdownText = 'Ended 5 February 2027 · read & export only';
   } else {
-    var daysLeft = Math.ceil((BETA_END - now) / 86400000);
+    var daysLeft = Math.floor((BETA_END - now) / 86400000);
     countdownText =
-      daysLeft <= 1
+      daysLeft < 1
         ? 'Ends today · 5 February 2027, 23:59 UTC'
         : 'Ends in ' + daysLeft + ' days · 5 February 2027, 23:59 UTC';
   }
