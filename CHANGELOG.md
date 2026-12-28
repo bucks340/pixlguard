@@ -2,6 +2,43 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.3 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.3 beta (build 7)** adds built-in **cloud accounts for Dropbox, Google Drive and OneDrive**: sign in to your own account and mirror encrypted vault files. Delivered in-app to testers on 0.1.2 beta.
+
+### What's new in 0.1.3
+
+- **Cloud accounts:** **Settings → Cloud accounts** connects Dropbox (app folder `Apps/PixlGuard`), Google Drive (`My Drive/PixlGuard`, `drive.file` scope) and OneDrive (`Apps/PixlGuard` app folder) using OAuth 2.0 + PKCE in your system browser. You supply your own OAuth client ID once per provider (setup steps and the redirect URI `http://localhost:53682/oauth/callback` are shown in the app and in `docs/cloud-accounts.md`); no client secret is embedded.
+- **Link a vault & sync:** **Security & integrity → Cloud sync → Choose cloud account… → Link this vault**. Each vault gets `<name>.pixlguard` in the provider's PixlGuard folder. **Upload encrypted copy** locks the vault and writes only `vault.pxl`, `state/root.pxr`, `nodes/*.pxd` and `objects/*.pxf` in crash-safe order (nodes/objects and `vault.pxl` first, `state/root.pxr` last, then obsolete files removed). **Restore from cloud** locks the vault, downloads the mirror to staging, validates it with the Rust core and vault ID, then swaps it in. **Unlink** stops tracking without deleting cloud files.
+- **Token safety:** access/refresh tokens live in **Android Keystore** (AES-256-GCM) or **Windows DPAPI**, never in SQLite or the vault. Tokens refresh automatically; a failed refresh marks the account **Reconnect needed**. **Disconnect** deletes local tokens and unlinks vaults without touching remote files.
+- **Manual, single-writer sync:** upload and restore are explicit actions; no background auto-sync, conflict merge or multiple accounts per provider yet. Linking/uploading/restoring/connecting are disabled after beta expiry; Disconnect remains available.
+- **Not yet supported:** pCloud, WebDAV and S3; custom remote folder selection.
+- No cryptographic or vault-format changes — still QuillSeal (Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305), `pixlguard-vault` v1.
+- **Caution:** live OAuth sign-in, token refresh and uploads/downloads against real Dropbox, Google Drive and OneDrive accounts have **not** been exercised in this build because no OAuth client IDs/accounts were configured. The OAuth/PKCE helpers, loopback callback, path/whitelist checks and Windows DPAPI storage are unit-tested and the app checks/builds pass, but test with a throwaway vault and your own test accounts first and report issues on GitHub.
+- Build metadata: `0.1.3+7`, Android `versionCode` 7 / `versionName` 0.1.3, same permanent release key.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.3-windows-x64.zip` | 16.0 MB | `e2b9824a4200de018f0081bd9b4ef72dcf69f27cffed6caaa4d6f83e7f08e489` |
+| Android 8.0+ | `PixlGuard-0.1.3-android.apk` | 73.6 MB | `8ca95cb4edf37bc0770d5eb581674b642ae82d2edb5a624da0c5c9ba096117ab` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 60 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+- **Android vaults live in app-private storage.** Export an encrypted backup (`.pxbackup` or backup folder) before uninstalling.
+- **No password recovery.** If you forget your master password, your files cannot be recovered.
+
+---
+
 ## v0.1.2 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

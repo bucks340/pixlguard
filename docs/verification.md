@@ -436,3 +436,49 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 
 - No emulator or physical-device click-through was run for the new menu shortcuts in this pass; they are covered by `flutter analyze`, the 51-test suite (existing UnlockScreen/app tests) and code inspection. The real in-place 0.1.1 → 0.1.2 update and the on-device biometric scan remain pending on a physical Android device as recorded in §13.
 - No independent audit yet; sales remain closed (`SALES_OPEN=false`); Windows build remains unsigned; app-side license entry still not implemented.
+
+## 16. Built-in cloud accounts / 0.1.3 beta pass (2026-12-29)
+
+### Implemented
+
+- **Providers:** Dropbox (app folder `Apps/PixlGuard`), Google Drive (`My Drive/PixlGuard`, `drive.file` scope) and OneDrive (`Apps/PixlGuard`, `Files.ReadWrite.AppFolder`) in `lib/core/cloud/providers/` over a small `dart:io` HTTP wrapper. Only encrypted vault files are uploaded (whitelist: `vault.pxl`, `state/root.pxr`, `nodes/<32 hex>.pxd`, `objects/<32 hex>.pxf`).
+- **OAuth:** Authorization Code + PKCE (S256, random state) with system browser and loopback redirect `http://localhost:53682/oauth/callback`; loopback `HttpServer` bound to `127.0.0.1`/`::1`, callback path only, 5-minute timeout, closed in `finally`. Token exchange/refresh via form POST; no client secret. Client IDs are entered in **Settings → Cloud accounts** (stored in SQLite settings) or compiled via `--dart-define=PIXLGUARD_*_CLIENT_ID`.
+- **Accounts state:** `lib/core/cloud/cloud_accounts.dart` — connected-account metadata in SQLite settings (`cloud_accounts`), token JSON in the platform secure store; `withAccount` refreshes proactively and once on 401/403, marks `Reauth needed` on failure; disconnect deletes tokens, unlinks vaults for that provider and leaves remote files.
+- **Token storage:** Android — AES-256-GCM under non-biometric Android Keystore key `pixlguard_cloud_v1`, ciphertext in app-private SharedPreferences `pixlguard_cloud_secrets`, via native channel `com.infinitepixelworks.pixlguard/cloud` (`storeSecret`/`loadSecret`/`deleteSecret`/`openUrl`) added to `MainActivity.kt`. Windows — DPAPI (`CryptProtectData`/`CryptUnprotectData`) through `dart:ffi`, files under `<app support>/cloud_secrets/*.dpapi`. New direct dependencies: `crypto` 3.0.8 (PKCE) and `ffi` 2.2.0.
+- **Vault linking & sync:** DB v3 adds `cloud_provider`, `cloud_account_id`, `cloud_remote_folder`; `VaultRecord` / repository / notifier manage the link. `lib/features/vaults/cloud_account_sync.dart`: link (creates `<alias>.pixlguard` and uploads), upload (locks vault, creates subfolders, uploads nodes/objects/`vault.pxl`, commits `state/root.pxr` last, removes obsolete whitelisted remote files; skips immutable files with matching size), restore (locks, lists, whitelists, streams to staging, Rust `inspectVault` + vault-ID match, swap with rollback), unlink. Uses the existing progress/cancel transfer dialog.
+- **UI:** new `CloudAccountsScreen` at `/settings/cloud` (provider cards with status, client-ID field, setup hints, copyable redirect URI, Connect/Reconnect, Disconnect, Link this vault; vault panel with Upload/Restore/Unlink). Settings gets a **Cloud accounts** section (index 03; Updates 04, About 05 when present). Security & integrity gets a **Cloud sync** card on both platforms (index 05 on Android, 04 on Windows; Integrity renumbered to 06/05).
+- **Docs:** new `docs/cloud-accounts.md` covering provider setup, redirect URI, scopes, flow, storage, limits and the code map.
+
+### Tests
+
+- `flutter analyze`: **No issues found**.
+- `flutter test`: **60 passed** (51 prior + 9 new in `test/cloud_test.dart`): PKCE S256 derivation; authorize URLs/scopes for Dropbox/Google/OneDrive; token response parsing, refresh-token fallback and error handling; loopback callback server returning code/state; safe account folder names; remote-path traversal rejection; encrypted-file whitelist; account JSON/client-ID lookup; and a Windows DPAPI write/read/delete round-trip (ciphertext file does not contain the token).
+- Worker: `npm test` → **16 passed** (unchanged).
+- **Not tested against live providers:** no OAuth client IDs/accounts were configured, so real browser sign-in, token refresh, provider API calls, upload, download and restore were not exercised. Provider HTTP logic was only compiled/analyzed; treat it as the first thing to verify with throwaway vaults and test accounts.
+
+### Artifacts (0.1.3 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.3-android.apk` | 73,648,574 | `8ca95cb4edf37bc0770d5eb581674b642ae82d2edb5a624da0c5c9ba096117ab` |
+| `PixlGuard-0.1.3-windows-x64.zip` | 16,043,259 | `e2b9824a4200de018f0081bd9b4ef72dcf69f27cffed6caaa4d6f83e7f08e489` |
+| `SHA256SUMS.txt` | 192 | `a5abbc12adec62bde2dee4088ceea11a897ed4e920b4eaf2bad27eacbf3a9c32` |
+
+- Android: `flutter build apk --release` succeeded (70.2 MB reported by Flutter; 73,648,574 bytes); `aapt2`: `versionCode='7'`, `versionName='0.1.3'`, `minSdkVersion 26`, `targetSdkVersion 36`; `apksigner` verifies with permanent certificate SHA-256 `349303c4…8f21`; permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`). The `INTERNET` manifest comment now documents optional cloud accounts.
+- Windows: `flutter build windows --release` succeeded; `pixlguard.exe` `FileVersion = ProductVersion = 0.1.3+7`; portable folder zipped as `PixlGuard-0.1.3-windows-x64.zip` with top-level `PixlGuard-0.1.3-windows-x64/`.
+- GitHub prerelease **v0.1.3** — “PixlGuard 0.1.3 beta — built-in cloud accounts (Dropbox, Google Drive, OneDrive)” — published with the three assets; asset sizes match the local package.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 7`, `version_name: "0.1.3"`, `build_label: "0.1.3 beta"`, `apk_url` = 0.1.3 APK, `sha256: 8ca95cb4…`, `size_bytes: 73648574`, `released_at: "2026-12-29"`, `release_notes_url` = `…/releases/tag/v0.1.3`. (The first deploy of the pass served the previous build 6 manifest for a short period; a second deploy fixed it.)
+- Website deployed as version **`9cd1b7a7-104b-42b9-bfb8-56ffc63c8d0c`**. `index.html`: 0.1.3 beta wording across audit box/footers/download cards, download cards for `PixlGuard-0.1.3-…` (16.0 MB / 73.6 MB, new SHA-256s), platform footers, release-notes/checksums links, update FAQ, Android bullet for built-in Cloud accounts, cloud wording on hero/meta/“no cloud” copy, download note (0.1.3 cloud accounts), FAQ “Can I use PixlGuard with Dropbox / Google Drive / OneDrive?” rewritten for built-in accounts + SAF + `.pxbackup`, footer. `security.html`: stamp `v0.1.3`, version paragraph (build 7), “Windows + Android 0.1.3 beta”, `versionCode` 7, tests 60 Flutter, network-surface and cloud-mirror bullets updated, cloud OAuth/DPAPI test notes, “Not included in 0.1.3 beta” adds pCloud/WebDAV/S3, background auto-sync/multi-account and live provider verification; `license.html` footer.
+- Live checks (after second deploy): `GET /api/updates/android` → `version_code: 7`, `version_name: "0.1.3"`, `build_label: "0.1.3 beta"`, `sha256: 8ca95cb4…`, `size_bytes: 73648574`; 0.1.3 APK/ZIP/SHA256SUMS return `200` with sizes 73,648,574 / 16,043,259 / 192; homepage contains `0.1.3 beta`, both new hashes, built-in cloud-account copy and no placeholders; `/security` shows `0.1.3 beta`, `build 7`, `versionCode` 7 and `60 Flutter tests`; `/license` footer shows 0.1.3.
+- Docs updated: `README.md` (cloud-accounts feature bullet, limits, current prerelease), `docs/development.md` (0.1.3+7, cloud code map), `docs/user-guide.md` (post-expiry list + “Built-in cloud accounts” subsection), `docs/threat-model.md` (§2 assets + new §13), `docs/security-review.md` (F14 + open item 4, subsequent renumbered), `docs/cloud-accounts.md` (new), `docs/updates.md` (this record), `docs/verification.md` this section; public repo README, CHANGELOG, docs and website synced.
+
+### Limitations
+
+- **Live OAuth/transfers unverified:** no Dropbox/Google/OneDrive developer apps were created for this pass. Browser PKCE sign-in, token refresh, provider list/upload/download/delete calls and end-to-end link/upload/restore need a real-account test on Windows and Android before being relied on. Unit tests cover PKCE/URLs/token parsing/loopback callback/paths/whitelist/DPAPI but not provider HTTP requests.
+- **Manual, single-writer sync:** no background/automatic upload, no merge; restore replaces the local vault with the remote mirror after validation.
+- **Not implemented:** pCloud, WebDAV, S3; multiple accounts per provider; custom remote folder selection (each provider uses its PixlGuard app folder / `My Drive/PixlGuard`).
+- No emulator or physical-device click-through was run for the new Settings/Cloud sync screens in this pass; layouts compile and `flutter analyze`/tests pass, and the narrow Settings update test still passes with the added Cloud accounts section.
+- No independent audit yet; sales remain closed (`SALES_OPEN=false`); Windows build remains unsigned; app-side license entry still not implemented.

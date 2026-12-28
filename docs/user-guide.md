@@ -9,7 +9,7 @@ PixlGuard keeps your files inside encrypted vaults on your own device. There are
 PixlGuard 0.1.0 is a **free public beta**, available from the [GitHub releases page](https://github.com/bucks340/pixlguard/releases) and the [PixlGuard website](https://pixlguard.infinitepixelworks.workers.dev/#download) **until 5 February 2027, 23:59:59 UTC**. Anyone can download it; no account, email address or license key is needed.
 
 - **During the beta** every feature is free and no license checks run. The vault itself stays fully offline: vault operations never make network calls. On Android (beta 3+), the app contacts the update server only when you open Settings (a silent update check) or tap **Check for updates** / **Download & install**; vault contents, file names and keys are never sent.
-- **After 5 February 2027, 23:59:59 UTC the beta build becomes read-and-export only.** You can still unlock existing vaults, browse, search, verify integrity, export files and folders, and save/share/export encrypted backups. Creating or importing vaults, changing passwords, creating/renaming/moving/deleting entries, cleaning up unused data, deleting vaults, and Android cloud-folder linking/upload/restore are disabled.
+- **After 5 February 2027, 23:59:59 UTC the beta build becomes read-and-export only.** You can still unlock existing vaults, browse, search, verify integrity, export files and folders, and save/share/export encrypted backups. Creating or importing vaults, changing passwords, creating/renaming/moving/deleting entries, cleaning up unused data, deleting vaults, Android cloud-folder linking/upload/restore, connecting cloud accounts, and cloud-account linking/upload/restore are disabled (Disconnect remains available).
 - Beta builds do not contain a license-key screen. The paid release — planned at **€5 one-time for up to 10 devices per key**, after an independent security audit — will be a separate build. There are no free keys for beta testers.
 - Beta expiry is a local system-clock check, not tamper-proof DRM.
 - Feedback and bug reports go to [GitHub Issues](https://github.com/bucks340/pixlguard/issues) until the independent audit is complete. Report security issues privately as described in the [security policy](https://github.com/bucks340/pixlguard/blob/main/SECURITY.md).
@@ -146,10 +146,17 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 - Keep the folder **Available offline**, modify the vault from one device at a time, and wait for the cloud provider to say **Up to date** before opening it on another device. PixlGuard does not merge cloud conflicts.
 - See `docs/cloud-sync.md` for details, including the cloud version-history caveat after a password change.
 
+### Built-in cloud accounts (Dropbox, Google Drive, OneDrive — 0.1.3+)
+
+- Connect an account in **Settings → Cloud accounts** (or from a vault’s **Security & integrity → Cloud sync → Choose cloud account…**). You need your own OAuth client ID per provider once — see `docs/cloud-accounts.md` for the exact steps and redirect URI (`http://localhost:53682/oauth/callback`). Sign-in opens your system browser; tokens are stored in Android Keystore / Windows DPAPI, never in the vault database.
+- For a vault, open **Security & integrity → Cloud sync**, tap **Choose cloud account…**, connect (if needed) and tap **Link this vault**. When you connect from a vault, PixlGuard links and uploads automatically.
+- **Upload encrypted copy** locks the vault first and replaces the cloud mirror in a crash-safe order. **Restore from cloud** locks the vault, downloads the encrypted mirror, validates it with the Rust core, and replaces this device’s encrypted copy — upload local changes first. **Unlink** stops tracking the vault without deleting cloud files.
+- The working vault always stays local; only encrypted vault files go to the PixlGuard folder in your account. Sync is manual and single-writer (no background auto-sync or conflict merge yet).
+
 ### Backups and moving vaults
 
 - **Windows:** lock the vault, then copy its `.pixlguard` folder (for example to an external drive or encrypted cloud storage). To restore, copy it back and choose **Open existing vault**.
-- **Android:** use **Upload encrypted copy** for a linked cloud folder, or **Save/Share backup file** / **Export backup folder**; restore with **Open existing vault** (Vault folder or Backup file).
+- **Android:** use **Upload encrypted copy** for a linked cloud folder/account, or **Save/Share backup file** / **Export backup folder**; restore with **Open existing vault** (Vault folder or Backup file).
 - Backups contain only encrypted vault files (`vault.pxl`, `state/`, `nodes/`, `objects/`). You need your password to use them.
 - The library display names and settings are stored in PixlGuard's local app database and are not included in vault backups. When importing a vault elsewhere, it receives a default display name from the folder.
 - Backups and cloud folders are single-writer: if two devices change the same vault independently, one side must be chosen; there is no merge.

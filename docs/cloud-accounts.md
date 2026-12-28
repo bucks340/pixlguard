@@ -1,0 +1,124 @@
+# Built-in Cloud Accounts (Dropbox, Google Drive, OneDrive)
+
+PixlGuard 0.1.3 adds built-in cloud accounts: sign in to your own **Dropbox**, **Google Drive** or **OneDrive** account inside PixlGuard (system browser, OAuth 2.0 + PKCE) and mirror a vault's **encrypted** files to that account. The vault itself stays local:
+
+- **Windows:** the vault folder stays wherever you created it (for example `Documents\PixlGuard\Personal.pixlguard`).
+- **Android:** the vault stays in PixlGuard's private app storage.
+- The cloud folder is an encrypted mirror created by PixlGuard; upload and restore are explicit actions, so two devices never overwrite each other silently.
+
+`docs/cloud-sync.md` covers the older desktop sync-folder / Android SAF folder workflows; this file covers the built-in account providers.
+
+## What gets uploaded
+
+Only the same whitelisted encrypted files the vault format already uses:
+
+- `vault.pxl` — format version, KDF parameters and the password-wrapped master key
+- `state/root.pxr` — encrypted committed root pointer
+- `nodes/<32 hex>.pxd` — encrypted directory nodes
+- `objects/<32 hex>.pxf` — encrypted file contents
+
+`state/root.pxr` and `vault.pxl` are always uploaded; immutable nodes/objects are uploaded when missing or when their size differs from the local copy. After the new `state/root.pxr` is committed, remote whitelisted files that no longer exist locally are deleted from the mirror. Anything else in the folder (conflict copies, stray files, `.tmp`, `.lock`) is ignored on restore and never treated as vault data.
+
+**Never uploaded:** passwords, vault keys, plaintext file names/contents, exported decrypted files, OAuth client secrets, or the vault database. Encryption happens in the Rust core before anything is written to the cloud folder.
+
+## Where the mirror lives
+
+| Provider | App root | OAuth scope(s) |
+|---|---|---|
+| Dropbox | `Dropbox → Apps › PixlGuard` (app folder; created automatically) | `account_info.read`, `files.content.read`, `files.content.write` with `token_access_type=offline` |
+| Google Drive | `My Drive › PixlGuard` (created by PixlGuard; only app-created files are visible) | `drive.file`, `openid`, `email`, `profile` with `access_type=offline`, `prompt=consent` |
+| OneDrive | `OneDrive → Apps › PixlGuard` (app folder; created automatically) | `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access` |
+
+Each vault gets a folder inside the app root: `<vault alias>.pixlguard` (ASCII-safe, e.g. `Personal.pixlguard`).
+
+## One-time setup: your own OAuth client ID
+
+PixlGuard does not ship client secrets; it uses public OAuth clients with PKCE. Create one app per provider you want to use, add the **same redirect URI** to each, and paste the client ID into **Settings → Cloud accounts** (stored only on this device).
+
+**Redirect URI (exact):** `http://localhost:53682/oauth/callback`
+
+The sign-in flow starts a tiny HTTP listener on `127.0.0.1` / `::1` port 53682, opens the provider's page in your system browser, receives the one-time code on that loopback URL, then immediately closes the listener. Port 53682 must be free while signing in.
+
+### Dropbox
+
+1. <https://www.dropbox.com/developers/apps> → **Create app** → **Scoped access** → **App folder** → name it (for example `PixlGuard`).
+2. Permissions: enable `account_info.read`, `files.content.read`, `files.content.write`.
+3. **OAuth 2 → Redirect URIs:** add `http://localhost:53682/oauth/callback`.
+4. Copy the **App key** → paste as the Dropbox OAuth client ID in PixlGuard.
+
+### Google Drive
+
+1. In <https://console.cloud.google.com/> create/select a project and enable the **Google Drive API**.
+2. Configure the **OAuth consent screen** (External is fine; add your own Google account under **Test users** while the app is in testing).
+3. **Credentials → Create credentials → OAuth client ID → Desktop app**; add `http://localhost:53682/oauth/callback` if the console asks for a redirect URI.
+4. Copy the **Client ID** → paste as the Google Drive OAuth client ID in PixlGuard.
+
+Google issues refresh tokens for desktop clients with PKCE and `access_type=offline`. PixlGuard uses the `drive.file` scope, so it can only see files it created itself (the `PixlGuard` folder); it cannot browse the rest of your Drive.
+
+### OneDrive
+
+1. In <https://entra.microsoft.com/> → **App registrations → New registration**; support accounts in any organizational directory and personal Microsoft accounts.
+2. **Authentication → Add a platform → Mobile and desktop applications** → add `http://localhost:53682/oauth/callback` (public client, no secret).
+3. **API permissions → Microsoft Graph → Delegated permissions:** add `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access`.
+4. Copy the **Application (client) ID** → paste as the OneDrive OAuth client ID in PixlGuard.
+
+The client ID fields can also be pre-filled at build time with `--dart-define=PIXLGUARD_DROPBOX_CLIENT_ID=…`, `--dart-define=PIXLGUARD_GOOGLE_DRIVE_CLIENT_ID=…`, `--dart-define=PIXLGUARD_ONEDRIVE_CLIENT_ID=…`.
+
+## Sign-in flow
+
+1. **Connect** in **Settings → Cloud accounts** (or from the vault's **Security & integrity → Cloud sync → Choose cloud account…**).
+2. PixlGuard generates a PKCE verifier/challenge and random `state`, opens the provider's authorization page in your system browser, and waits on the loopback listener (5-minute timeout).
+3. After you approve access, the browser is redirected to `http://localhost:53682/oauth/callback?code=…&state=…`. PixlGuard verifies the state and exchanges the code (+ PKCE verifier, no client secret) for access and refresh tokens.
+4. PixlGuard calls the provider's profile endpoint to show “Dropbox · you@example.com”. Access tokens are refreshed proactively when near expiry and once automatically after a 401/403; if refresh fails the account is marked **Reconnect needed** and vaults stop syncing until you reconnect.
+
+## Linking a vault and syncing
+
+Open **Security & integrity → Cloud sync** for a vault → **Choose cloud account…** → connect (if needed) and tap **Link this vault** (when opened from a vault, connecting a new account links and uploads automatically).
+
+- **Link:** records the provider/account and `<alias>.pixlguard` folder on the vault. The vault can be linked to one cloud account at a time; the existing Android SAF cloud folder link is separate and independent.
+- **Upload encrypted copy:** confirms, locks the vault for a consistent snapshot, creates `state/`, `nodes/`, `objects/` in the mirror and uploads in crash-safe order: new/changed nodes and objects and `vault.pxl` first, `state/root.pxr` last, then deletes obsolete whitelisted remote files. An interrupted upload can leave harmless extra encrypted objects but never a root that points at missing data.
+- **Restore from cloud:** confirms, locks the vault, lists the mirror, whitelists only valid vault paths, downloads to a staging folder, validates with the Rust core (`inspectVault`) and checks that the vault ID matches, then swaps the staged copy in (with rollback on failure). Local changes not uploaded yet are replaced. The vault is then locked and the unlock screen opens.
+- **Unlink:** removes the vault link only; remote encrypted files stay.
+- **Disconnect** (in Cloud accounts): deletes tokens stored on this device, unlinks every vault from that provider and leaves remote files untouched.
+
+Large uploads use provider-native resumable/chunked sessions (Dropbox upload sessions above 64 MiB, OneDrive upload sessions above 100 MiB, Google Drive resumable uploads for every file). Downloads stream to `.part` files and are renamed only when complete.
+
+## Token and client-ID storage
+
+- **Android:** tokens are encrypted with AES-256-GCM under a non-biometric key in **Android Keystore** (alias `pixlguard_cloud_v1`) and stored in app-private SharedPreferences `pixlguard_cloud_secrets`. Client IDs are stored in the local SQLite settings table.
+- **Windows:** tokens are protected with **DPAPI** (`CryptProtectData`, current-user scope) and written as `.dpapi` files under `%APPDATA%\…\cloud_secrets` (the app support directory). Client IDs are stored in the local SQLite settings table.
+- Tokens are never written to SQLite or into a vault, and never sent anywhere except the provider's own API endpoints over HTTPS.
+- Disconnecting deletes the token blob; uninstalling the app removes the Android Keystore key and app-private data.
+
+## Security notes and limitations
+
+- **Manual sync:** upload and restore are explicit actions; there is no background auto-upload or merge yet. Treat the cloud mirror as single-writer: upload on one device, wait for the provider to finish syncing, then restore on another. Two devices editing the same vault independently will overwrite each other on restore/upload.
+- **Network surface:** `INTERNET` is used for OAuth sign-in, profile lookup, token refresh and encrypted-file upload/download against Dropbox (`*.dropboxapi.com`, `www.dropbox.com`), Google (`accounts.google.com`, `oauth2.googleapis.com`, `openidconnect.googleapis.com`, `www.googleapis.com`) and Microsoft (`login.microsoftonline.com`, `graph.microsoft.com`). No cloud endpoint is contacted unless you connect an account or upload/restore.
+- **Provider trust:** the provider sees only encrypted vault files, random object IDs, file sizes and access times (plus your account identity via OAuth). A compromised provider account can delete or roll back the mirror; restore is validated with Rust and the vault ID, but full-vault rollback detection is out of scope (same as other cloud-folder workflows).
+- **Not independently audited:** the cloud account code is covered by the tests listed below, not a third-party audit. Live OAuth sign-in and upload/download against real Dropbox, Google Drive and OneDrive accounts have **not** been exercised in this build because no OAuth client IDs were configured; test with a throwaway vault first.
+- **No client secret / no embedded credentials:** you bring your own client ID; revoke access anytime in the provider's account security page (PixlGuard then shows Reconnect needed).
+- **Beta expiry:** after 5 February 2027, 23:59:59 UTC, linking, uploading, restoring and connecting are disabled in the read-only beta build; **Disconnect** remains available.
+- **Not yet supported:** pCloud, WebDAV, S3 and other providers; background/automatic sync; multiple accounts per provider; folder selection (each provider uses its dedicated PixlGuard app folder / `My Drive/PixlGuard`).
+- **Platform quirks:** on phones the browser sign-in backgrounds PixlGuard, which may auto-lock open vaults (harmless — upload locks anyway). Port 53682 must be free. Google apps still in testing require your account as a test user.
+
+## Code map
+
+| Piece | Where |
+|---|---|
+| Provider ids, account/token models, safe paths, whitelist | `apps/pixlguard_flutter/lib/core/cloud/cloud_models.dart` |
+| HTTP wrapper (`dart:io`) | `lib/core/cloud/cloud_http.dart` |
+| PKCE, authorize URLs, loopback callback, token exchange/refresh | `lib/core/cloud/cloud_oauth.dart` |
+| Token storage (Android channel / Windows DPAPI) and browser launch | `lib/core/cloud/cloud_security.dart` |
+| Provider clients | `lib/core/cloud/cloud_provider.dart`, `lib/core/cloud/providers/{dropbox,google_drive,onedrive}_provider.dart` |
+| Accounts state, token refresh/retry, connect/disconnect | `lib/core/cloud/cloud_accounts.dart` |
+| Link / upload / restore / unlink engine | `lib/features/vaults/cloud_account_sync.dart` |
+| Cloud accounts screen | `lib/features/cloud/cloud_accounts_screen.dart` (route `/settings/cloud`) |
+| Settings + vault card entries | `lib/features/settings/settings_screen.dart`, `lib/features/vaults/vault_details_screen.dart` |
+| Native Android bridge | `MainActivity.kt` channel `com.infinitepixelworks.pixlguard/cloud` (`openUrl`, `storeSecret`, `loadSecret`, `deleteSecret`) |
+| Database migration | `lib/data/database/app_database.dart` (v3: `cloud_provider`, `cloud_account_id`, `cloud_remote_folder`) |
+| Tests | `apps/pixlguard_flutter/test/cloud_test.dart` (9 tests) |
+
+## Testing record (0.1.3)
+
+- `flutter analyze` clean; `flutter test` → **60 passed**, including 9 new tests in `test/cloud_test.dart`: PKCE S256 derivation, authorize URLs/scopes for all three providers, token response parsing/refresh fallback/errors, loopback callback server (code/state), safe folder-name/path validation, encrypted-file whitelist, account JSON round-trip/client-ID lookup, and a Windows DPAPI write/read/delete round-trip (verifies the protected file does not contain the token and that deletion works).
+- Not executed in this pass: live OAuth sign-in with real provider accounts (no client IDs configured), real upload/download/restore against Dropbox/Google Drive/OneDrive, and mobile browser-loopback sign-in on a physical Android device. See `docs/verification.md` §16.
