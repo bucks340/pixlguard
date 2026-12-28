@@ -12,7 +12,7 @@ PixlGuard 0.1.0 is a **free public beta**, available from the [GitHub releases p
 - **After 5 February 2027, 23:59:59 UTC the beta build becomes read-and-export only.** You can still unlock existing vaults, browse, search, verify integrity, export files and folders, and save/share/export encrypted backups. Creating or importing vaults, changing passwords, creating/renaming/moving/deleting entries, cleaning up unused data, deleting vaults, and Android cloud-folder linking/upload/restore are disabled.
 - Beta builds do not contain a license-key screen. The paid release — planned at **€5 one-time for up to 10 devices per key**, after an independent security audit — will be a separate build. There are no free keys for beta testers.
 - Beta expiry is a local system-clock check, not tamper-proof DRM.
-- Feedback and bug reports go to [GitHub Issues](https://github.com/bucks340/pixlguard/issues) until the independent audit is complete. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+- Feedback and bug reports go to [GitHub Issues](https://github.com/bucks340/pixlguard/issues) until the independent audit is complete. Report security issues privately as described in the [security policy](https://github.com/bucks340/pixlguard/blob/main/SECURITY.md).
 - The beta has **not** had an independent third-party security audit yet. Keep backups of anything important and do not rely on it for high-risk work.
 
 ## 1. First launch
