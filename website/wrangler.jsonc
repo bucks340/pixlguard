@@ -1,10 +1,44 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "pixlguard",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-28",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Only the JSON API is handled by the Worker; pages, fonts and assets are
+    // served directly by Cloudflare's static asset layer.
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "pixlguard-licenses",
+      "database_id": "868dd94f-8a91-486b-9bc1-a41cd6328948",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Non-secret configuration. Secrets (LICENSE_SIGNING_KEY) are set with
+  // `wrangler secret put` and never committed.
+  //
+  // To open sales after the independent security audit is complete:
+  //   1. Set LTC_ADDRESS to the receiving Litecoin wallet (bech32, ltc1...).
+  //   2. Apply migrations and set the LICENSE_SIGNING_KEY secret.
+  //   3. Flip SALES_OPEN to "true" and redeploy.
+  "vars": {
+    "SALES_OPEN": "false",
+    "LTC_ADDRESS": "",
+    "PRICE_EUR_CENTS": "500",
+    "MAX_DEVICES": "10",
+    "QUOTE_MINUTES": "30",
+    "PAYMENT_GRACE_HOURS": "24",
+    "REQUIRED_CONFIRMATIONS": "2",
+    "RATE_BUFFER_BPS": "200",
+    "MAX_ORDERS_PER_HOUR": "12",
+    "CERT_VALID_DAYS": "45",
+    "LTC_API_BASE": "https://litecoinspace.org/api",
+    "LICENSE_PUBLIC_KEY": "{\"kty\":\"OKP\",\"crv\":\"Ed25519\",\"x\":\"dZqtn5ITm4PrsMvO6rT5yBEedpFUx8C_syMGzDDQP2g\"}"
   }
 }

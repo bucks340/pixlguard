@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>License &amp; devices — PixlGuard</title>
+  <meta name="description" content="PixlGuard license checkout and device management: €5 one-time for up to 10 devices across Windows and Android, paid in Litecoin (LTC) after the independent audit.">
+  <meta name="theme-color" content="#f2ecdf">
+  <meta property="og:title" content="PixlGuard — License &amp; devices">
+  <meta property="og:description" content="One license key for up to 10 Windows and Android devices. €5 one-time, paid in Litecoin. On sale after the independent security audit.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pixlguard.infinitepixelworks.workers.dev/license">
+  <meta property="og:image" content="https://pixlguard.infinitepixelworks.workers.dev/og.png">
+  <link rel="canonical" href="https://pixlguard.infinitepixelworks.workers.dev/license">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/Fraunces-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Manrope-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/script.js" defer></script>
+  <script src="/vendor/qrcode-generator.js" defer></script>
+  <script src="/license.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="container nav-wrap" data-nav>
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="/" aria-label="PixlGuard home">
+          <img src="/favicon.svg" width="34" height="34" alt="">
+          <span>Pixl<span class="guard">Guard</span></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="nav-links" id="primary-nav">
+          <a href="/#why">Why PixlGuard</a>
+          <a href="/#features">Features</a>
+          <a href="/#inside">Inside</a>
+          <a href="/security">Security</a>
+          <a href="/#platforms">Platforms</a>
+          <a href="/#faq">FAQ</a>
+          <a class="btn btn--primary btn--small" href="/#download"><span data-beta-nav-label>Download beta</span></a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dossier-hero license-hero">
+      <div class="container">
+        <p class="kicker"><span class="px"></span> License &amp; devices <span class="px px--blue"></span> Litecoin checkout</p>
+        <h1>One key. <em>Ten</em> devices.</h1>
+        <p>PixlGuard 1.0 is planned as a <strong>€5 one-time license</strong> covering up to <strong>10 devices</strong> across Windows and Android — no subscription, no account, no email. It goes on sale only after an independent security audit is complete.</p>
+        <div class="dossier-meta">
+          <span class="stamp stamp--plain"><strong>€5 once</strong><span>No subscription</span></span>
+          <span class="stamp stamp--plain stamp--brass"><strong>Litecoin</strong><span>LTC on-chain</span></span>
+          <span class="stamp stamp--plain"><strong>Up to 10</strong><span>Windows + Android</span></span>
+          <span class="stamp stamp--plain"><strong>Audit pending</strong><span>Sales open after audit</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section license-section">
+      <div class="container license-wrap">
+
+        <!-- Shown when sales are closed (default state; also the no-JS fallback). -->
+        <div class="license-panel license-closed reveal" data-sales-closed>
+          <span class="stamp"><strong>Sales closed</strong><span>Audit pending</span></span>
+          <div data-sales-closed-generic>
+            <h2>Licenses are not on sale yet.</h2>
+            <p>The paid release opens only after the independent security audit is complete. Until then, the <strong>free public beta</strong> is the way to try PixlGuard — it stays free until <strong>5 February 2027, 23:59 UTC</strong>.</p>
+          </div>
+          <div data-sales-closed-payment hidden>
+            <h2>Checkout is being prepared.</h2>
+            <p>The sale is switched on, but the Litecoin receiving wallet has not been configured yet. Please check back shortly.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="/#download">Download the free beta</a>
+            <a class="btn" href="/security#status">Release status</a>
+            <a class="btn" href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a>
+          </div>
+        </div>
+
+        <!-- Shown by license.js when /api/status reports sales_open: true. -->
+        <div class="license-panel reveal" data-sales-open hidden>
+          <div class="license-panel-head">
+            <div>
+              <span class="section-label">PixlGuard 1.0 license</span>
+              <h2>One license, every platform.</h2>
+            </div>
+            <div class="license-price">
+              <strong>€5</strong>
+              <span>one-time · no subscription</span>
+            </div>
+          </div>
+          <ul class="license-points">
+            <li><span class="px px--blue px--sm"></span> Works in both the Windows and Android apps with the same key</li>
+            <li><span class="px px--blue px--sm"></span> Activate up to <strong data-max-devices>10</strong> devices and remove old ones whenever you like</li>
+            <li><span class="px px--blue px--sm"></span> Paid in Litecoin on-chain — no account, no email, no card details</li>
+            <li><span class="px px--blue px--sm"></span> The license server only sees your key, a random device ID and a device label; your vaults never touch it</li>
+          </ul>
+          <div class="license-buy-row" data-buy-row hidden>
+            <button class="btn btn--primary" type="button" data-buy-button>Buy for €5 with Litecoin</button>
+            <span class="license-buy-note">A Litecoin amount is locked for 30 minutes when you start an order.</span>
+          </div>
+          <p class="order-existing" data-closed-for-order hidden>You have an order in progress below. Refreshing this page keeps it on this device.</p>
+        </div>
+
+        <p class="license-error" data-error role="alert" hidden></p>
+
+        <!-- Active order (shown by license.js). -->
+        <div class="license-panel order-panel" data-order-panel hidden>
+          <div class="license-panel-head">
+            <div>
+              <span class="section-label">Your order</span>
+              <h2>Pay with Litecoin</h2>
+            </div>
+            <div class="order-clock-box">
+              <span class="order-kicker">QUOTE EXPIRES IN</span>
+              <strong data-order-clock>30:00</strong>
+            </div>
+          </div>
+          <p class="order-clock-note" data-order-clock-note>Quote locked for this order.</p>
+
+          <div class="order-grid">
+            <div class="order-pay">
+              <span class="order-kicker">STEP 01 · SEND EXACTLY</span>
+              <div class="order-amount"><strong data-order-amount>0.00000000</strong><span>LTC</span></div>
+              <p class="order-sub">≈ €<span data-order-eur>5.00</span> · rate €<span data-order-rate>0.00</span> per LTC · includes a small rate buffer</p>
+              <div class="order-qr"><img data-order-qr alt="QR code containing the Litecoin payment URI" width="188" height="188"></div>
+              <p class="order-hint">Scan with a Litecoin wallet, or copy the address and amount into your wallet.</p>
+            </div>
+            <div class="order-details">
+              <span class="order-kicker">PAYMENT DETAILS</span>
+              <div class="copy-field">
+                <span class="copy-label">Litecoin address</span>
+                <code data-order-address></code>
+                <button class="hash-copy" type="button" data-copy-target="address">Copy</button>
+              </div>
+              <div class="copy-field">
+                <span class="copy-label">Exact amount (LTC)</span>
+                <code data-order-amount-copy></code>
+                <button class="hash-copy" type="button" data-copy-target="amount">Copy</button>
+              </div>
+              <a class="text-link" data-wallet-link href="#">Open in a Litecoin wallet (litecoin: link)</a>
+              <div class="order-progress" data-order-progress hidden>
+                <span class="order-kicker">CONFIRMATIONS</span>
+                <div class="confirm-dots" data-confirm-dots aria-hidden="true"></div>
+                <p data-order-status-text></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="order-step-two">
+            <span class="order-kicker">STEP 02 · AFTER YOU HAVE SENT IT</span>
+            <p>Paste the transaction ID (txid) from your wallet below. PixlGuard checks the Litecoin blockchain directly and credits the order after <strong data-required-confirmations>2</strong> confirmations (usually about five minutes). The page updates on its own.</p>
+            <form class="tx-form" data-tx-form>
+              <label class="sr-only" for="txid-input">Litecoin transaction ID</label>
+              <input id="txid-input" name="txid" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="64-character Litecoin transaction ID (txid)" maxlength="80" required>
+              <button class="btn btn--primary" type="submit" data-tx-submit>Verify payment</button>
+            </form>
+            <p class="order-small">Underpaid or paid late? You can submit a second transaction ID to cover the remaining amount. An expired quote can still be paid for 24 hours after it expires; after that, start a new order.</p>
+            <button class="hash-copy" type="button" data-new-order>Start a new order</button>
+          </div>
+        </div>
+
+        <!-- Paid state with the license key (shown by license.js). -->
+        <div class="license-panel paid-panel" data-paid-panel hidden>
+          <span class="stamp license-stamp"><strong>Licensed</strong><span>Thank you</span></span>
+          <span class="section-label">Payment confirmed</span>
+          <h2>Here is your license key.</h2>
+          <div class="license-key-row">
+            <code class="license-key" data-license-key>PIXL-XXXXX-XXXXX-XXXXX-XXXXX</code>
+            <button class="hash-copy" type="button" data-copy-key>Copy key</button>
+          </div>
+          <p class="license-warn"><strong>Save this key now.</strong> We do not collect an email address, so the key is never emailed to you. Anyone who has the key can manage its devices — keep it somewhere safe.</p>
+          <p class="order-small" data-paid-summary></p>
+          <ol class="license-steps">
+            <li>Store the key in a password manager or another safe place.</li>
+            <li>License key activation ships in the PixlGuard apps with the paid release. Enter the key there on each device you want to activate — up to <span data-paid-max>10</span> devices across Windows and Android.</li>
+            <li>To check seats or remove an old device, enter the key under <a class="text-link" href="#devices">Manage devices</a> below.</li>
+          </ol>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#devices">Manage devices</a>
+            <button class="btn" type="button" data-new-order>Start another order</button>
+          </div>
+        </div>
+
+        <!-- Device management: the license key is the only credential. -->
+        <div class="license-panel reveal" id="devices">
+          <span class="section-label">Manage devices</span>
+          <h2>Which devices use your key?</h2>
+          <p>Enter your license key to see its activated devices and free a seat. No account is needed — the key is the only credential, and removing a device never deletes any vault data on it.</p>
+          <form class="tx-form devices-form" data-devices-form>
+            <label class="sr-only" for="devices-key">License key</label>
+            <input id="devices-key" name="key" type="text" autocomplete="off" spellcheck="false" placeholder="PIXL-XXXXX-XXXXX-XXXXX-XXXXX" maxlength="64" required>
+            <button class="btn btn--primary" type="submit" data-devices-submit>Show devices</button>
+          </form>
+          <p class="license-error" data-devices-error role="alert" hidden></p>
+          <div class="devices-result" data-devices-result hidden>
+            <div class="devices-summary">
+              <strong data-devices-count></strong>
+              <span data-devices-prefix></span>
+            </div>
+            <ul class="device-list" data-devices-list></ul>
+            <p class="order-small">Removing a device frees one seat and revokes its license certificate the next time the app checks in. The vaults stored on that device stay untouched.</p>
+          </div>
+        </div>
+
+        <div class="license-notes reveal">
+          <h2>Payment terms &amp; notes</h2>
+          <ul>
+            <li><strong>Litecoin payments are irreversible.</strong> Send the exact amount shown for your order to the exact address shown. Crypto transfers cannot be reversed or charged back.</li>
+            <li><strong>Locked quote.</strong> The LTC amount is calculated from the median EUR/LTC spot price with a 2% rate buffer and is locked for 30 minutes. Send the quoted amount, not a rounded one.</li>
+            <li><strong>Confirmations.</strong> The order is credited after 2 confirmations on the Litecoin network. Orders are verified against the blockchain directly — never by trusting a screenshot.</li>
+            <li><strong>Refunds &amp; problems.</strong> If something goes wrong with a payment, open an issue at <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a> with your order reference (never share your license key publicly).</li>
+            <li><strong>Privacy.</strong> This page sets no cookies and loads no third-party scripts. Orders store a salted hash of your IP address only for rate limiting, and an optional random device ID plus device label when a key is activated. No email address is ever requested.</li>
+            <li><strong>Devices.</strong> A key activates up to 10 devices at a time. Re-installing or resetting a device may use a seat; remove the old entry here to free it.</li>
+            <li><strong>Pre-launch.</strong> Sales only open after an independent security audit is complete. Until then the beta builds are free and become read-and-export only after 5 February 2027, 23:59:59 UTC.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="PixlGuard home">
+            <img src="/favicon.svg" width="34" height="34" alt="">
+            <span>Pixl<span class="guard">Guard</span></span>
+          </a>
+          <p>An offline-first encrypted vault for Windows and Android. Your files, file names and folder tree are sealed on your device before they reach disk. Built by Infinitepixelworks.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="/#why">Why PixlGuard</a>
+          <a href="/#features">Features</a>
+          <a href="/#inside">Inside the app</a>
+          <a href="/#platforms">Platforms</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Security</h4>
+          <a href="/security">Security dossier</a>
+          <a href="/security#format">Vault format v1</a>
+          <a href="/security#threats">What it doesn't cover</a>
+          <a href="/security#status">Release status</a>
+        </div>
+        <div class="footer-col">
+          <h4>Beta &amp; licensing</h4>
+          <a href="/#download">Download the beta</a>
+          <a href="/license">License &amp; devices</a>
+          <a href="https://github.com/bucks340/pixlguard/releases">GitHub releases</a>
+          <a href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a>
+          <a href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Security policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.0 beta</span>
+        <span>No cookies · no analytics · no third-party scripts</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

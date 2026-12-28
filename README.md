@@ -9,6 +9,7 @@ This repository is the public home of the PixlGuard beta: release downloads, rel
 
 - **Website:** <https://pixlguard.infinitepixelworks.workers.dev>
 - **Download:** [v0.1.0-beta.1 release](https://github.com/bucks340/pixlguard/releases/tag/v0.1.0-beta.1)
+- **License & devices:** <https://pixlguard.infinitepixelworks.workers.dev/license> — checkout and device management are built but **not on sale yet** (opens only after the independent security audit)
 - **Bug reports & feature requests:** [GitHub Issues](https://github.com/bucks340/pixlguard/issues)
 - **Security reports:** privately, per [`SECURITY.md`](SECURITY.md) — never a public issue
 
@@ -62,7 +63,7 @@ PixlGuard encrypts file contents, file names, folder names, and directory struct
 | New downloads | Open to anyone | Paused until the paid release | Paid release |
 | Beta tester rewards | — | — | **No free keys for testers** |
 
-- The paid release is planned **only after an independent security audit is complete**, with **Litecoin** payment straight to the developer wallet.
+- The paid release is planned **only after an independent security audit is complete**, with **Litecoin** payment straight to the developer's wallet. The checkout page (`/license`) and license activation API already exist in the website Worker but are switched off (`SALES_OPEN=false`) until the audit, the receiving wallet and app-side license entry are ready.
 - Beta expiry is a **local clock check, not tamper-proof DRM**. It exists so the official beta build cannot remain an unlimited free copy.
 - The app itself stays **100% offline** in both phases: no license checks, telemetry or network calls are added for the beta.
 
@@ -82,9 +83,10 @@ PixlGuard encrypts file contents, file names, folder names, and directory struct
 | [`docs/threat-model.md`](docs/threat-model.md) | Security objectives, adversaries, assumptions and limitations |
 | [`docs/architecture.md`](docs/architecture.md) | Rust core, Flutter UI and bridge design |
 | [`docs/vault-format-v1.md`](docs/vault-format-v1.md) | `pixlguard-vault` v1 on-disk format |
+| [`docs/licensing.md`](docs/licensing.md) | Litecoin checkout & license activation backend (Worker + D1), configuration and test results |
 | [`docs/security-review.md`](docs/security-review.md) | Internal self-review (not a third-party audit) |
 | [`docs/verification.md`](docs/verification.md) | Executed test, build and runtime verification matrix |
-| [`website/`](website/) | Source of the Cloudflare-hosted marketing site and security dossier |
+| [`website/`](website/) | Source of the Cloudflare-hosted site, dossier, license page and licensing Worker (`src/`, `migrations/`, `test/`) |
 | [`SECURITY.md`](SECURITY.md) | Private vulnerability reporting policy |
 | [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/) | Bug report and feature request forms |
 

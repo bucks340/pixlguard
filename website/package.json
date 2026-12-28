@@ -2,12 +2,17 @@
   "name": "pixlguard-website",
   "private": true,
   "version": "0.1.0",
-  "description": "PixlGuard product website, served from Cloudflare Workers static assets.",
+  "type": "module",
+  "description": "PixlGuard product website, served from Cloudflare Workers static assets with a D1-backed licensing API.",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "dry-run": "wrangler deploy --dry-run",
-    "tail": "wrangler tail"
+    "tail": "wrangler tail",
+    "test": "node --test test/unit.test.mjs",
+    "test:e2e": "node test/e2e.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote"
   },
   "devDependencies": {
     "wrangler": "4.177.0"
