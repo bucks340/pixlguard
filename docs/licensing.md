@@ -108,7 +108,7 @@ The D1 database `pixlguard-licenses` (binding `DB`, id `868dd94f-8a91-486b-9bc1-
 
 - D1 `pixlguard-licenses` created and migration `0001_licensing.sql` applied remotely (9 statements).
 - Licensing backend first deployed as version `855d86b7-5606-4a82-a80b-8324887fc009` (with `LTC_ADDRESS=""`); secret `LICENSE_SIGNING_KEY` uploaded (confirmed via `wrangler secret list`).
-- **Current active version: `1274dc18-84d5-4786-bde4-87ac37e4cfaf`** (28 Dec 2026, later pass) at <https://pixlguard.infinitepixelworks.workers.dev>. This pass set `LTC_ADDRESS` to the owner's address and shipped the QuillSeal-256 naming and `v0.1.0-beta.2` downloads on the website; the Worker code was unchanged apart from config.
+- **Current active version: `1274dc18-84d5-4786-bde4-87ac37e4cfaf`** (28 Dec 2026, later pass) at <https://pixlguard.infinitepixelworks.workers.dev>. This pass set `LTC_ADDRESS` to the owner's address and shipped the QuillSeal naming and `v0.1.0-beta.2` downloads on the website; the Worker code was unchanged apart from config.
 - Current production vars: `SALES_OPEN=false`, `LTC_ADDRESS=ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0`, price 500 cents, max devices 10, quote 30 min, grace 24 h, 2 confirmations, buffer 200 bps, 12 orders/h, certificates 45 days.
 - Live checks (all passed):
   - `GET /api/status` → `200`, `sales_open: false`, `sales_flag_open: false`, `payment_configured: true`, `price_eur: "5.00"`, `max_devices: 10`, `Cache-Control: no-store`.

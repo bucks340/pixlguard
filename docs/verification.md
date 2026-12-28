@@ -238,14 +238,14 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - No cleanup job for old/abandoned orders; no admin dashboard (manual D1 operations only); single chain API provider (no second-explorer cross-check yet).
 - Paid launch, tax/VAT/refund terms and seller identity remain gated on the independent security audit and parent/guardian seller setup.
 
-## 11. QuillSeal-256 naming & beta 2 pass (2026-12-28, final pass)
+## 11. QuillSeal naming & beta 2 pass (2026-12-28, final pass)
 
 ### Naming
 
-- PixlGuard's encryption suite is now branded **QuillSeal-256** — a display name for the existing Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305 construction (not a new cipher, not an audit claim). Terminology and usage rules: [`quillseal.md`](quillseal.md). No format identifiers changed (`pixlguard-vault` v1, suite `xchacha20poly1305`/`0x01`); no Rust or cryptographic code changed.
-- **App:** new constants file `lib/core/brand/quillseal.dart`. UI strings updated in the Dashboard vault card (`QuillSeal-256 · Argon2id`), Explorer status bar (`ENCRYPTED IN MEMORY · QUILLSEAL-256`), Create vault footer (`Protected with QuillSeal-256 · Argon2id + XChaCha20-Poly1305`), Security & integrity Cipher suite (`QuillSeal-256 · XChaCha20-Poly1305 · 256-bit key · 192-bit nonce`) and Master password description, and Settings → About (`Encryption: QuillSeal-256 · XChaCha20-Poly1305 · HKDF-SHA256`, description “sealed with QuillSeal-256”). Argon2id derivation progress messages stay as they are.
+- PixlGuard's encryption suite is now branded **QuillSeal** — a display name for the existing Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305 construction (not a new cipher, not an audit claim). Terminology and usage rules: [`quillseal.md`](quillseal.md). No format identifiers changed (`pixlguard-vault` v1, suite `xchacha20poly1305`/`0x01`); no Rust or cryptographic code changed.
+- **App:** new constants file `lib/core/brand/quillseal.dart`. UI strings updated in the Dashboard vault card (`QuillSeal · Argon2id`), Explorer status bar (`ENCRYPTED IN MEMORY · QUILLSEAL`), Create vault footer (`Protected with QuillSeal · Argon2id + XChaCha20-Poly1305`), Security & integrity Cipher suite (`QuillSeal · XChaCha20-Poly1305 · 256-bit key · 192-bit nonce`) and Master password description, and Settings → About (`Encryption: QuillSeal · XChaCha20-Poly1305 · HKDF-SHA256`, description “sealed with QuillSeal”). Argon2id derivation progress messages stay as they are.
 - **Version/build:** bumped to build 2 — `pubspec.yaml` `0.1.0+2`, `appBuild = '2'` (Settings shows `0.1.0 beta (build 2)`), Android `versionCode` 2 / `versionName` 0.1.0.
-- **Website:** landing hero archive plate (`Cipher: QuillSeal-256`), Rust-core architecture node, new spec-table row “Encryption suite”, audit box, FAQ “What is QuillSeal-256?”, download intro/fine print; security dossier meta description, design rule (“Only established primitives — named QuillSeal-256”), Passwords and keys intro, stamp `v0.1.0-beta.2` and status copy. Download section now points at `v0.1.0-beta.2` assets/checksums; no `beta.1` references remain on the live homepage.
+- **Website:** landing hero archive plate (`Cipher: QuillSeal`), Rust-core architecture node, new spec-table row “Encryption suite”, audit box, FAQ “What is QuillSeal?”, download intro/fine print; security dossier meta description, design rule (“Only established primitives — named QuillSeal”), Passwords and keys intro, stamp `v0.1.0-beta.2` and status copy. Download section now points at `v0.1.0-beta.2` assets/checksums; no `beta.1` references remain on the live homepage.
 - **Docs:** new [`quillseal.md`](quillseal.md); naming notes added to README, user guide, vault format, architecture, threat model, security self-review, development notes and website README.
 
 ### Checks & artifacts (beta 2)
@@ -307,7 +307,7 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 
 ### Android emulator QA (Android 15 / API 35 x86_64, debug build, live Worker)
 
-- Fresh install → Welcome → Settings opened cleanly with the new transition (screenshot reviewed; no mojibake, no overflow). Settings shows Sections 01 Appearance, 02 Security, 03 Updates, 04 About; About header stacks (brand on top, version stamp below) and the badges / Open-source licenses wrap; About shows `0.1.0 beta (build 3)`, `QuillSeal-256 · XChaCha20-Poly1305 · HKDF-SHA256`, `No telemetry · updates on request`.
+- Fresh install → Welcome → Settings opened cleanly with the new transition (screenshot reviewed; no mojibake, no overflow). Settings shows Sections 01 Appearance, 02 Security, 03 Updates, 04 About; About header stacks (brand on top, version stamp below) and the badges / Open-source licenses wrap; About shows `0.1.0 beta (build 3)`, `QuillSeal · XChaCha20-Poly1305 · HKDF-SHA256`, `No telemetry · updates on request`.
 - Updates card auto-checked the live manifest: “PixlGuard is up to date (build 3).” — proving the network permission, manifest fetch and parsing work in the real app.
 - With a **temporary** build-4 manifest (same beta 3 APK as payload): **Check for updates** → “Update available: 0.1.0 beta 4 test · build 4 · 68.5 MB”; **Download & install** streamed the APK with a live progress bar (8% 5.5 MB → 51% 34.7 MB → complete); the card then showed the Android install-permission prompt; **Allow update installs** opened Android's “Install unknown apps → PixlGuard” screen (`com.android.settings/.spa.SpaActivity`); after enabling “Allow from this source” and pressing Back, **Install update** ran native size + SHA-256 verification and opened the system installer (`com.android.packageinstaller/.PackageInstallerActivity`) showing “PixlGuard — Do you want to update this app?” (screenshot reviewed).
 - The final **UPDATE** tap was not made because the installed app was the debug-signed build while the downloaded APK is release-signed (Android would reject the signature mismatch); the actual in-place replacement will be exercised with the next release (beta 4). Temporary manifest reverted and verified; emulator app uninstalled, emulator shut down.
@@ -391,4 +391,48 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 
 - No new emulator or physical-device pass was run for this brand-only build. The logo/icon/monogram were verified through rendered previews, the live website (headless Chrome screenshots), Flutter tests/analyze, the release builds and the signed APK manifest.
 - Pending on a physical Android device, as recorded in §13: an on-device biometric scan and a real in-place beta 3/4 → 0.1.1 update.
+- No independent audit yet; sales remain closed (`SALES_OPEN=false`); Windows build remains unsigned; app-side license entry still not implemented.
+
+## 15. 0.1.2 beta pass — QuillSeal naming & mobile vault-deletion shortcuts (2026-12-29)
+
+### Changes
+
+- **QuillSeal naming:** the encryption-suite display name is now simply **QuillSeal** everywhere (the former numeric suffix was dropped): `apps/pixlguard_flutter/lib/core/brand/quillseal.dart` (`QuillSeal.name = 'QuillSeal'` and doc comment), every app screen using the constants (Dashboard, Explorer status bar, Create vault, Security & integrity, Settings → About), website `index.html` / `security.html`, README, `docs/*.md`, `website/README.md`, and the public repository README, CHANGELOG and docs. Checked: no suffixed variants remain in app, website or doc sources. No cryptographic, format (`pixlguard-vault` v1), suite-ID, file-extension or Rust change — `QuillSeal` is the same Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305 construction.
+- **Vault-deletion discoverability (Android and small windows):**
+  - `lib/features/explorer/explorer_widgets.dart` — `_ExplorerTopBar` gained `onDetails`; the dense top bar (width < 860 px, which covers phones and small windows where the sidebar is hidden) now shows a **shield** icon button (tooltip **Security & integrity**) next to the lock button. The 860–1020 px layout without the sidebar also shows it after Refresh. Wide windows keep the existing **02 Security & integrity** sidebar item.
+  - `lib/features/dashboard/dashboard_screen.dart` — the vault card ⋯ menu now lists **Rename vault**, **Security & integrity** (renamed from “Details & security”) and a danger-styled **Delete vault…** item. **Delete vault…** pushes `/vault/:id/details?delete=1`.
+  - `lib/app/router.dart` — passes `openDeleteOnOpen` (`?delete=1`) to `VaultDetailsScreen` and `UnlockScreen`.
+  - `lib/features/vaults/vault_details_screen.dart` — when `openDeleteOnOpen` is set, the typed delete confirmation is opened once after the vault is unlocked and the details screen builds (`_deleteRequestHandled` guard, post-frame callback); the locked notice forwards `&delete=1` to the Unlock screen.
+  - `lib/features/vaults/unlock_screen.dart` — after unlocking with `next=details`, `?delete=1` is preserved in the redirect so the confirmation opens on arrival. `openDeleteOnOpen` defaults to `false`, so existing flows and tests are unchanged.
+  - The delete dialog itself is unchanged (type the vault alias to enable **Delete vault forever**); deletion still locks the vault, deletes the encrypted folder and library entry, removes the biometric enrollment, and is disabled in the post-beta read-only mode.
+- **Version:** `pubspec.yaml` `0.1.2+6`, `AppInfo.versionName = '0.1.2'`, `AppInfo.buildNumber = 6`, Android `versionCode` 6.
+
+### Tests
+
+- `flutter analyze`: **No issues found**.
+- `flutter test`: **51 passed** (the existing suites cover UnlockScreen and app screens; no new automated tests target the new menu items specifically).
+- Worker: `npm test` → **16 passed**.
+
+### Artifacts (0.1.2 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.2-android.apk` | 72,910,630 | `9ddcb54d570ba37cf02ce07fe21683b58a13435f3704fe31f8265de21b8d3949` |
+| `PixlGuard-0.1.2-windows-x64.zip` | 15,812,530 | `246d771142763100bd846de36ed2562020d152299eb3a266332971eeb0cbc557` |
+| `SHA256SUMS.txt` | 192 | `eab7d29b05694fa3b961797ca0a5a2576fefb362cdaf8edc084ef37a48b131d9` |
+
+- `aapt2 dump badging`: `versionCode='6'`, `versionName='0.1.2'`, `minSdkVersion 26`, `targetSdkVersion 36`; `apksigner verify --print-certs`: verifies with the permanent release certificate SHA-256 `349303c4…8f21`; permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`).
+- Windows EXE `FileVersion = ProductVersion = 0.1.2+6`; portable folder zipped as `PixlGuard-0.1.2-windows-x64.zip` with the top-level `PixlGuard-0.1.2-windows-x64/` folder.
+- GitHub prerelease **v0.1.2** — “PixlGuard 0.1.2 beta — QuillSeal naming and easier vault deletion” — published with the three assets; asset sizes match the local package.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 6`, `version_name: "0.1.2"`, `build_label: "0.1.2 beta"`, `apk_url` = 0.1.2 APK, `sha256: 9ddcb54d…`, `size_bytes: 72910630`, `released_at: "2026-12-29"`, `release_notes_url` = `…/releases/tag/v0.1.2`.
+- Website deployed as version **`30cf38e8-7242-4f85-ae3a-1ab169a35531`**. `index.html`: 0.1.2 beta wording, download cards (`PixlGuard-0.1.2-…`, 15.8 MB / 72.9 MB, new SHA-256s), platform footers, audit box (build 6), release-notes/checksums links, update FAQ, footer, new bullet for 0.1.2 in the Android download note; `security.html`: stamp `v0.1.2`, version paragraph (build 6), “Windows + Android 0.1.2 beta”, `versionCode` 6, QuillSeal naming and deletion-shortcut note, “Not included in 0.1.2 beta”, footer; `license.html` footer.
+- Live checks: `GET /api/updates/android` → `version_code: 6`, `version_name: "0.1.2"`, `build_label: "0.1.2 beta"`, `sha256: 9ddcb54d…`, `size_bytes: 72910630`; `/api/status` unchanged (`payment_configured: true`, `sales_open: false`); 0.1.2 APK/ZIP/SHA256SUMS URLs return `200` with sizes 72,910,630 / 15,812,530 / 192; homepage and `/security` contain `0.1.2 beta`, the new hashes and `QuillSeal`, with no suffixed suite name, no `v0.1.1` and no placeholders; `/license` footer shows 0.1.2.
+- Docs updated: `README.md` (0.1.2 feature bullet, QuillSeal note, current prerelease), `docs/quillseal.md` (name spelled **QuillSeal**, no numeric suffix; 0.1.2 history note), `docs/user-guide.md` (new ways to open Security & integrity and the vault-card Delete vault… shortcut), `docs/development.md` (0.1.2+6), `docs/updates.md` (this record), `docs/verification.md` this section; public repo README, CHANGELOG, docs and website synced.
+
+### Limitations
+
+- No emulator or physical-device click-through was run for the new menu shortcuts in this pass; they are covered by `flutter analyze`, the 51-test suite (existing UnlockScreen/app tests) and code inspection. The real in-place 0.1.1 → 0.1.2 update and the on-device biometric scan remain pending on a physical Android device as recorded in §13.
 - No independent audit yet; sales remain closed (`SALES_OPEN=false`); Windows build remains unsigned; app-side license entry still not implemented.

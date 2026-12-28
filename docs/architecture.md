@@ -4,7 +4,7 @@
 
 PixlGuard is an offline encrypted vault application for Windows and Android with a shared Flutter UI and a platform-independent Rust core.
 
-PixlGuard calls its encryption suite **QuillSeal-256** — the Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction described in this document. The name is branding for that construction, not a new cipher or an audit claim (see [`quillseal.md`](quillseal.md)).
+PixlGuard calls its encryption suite **QuillSeal** — the Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction described in this document. The name is branding for that construction, not a new cipher or an audit claim (see [`quillseal.md`](quillseal.md)).
 
 Design constraints:
 

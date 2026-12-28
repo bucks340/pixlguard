@@ -69,6 +69,16 @@ The Worker rejects a manifest with a non-GitHub `apk_url`, a missing/invalid SHA
 - **Windows:** no in-app updater yet (portable ZIP downloaded from the website/GitHub).
 - **Beta expiry:** updating does not extend the beta; builds still switch to read/export-only after 5 February 2027 23:59:59 UTC. The update endpoint and app remain pre-audit.
 
+## Verification record (0.1.2 beta)
+
+- **What changed:** the encryption-suite display name is now simply **QuillSeal** across app, website, docs and the public repo (no cryptographic, format, updater or network changes), plus vault-deletion shortcuts: a shield **Security & integrity** button in the mobile/small-window Explorer top bar, and dashboard vault-card menu entries **Security & integrity** and **Delete vault…** (deep-links to `/vault/:id/details?delete=1`, unlocks first when locked, then opens the typed delete confirmation).
+- **App tests:** `flutter analyze` clean; `flutter test` → **51 passed**.
+- **Worker tests:** `npm test` → **16 passed**.
+- **Builds:** Android release APK `versionCode 6` / `versionName 0.1.2`, signed with the permanent release key (`349303c4…8f21`), permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`); Windows release `FileVersion 0.1.2+6`.
+- **Assets:** `PixlGuard-0.1.2-android.apk` — 72,910,630 bytes, SHA-256 `9ddcb54d570ba37cf02ce07fe21683b58a13435f3704fe31f8265de21b8d3949`; `PixlGuard-0.1.2-windows-x64.zip` — 15,812,530 bytes, SHA-256 `246d771142763100bd846de36ed2562020d152299eb3a266332971eeb0cbc557`; `SHA256SUMS.txt` — 192 bytes. Published as GitHub prerelease `v0.1.2`.
+- **Manifest & site:** `ANDROID_UPDATE_MANIFEST` → `version_code: 6`, `version_name: "0.1.2"`, `build_label: "0.1.2 beta"`, `size_bytes: 72910630`; Worker deployed as version `30cf38e8-7242-4f85-ae3a-1ab169a35531`; live endpoint and 0.1.2 download URLs verified; homepage, security dossier and license footer updated to 0.1.2 beta and QuillSeal.
+- **Not exercised:** no emulator or physical-device click-through of the new shortcuts in this pass; the real in-place 0.1.1 → 0.1.2 update and on-device biometric scan remain pending on a physical Android device (see `docs/verification.md` §13 and §15).
+
 ## Verification record (0.1.1 beta)
 
 - **What changed:** new pixel brand. The supplied pixel-art wordmark was rebuilt as a crisp 301 × 56-cell pixel grid (3 px cells) → transparent vector SVGs, with a smooth keyhole cut into the P and a keyhole-P monogram icon on an ink tile. No Rust, vault-format, updater-logic or network changes.

@@ -2,7 +2,7 @@
 
 Status: implemented and tested (application version 0.1.0)
 
-Display name: **QuillSeal-256** (see [`quillseal.md`](quillseal.md)) — PixlGuard's name for the cryptographic suite specified below. The name is branding only: it does not change the wire format, identifiers or primitives, and makes no audit claim.
+Display name: **QuillSeal** (see [`quillseal.md`](quillseal.md)) — PixlGuard's name for the cryptographic suite specified below. The name is branding only: it does not change the wire format, identifiers or primitives, and makes no audit claim.
 
 This document specifies `pixlguard-vault` format version **1**. All multi-byte integers are **big-endian** unless stated otherwise. All identifiers are random 128-bit values encoded as **32 lowercase hexadecimal characters**.
 

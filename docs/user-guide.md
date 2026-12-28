@@ -42,7 +42,7 @@ The Dashboard lists all vaults in your library with their status:
 - **Locked** — encrypted at rest; select **Unlock** to open.
 - **Unlocked** — a key is in memory for this session; select **Open**.
 
-Vault actions (three-dot menu) allow renaming the display name or opening **Details & security**. Renaming a vault changes only its library display name, not its folder path inside the vault.
+Vault actions (three-dot menu) allow renaming the display name, opening **Security & integrity**, or **Delete vault…** (which unlocks first if needed and opens the delete confirmation). Renaming a vault changes only its library display name, not its folder path inside the vault.
 
 ## 4. Vault Explorer
 
@@ -105,7 +105,7 @@ Tapping/clicking a file also opens its action menu on desktop.
 
 ## 5. Security & integrity
 
-Open **Security & integrity** from the Explorer sidebar or a vault's menu (unlock first if needed).
+Open **Security & integrity** with the shield button in the Explorer top bar (phones and small windows), the **02 Security & integrity** item in the Explorer sidebar on wide windows, or a vault's ⋯ menu → **Security & integrity** (unlock first if needed). To delete a vault quickly, use a vault's ⋯ menu → **Delete vault…**; the confirmation dialog opens once the vault is unlocked.
 
 - **Vault information** shows vault ID, storage location, dates, format version, encryption suite, KDF parameters, counts, and sizes.
 - **Change password** asks for your current password and a new password. Only the key envelope is rewritten atomically; encrypted files are not rewritten.
@@ -119,7 +119,7 @@ Open **Security & integrity** from the Explorer sidebar or a vault's menu (unloc
 - **Automatic locking:** 1, 5, 15, 30, or 60 minutes of inactivity. Changing this applies to currently unlocked vaults.
 - **Lock when app is backgrounded:** recommended; turning it off still keeps the inactivity timeout.
 - **Updates (Android only):** in-app beta updates. Opening Settings runs a silent check; **Check for updates** runs it on demand. When a newer build exists, the card shows its version and size with **Download & install**, a download progress bar, Android's install-permission prompt if needed, and an **Install update** button that opens Android's package installer. See section 11.
-- **About:** version/build, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, QuillSeal-256/format summary, network note (no telemetry; updates on request), badges, and open-source licenses.
+- **About:** version/build, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, QuillSeal/format summary, network note (no telemetry; updates on request), badges, and open-source licenses.
 
 ## 7. Android notes
 
@@ -170,7 +170,7 @@ Open **Security & integrity** from the Explorer sidebar or a vault's menu (unloc
 
 PixlGuard protects vault data at rest. It does not protect against malware, keyloggers, a compromised operating system, memory forensics, or someone using your already-unlocked device. Keep your operating system updated, use full-disk encryption and a screen lock, and lock vaults when you step away. See `docs/threat-model.md`.
 
-PixlGuard calls its encryption suite **QuillSeal-256** — the name shown in the app (vault cards, Create vault, Security & integrity, Settings → About). It is a name for a construction built from standard primitives — Argon2id (password key derivation), HKDF-SHA256 (subkeys) and XChaCha20-Poly1305 (authenticated encryption) — not a new cipher, and it has not been independently audited yet. See `docs/quillseal.md`.
+PixlGuard calls its encryption suite **QuillSeal** — the name shown in the app (vault cards, Create vault, Security & integrity, Settings → About). It is a name for a construction built from standard primitives — Argon2id (password key derivation), HKDF-SHA256 (subkeys) and XChaCha20-Poly1305 (authenticated encryption) — not a new cipher, and it has not been independently audited yet. See `docs/quillseal.md`.
 
 ## 11. Updating PixlGuard
 

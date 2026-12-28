@@ -192,7 +192,7 @@
               <span class="stamp plate-stamp"><strong>Sealed</strong><span>On this device</span></span>
             </div>
             <dl class="plate-specs">
-              <div class="plate-spec"><dt>Cipher</dt><dd>QuillSeal-256</dd></div>
+              <div class="plate-spec"><dt>Cipher</dt><dd>QuillSeal</dd></div>
               <div class="plate-spec"><dt>Key derivation</dt><dd>Argon2id · 64 MiB · 3 passes</dd></div>
               <div class="plate-spec"><dt>Network</dt><dd>None. Ever.</dd></div>
             </dl>
@@ -533,7 +533,7 @@
           <div class="arch-node">
             <small>03 / Core</small>
             <h3>Rust security core</h3>
-            <p><strong>QuillSeal-256</strong> — Argon2id, HKDF-SHA256 and XChaCha20-Poly1305 — with a chunked file engine and a copy-on-write encrypted tree.</p>
+            <p><strong>QuillSeal</strong> — Argon2id, HKDF-SHA256 and XChaCha20-Poly1305 — with a chunked file engine and a copy-on-write encrypted tree.</p>
           </div>
           <div class="arch-arrow" aria-hidden="true">→</div>
           <div class="arch-node">
@@ -547,7 +547,7 @@
           <dl class="spec-table reveal">
             <div class="spec-row">
               <dt>Encryption suite</dt>
-              <dd><code>QuillSeal-256</code> — PixlGuard's name for this construction: Argon2id password KDF, HKDF-SHA256 subkeys and XChaCha20-Poly1305 authenticated encryption. It is not a new cipher and is not independently audited yet.</dd>
+              <dd><code>QuillSeal</code> — PixlGuard's name for this construction: Argon2id password KDF, HKDF-SHA256 subkeys and XChaCha20-Poly1305 authenticated encryption. It is not a new cipher and is not independently audited yet.</dd>
             </div>
             <div class="spec-row">
               <dt>Password KDF</dt>
@@ -583,7 +583,7 @@
             <div class="audit-box">
               <span class="stamp"><strong>Audit pending</strong><span>Be honest about it</span></span>
               <h3>Tested, reviewed — and not yet audited.</h3>
-              <p>PixlGuard 0.1.1 beta (build 5, <strong>QuillSeal-256</strong>) has passed an internal security review, 52 Rust tests, 51 Flutter tests and 16 licensing-worker tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock, read-only behaviour after beta expiry and the in-app update check. QuillSeal-256 is our name for the standard Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction — not a new cipher.</p>
+              <p>PixlGuard 0.1.2 beta (build 6, <strong>QuillSeal</strong>) has passed an internal security review, 52 Rust tests, 51 Flutter tests and 16 licensing-worker tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock, read-only behaviour after beta expiry and the in-app update check. QuillSeal is our name for the standard Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction — not a new cipher.</p>
               <p>It has <strong>not</strong> had an independent third-party security audit yet. That is why the public beta is <strong>free until 5 February 2027</strong> and then becomes read-and-export only; the paid release (€5 one-time, up to 10 devices) is planned only after the audit is complete. The Android beta APK is signed with our permanent release key, but Windows builds are not code-signed yet. We would rather say that plainly than pretend otherwise.</p>
               <a class="text-link text-link--light" href="/security">Read the full security model
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -620,7 +620,7 @@
               <li><span class="px px--blue px--sm"></span> Ctrl+F search, Ctrl+Shift+N new folder, Ctrl+L lock instantly</li>
               <li><span class="px px--blue px--sm"></span> Light paper theme and dark archive theme, saved locally</li>
             </ul>
-            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.1</span></div>
+            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.2</span></div>
           </article>
 
           <article class="platform sheet reveal">
@@ -641,7 +641,7 @@
               <li><span class="px px--blue px--sm"></span> Locks when backgrounded; release builds block screenshots and recents previews</li>
               <li><span class="px px--blue px--sm"></span> Optional fingerprint / face unlock backed by Android Keystore (beta 4+)</li>
             </ul>
-            <div class="platform-foot"><span>APK · in-app updates from beta 3</span><span>v0.1.1 · Android 8+</span></div>
+            <div class="platform-foot"><span>APK · in-app updates from beta 3</span><span>v0.1.2 · Android 8+</span></div>
           </article>
         </div>
 
@@ -653,7 +653,7 @@
         <div class="section-head section-head--center reveal">
           <p class="kicker"><span class="px"></span> Public beta <span class="px px--blue"></span> Free for everyone</p>
           <h2>Download the <em>free</em> beta.</h2>
-          <p>PixlGuard 0.1.1 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No account, no license key, no email. After that moment, beta builds become read-and-export only. From beta 3 onward, Android beta updates install from inside the app (Settings → Updates) — 0.1.1 brings the new pixel PixlGuard wordmark and keyhole-P app icon, following optional fingerprint / face unlock in beta 4.</p>
+          <p>PixlGuard 0.1.2 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No account, no license key, no email. After that moment, beta builds become read-and-export only. From beta 3 onward, Android beta updates install from inside the app (Settings → Updates) — 0.1.2 shortens the encryption-suite name to QuillSeal and makes vault deletion easy to reach on mobile, after the new pixel wordmark in 0.1.1 and optional fingerprint / face unlock in beta 4.</p>
         </div>
 
         <div class="beta-closed reveal" data-beta-closed hidden>
@@ -680,19 +680,19 @@
               </div>
               <p>Unzip the folder anywhere and run <code>pixlguard.exe</code>. Nothing is installed, no admin rights are needed, and your vaults stay in folders you choose.</p>
               <dl class="download-meta">
-                <div><dt>File</dt><dd>PixlGuard-0.1.1-windows-x64.zip</dd></div>
+                <div><dt>File</dt><dd>PixlGuard-0.1.2-windows-x64.zip</dd></div>
                 <div><dt>Size</dt><dd>15.8 MB</dd></div>
-                <div><dt>Version</dt><dd>0.1.1 beta · 29 December 2026</dd></div>
+                <div><dt>Version</dt><dd>0.1.2 beta · 29 December 2026</dd></div>
               </dl>
-              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.1/PixlGuard-0.1.1-windows-x64.zip">
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.2/PixlGuard-0.1.2-windows-x64.zip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                 Download for Windows (.zip)
               </a>
               <p class="download-note"><strong>Unsigned build:</strong> Windows SmartScreen may warn because this beta has no paid code-signing certificate yet. Verify the SHA-256 below, then choose <em>More info → Run anyway</em>.</p>
               <div class="hash-box">
                 <span class="hash-label">SHA-256</span>
-                <code>5908697561b306fdd3278b2c7197bcc0be58b11eb8062d7fafa1e8ce44388b43</code>
-                <button class="hash-copy" type="button" data-copy="5908697561b306fdd3278b2c7197bcc0be58b11eb8062d7fafa1e8ce44388b43">Copy</button>
+                <code>246d771142763100bd846de36ed2562020d152299eb3a266332971eeb0cbc557</code>
+                <button class="hash-copy" type="button" data-copy="246d771142763100bd846de36ed2562020d152299eb3a266332971eeb0cbc557">Copy</button>
               </div>
             </article>
 
@@ -708,19 +708,19 @@
               </div>
               <p>Download the APK and open it on your device. Android will ask you to allow installs from your browser or file manager for this one file. PixlGuard requests no broad storage permissions.</p>
               <dl class="download-meta">
-                <div><dt>File</dt><dd>PixlGuard-0.1.1-android.apk</dd></div>
+                <div><dt>File</dt><dd>PixlGuard-0.1.2-android.apk</dd></div>
                 <div><dt>Size</dt><dd>72.9 MB</dd></div>
-                <div><dt>Version</dt><dd>0.1.1 beta · 29 December 2026</dd></div>
+                <div><dt>Version</dt><dd>0.1.2 beta · 29 December 2026</dd></div>
               </dl>
-              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.1/PixlGuard-0.1.1-android.apk">
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.2/PixlGuard-0.1.2-android.apk">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                 Download for Android (.apk)
               </a>
-              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play. <strong>In-app updates:</strong> from beta 3 onward, new beta builds install from inside the app (Settings → Updates) after a SHA-256 check. <strong>0.1.1:</strong> new pixel PixlGuard wordmark and keyhole-P icon. <strong>Beta 4:</strong> optional fingerprint / face unlock (Android Keystore–protected).</p>
+              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play. <strong>In-app updates:</strong> from beta 3 onward, new beta builds install from inside the app (Settings → Updates) after a SHA-256 check. <strong>0.1.2:</strong> QuillSeal name shortened (no “-256”), plus a Security &amp; integrity button in the vault and a Delete vault… shortcut in the vault menu. <strong>0.1.1:</strong> new pixel PixlGuard wordmark and keyhole-P icon. <strong>Beta 4:</strong> optional fingerprint / face unlock (Android Keystore–protected).</p>
               <div class="hash-box">
                 <span class="hash-label">SHA-256</span>
-                <code>d732ac31fc42b8ba2ec30ce850d260bd16b4df9d91f67055e89e398554e041f0</code>
-                <button class="hash-copy" type="button" data-copy="d732ac31fc42b8ba2ec30ce850d260bd16b4df9d91f67055e89e398554e041f0">Copy</button>
+                <code>9ddcb54d570ba37cf02ce07fe21683b58a13435f3704fe31f8265de21b8d3949</code>
+                <button class="hash-copy" type="button" data-copy="9ddcb54d570ba37cf02ce07fe21683b58a13435f3704fe31f8265de21b8d3949">Copy</button>
               </div>
             </article>
           </div>
@@ -745,11 +745,11 @@
           </div>
 
           <div class="beta-fineprint reveal">
-            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.1 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
+            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.2 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
             <p class="beta-links">
               <a class="text-link" href="/license">Paid release &amp; device management</a>
-              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.1">Release notes</a>
-              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.2">Release notes</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.2/SHA256SUMS.txt">SHA256SUMS.txt</a>
               <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">Report a bug or request a feature</a>
               <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Report a security issue privately</a>
             </p>
@@ -806,9 +806,9 @@
             </div>
           </details>
           <details>
-            <summary>What is QuillSeal-256? <span class="plus" aria-hidden="true">+</span></summary>
+            <summary>What is QuillSeal? <span class="plus" aria-hidden="true">+</span></summary>
             <div class="answer">
-              <p><strong>QuillSeal-256</strong> is PixlGuard's name for its encryption suite: Argon2id v1.3 turns your password into a key, HKDF-SHA256 derives separate subkeys for each purpose, and XChaCha20-Poly1305 wraps the random 256-bit vault key and encrypts metadata and 1 MiB file chunks. It is built entirely from established, independently designed primitives — the name is branding for that construction, not a new cipher — and it has not yet had an independent third-party audit.</p>
+              <p><strong>QuillSeal</strong> is PixlGuard's name for its encryption suite: Argon2id v1.3 turns your password into a key, HKDF-SHA256 derives separate subkeys for each purpose, and XChaCha20-Poly1305 wraps the random 256-bit vault key and encrypts metadata and 1 MiB file chunks. It is built entirely from established, independently designed primitives — the name is branding for that construction, not a new cipher — and it has not yet had an independent third-party audit.</p>
             </div>
           </details>
           <details>
@@ -821,7 +821,7 @@
           <details>
             <summary>How do I update PixlGuard? <span class="plus" aria-hidden="true">+</span></summary>
             <div class="answer">
-              <p>On Android, open <strong>Settings → Updates</strong>. From beta 3 onward the app checks for the latest beta build, downloads the APK inside the app with a progress bar, verifies its size and SHA-256 against PixlGuard's update manifest, and opens Android's package installer for the final confirmation. Beta 3 and later include the updater, so if you are on beta 1 or beta 2, install beta 3 or later once from this page; after that, later builds arrive in-app (beta 4 testers are offered 0.1.1 beta directly). On Windows, download the latest portable ZIP from this page — in-app updates for Windows are not available yet.</p>
+              <p>On Android, open <strong>Settings → Updates</strong>. From beta 3 onward the app checks for the latest beta build, downloads the APK inside the app with a progress bar, verifies its size and SHA-256 against PixlGuard's update manifest, and opens Android's package installer for the final confirmation. Beta 3 and later include the updater, so if you are on beta 1 or beta 2, install beta 3 or later once from this page; after that, later builds arrive in-app (beta 4 testers are offered 0.1.2 beta directly). On Windows, download the latest portable ZIP from this page — in-app updates for Windows are not available yet.</p>
             </div>
           </details>
           <details>
@@ -912,7 +912,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.1 beta</span>
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.2 beta</span>
         <span>No cookies · no analytics · no third-party scripts</span>
       </div>
     </div>

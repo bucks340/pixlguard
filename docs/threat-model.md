@@ -108,7 +108,7 @@ PixlGuard is an encrypted vault manager for Windows and Android whose vaults are
 
 ## 7. Cryptographic inventory and parameter policy
 
-See `docs/vault-format-v1.md`. **QuillSeal-256** is the display name for the construction summarized below (branding only — see [`quillseal.md`](quillseal.md); it is not a new cipher and makes no audit claim). Summary:
+See `docs/vault-format-v1.md`. **QuillSeal** is the display name for the construction summarized below (branding only — see [`quillseal.md`](quillseal.md); it is not a new cipher and makes no audit claim). Summary:
 
 - Argon2id v1.3, 32-byte salt, min 19 MiB/t=2/p=1, default 64 MiB/t=3/p=4, max 256 MiB/t=10/p=8.
 - Unique 256-bit master key per vault; password change re-wraps only.

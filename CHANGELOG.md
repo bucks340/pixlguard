@@ -2,6 +2,40 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.2 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.2 beta (build 6)** shortens the encryption-suite name to **QuillSeal** and makes vault deletion easy to find on phones. It is delivered in-app to testers on 0.1.1 beta.
+
+### What's new in 0.1.2
+
+- **QuillSeal naming:** the display name is now simply **QuillSeal** everywhere — app screens, website, docs and social card (the numeric suffix is gone). The cryptography is unchanged (Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305), and the on-disk format (`pixlguard-vault` v1), suite IDs and file extensions are untouched. Existing vaults open as before.
+- **Security & integrity on phones:** the vault Explorer top bar now has a shield button for **Security & integrity** (it previously only existed in the wide desktop sidebar), so encryption details, password change, integrity checks, backups and delete are one tap away on a phone.
+- **Delete vault… shortcut:** each vault card's **⋯** menu now has **Security & integrity** and a red **Delete vault…** item. Choosing **Delete vault…** unlocks the vault first if it is locked, then opens the typed confirmation (type the vault name → **Delete vault forever**). Deleting permanently removes the encrypted vault folder and its library entry and clears its biometric enrollment; exported files elsewhere are untouched. Deletion is disabled in the post-beta read-only mode.
+- **No cryptographic, vault-format, updater or network changes.**
+- Build metadata: `0.1.2+6`, Android `versionCode` 6 / `versionName` 0.1.2, same permanent release key (in-place update over beta 1–0.1.1).
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.2-windows-x64.zip` | 15.8 MB | `246d771142763100bd846de36ed2562020d152299eb3a266332971eeb0cbc557` |
+| Android 8.0+ | `PixlGuard-0.1.2-android.apk` | 72.9 MB | `9ddcb54d570ba37cf02ce07fe21683b58a13435f3704fe31f8265de21b8d3949` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 51 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+- **Android vaults live in app-private storage.** Export an encrypted backup (`.pxbackup` or backup folder) before uninstalling.
+- **No password recovery.** If you forget your master password, your files cannot be recovered.
+
+---
+
 ## v0.1.1 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
@@ -111,17 +145,17 @@ A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remai
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
 
-Build 2 of the free public beta. Same features as beta 1, with PixlGuard's encryption suite now named **QuillSeal-256**.
+Build 2 of the free public beta. Same features as beta 1, with PixlGuard's encryption suite now named **QuillSeal**.
 
 ### What's new in beta 2
 
-- **QuillSeal-256 naming** across the app: vault cards, the Explorer status bar, Create vault, Security & integrity (“Cipher suite”) and Settings → About now show **QuillSeal-256** alongside the standard primitives (XChaCha20-Poly1305 · Argon2id · HKDF-SHA256).
+- **QuillSeal naming** across the app: vault cards, the Explorer status bar, Create vault, Security & integrity (“Cipher suite”) and Settings → About now show **QuillSeal** alongside the standard primitives (XChaCha20-Poly1305 · Argon2id · HKDF-SHA256).
 - Build metadata bumped to build 2 (`0.1.0+2`; Android `versionCode` 2) so beta 2 installs as an in-place upgrade over beta 1 — it is signed with the same permanent Android release key.
 - **No vault format or cryptographic changes:** the on-disk format stays `pixlguard-vault` v1 and existing beta 1 vaults open unchanged.
 
 ### About the name
 
-QuillSeal-256 is PixlGuard's name for a construction built from standard, independently designed primitives — Argon2id v1.3 (password KDF), HKDF-SHA256 (domain-separated subkeys) and XChaCha20-Poly1305 (key wrapping, metadata and 1 MiB authenticated file chunks). It is **not** a new cipher, and it has **not** been independently audited yet.
+QuillSeal is PixlGuard's name for a construction built from standard, independently designed primitives — Argon2id v1.3 (password KDF), HKDF-SHA256 (domain-separated subkeys) and XChaCha20-Poly1305 (key wrapping, metadata and 1 MiB authenticated file chunks). It is **not** a new cipher, and it has **not** been independently audited yet.
 
 ### Downloads
 
