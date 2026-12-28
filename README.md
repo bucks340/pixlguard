@@ -3,33 +3,33 @@
 **Privacy. Protected.** — an offline encrypted vault for Windows and Android, built by **Infinitepixelworks**.
 
 > ### Free public beta
-> **28 December 2026 → 5 February 2027, 23:59:59 UTC.** Anyone can download and use PixlGuard 0.1.0 beta for free (current build: **beta 3**). No account, no license key, no email. **After 5 February 2027 the beta build becomes read-and-export only.** From beta 3 onward, Android beta updates install from inside the app (**Settings → Updates**).
+> **28 December 2026 → 5 February 2027, 23:59:59 UTC.** Anyone can download and use PixlGuard 0.1.0 beta for free (current build: **beta 4**). No account, no license key, no email. **After 5 February 2027 the beta build becomes read-and-export only.** From beta 3 onward, Android beta updates install from inside the app (**Settings → Updates**); beta 4 adds optional fingerprint/face unlock.
 
 This repository is the public home of the PixlGuard beta: release downloads, release notes, documentation, the website source, and the issue tracker. The application source code (Rust core + Flutter apps) is currently private.
 
 - **Website:** <https://pixlguard.infinitepixelworks.workers.dev>
-- **Download:** [v0.1.0-beta.3 release](https://github.com/bucks340/pixlguard/releases/tag/v0.1.0-beta.3) (beta 2 and beta 1 remain available under their own tags)
+- **Download:** [v0.1.0-beta.4 release](https://github.com/bucks340/pixlguard/releases/tag/v0.1.0-beta.4) (earlier betas remain available under their own tags)
 - **License & devices:** <https://pixlguard.infinitepixelworks.workers.dev/license> — checkout and device management are built but **not on sale yet** (opens only after the independent security audit)
 - **Bug reports & feature requests:** [GitHub Issues](https://github.com/bucks340/pixlguard/issues)
 - **Security reports:** privately, per [`SECURITY.md`](SECURITY.md) — never a public issue
 
 ---
 
-## Download the free beta (v0.1.0-beta.3)
+## Download the free beta (v0.1.0-beta.4)
 
-Beta 3 (build 3) fixes the Settings page opening animation, improves narrow-phone Settings layouts, and adds **in-app updates on Android** (Settings → Updates). Beta 3 is the first build with the updater, so installing it is a one-time manual download; later builds install in-app. Beta 2 (QuillSeal-256 naming) and beta 1 remain available under their own tags.
+Beta 4 (build 4) adds optional **biometric unlock on Android** (fingerprint/face) and is the first update delivered through the in-app updater for testers on beta 3. Testers on beta 3 can install it inside the app via **Settings → Updates**; if you are on beta 2 or older, install beta 4 once from here and future builds arrive in-app. Beta 3 added the in-app updater and smoother page transitions, beta 2 introduced the QuillSeal-256 naming, and beta 1 remains available too.
 
 | Platform | File | Size | SHA-256 |
 |---|---|---|---|
-| Windows 10/11 x64 | [`PixlGuard-0.1.0-beta.3-windows-x64.zip`](https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.3/PixlGuard-0.1.0-beta.3-windows-x64.zip) | 15.8 MB | `d20c8c9f650cfaf2777dfe7506188f5f52de54edb2c9b0f19b9e100e79a9e795` |
-| Android 8.0+ (API 26+) | [`PixlGuard-0.1.0-beta.3-android.apk`](https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.3/PixlGuard-0.1.0-beta.3-android.apk) | 71.9 MB | `29b0b0691c8cff1c7c3ef37d7afe599d28621f9b7d407b272829ace1c1e1bdbd` |
+| Windows 10/11 x64 | [`PixlGuard-0.1.0-beta.4-windows-x64.zip`](https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.4/PixlGuard-0.1.0-beta.4-windows-x64.zip) | 15.8 MB | `47b37d0eb96b640e0f2de585e1ced4a994c69c0161a91486fd8617ebdb830d78` |
+| Android 8.0+ (API 26+) | [`PixlGuard-0.1.0-beta.4-android.apk`](https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.4/PixlGuard-0.1.0-beta.4-android.apk) | 72.6 MB | `3aed141003867c4700432fde38dcb711f373b24d38e18b941be32d880418ae38` |
 
-Reference checksums: [`SHA256SUMS.txt`](https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.3/SHA256SUMS.txt)
+Reference checksums: [`SHA256SUMS.txt`](https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.4/SHA256SUMS.txt)
 
 Verify the Windows download before running it:
 
 ```powershell
-certutil -hashfile PixlGuard-0.1.0-beta.3-windows-x64.zip SHA256
+certutil -hashfile PixlGuard-0.1.0-beta.4-windows-x64.zip SHA256
 ```
 
 or on Linux/macOS with the checksum file: `sha256sum -c SHA256SUMS.txt`.
@@ -42,8 +42,9 @@ or on Linux/macOS with the checksum file: `sha256sum -c SHA256SUMS.txt`.
 ### Android notes
 
 - Direct APK, not on Google Play. Android will ask you to allow installing from your browser or file manager.
-- **Signed with the permanent PixlGuard release key** — certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`. Beta 3 is `versionCode` 3 signed with the same key, so it installs in place over beta 1/2; future versions will use the same key too.
-- **In-app updates from beta 3:** open **Settings → Updates**, tap **Check for updates** (or let the card check when Settings opens) and **Download & install**. PixlGuard downloads the APK over HTTPS, verifies its size and SHA-256, and opens Android’s installer for confirmation. Beta 3 also adds the `INTERNET` permission (only for update checks/downloads and future license activation) and `REQUEST_INSTALL_PACKAGES` (for the verified update handoff). The vault itself stays offline — vault contents, file names and keys are never sent. See [`docs/updates.md`](docs/updates.md).
+- **Signed with the permanent PixlGuard release key** — certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`. Beta 4 is `versionCode` 4 signed with the same key, so it installs in place over beta 1–3; future versions will use the same key too.
+- **Biometric unlock (beta 4):** after unlocking a vault with its password, PixlGuard offers to enable fingerprint/face unlock for that vault. The vault password is stored encrypted (AES-256-GCM) under a per-vault Android Keystore key that requires a strong biometric for every use and is invalidated when biometrics change; after a scan the password goes straight to the same Rust unlock. Manage or disable it in **Security & integrity → Biometric unlock**; your password always remains the fallback, and changing the vault password turns biometric unlock off. Biometric scans are handled by Android; PixlGuard never sees biometric data. Windows has no biometric unlock.
+- **In-app updates from beta 3:** open **Settings → Updates**, tap **Check for updates** (or let the card check when Settings opens) and **Download & install**. PixlGuard downloads the APK over HTTPS, verifies its size and SHA-256, and opens Android’s installer for confirmation. Beta 3 added the `INTERNET` permission (only for update checks/downloads and future license activation) and `REQUEST_INSTALL_PACKAGES` (for the verified update handoff); the vault itself stays offline — vault contents, file names and keys are never sent. See [`docs/updates.md`](docs/updates.md).
 - Vaults live in app-private storage. Export an encrypted backup (`.pxbackup` or backup folder) before uninstalling or clearing app data.
 
 ---
@@ -53,6 +54,7 @@ or on Linux/macOS with the checksum file: `sha256sum -c SHA256SUMS.txt`.
 PixlGuard encrypts file contents, file names, folder names, and directory structure on your device before anything reaches disk. It has no accounts, servers, subscriptions, cloud sync or telemetry, and vaults never touch the network. On Android, internet access is used only for the explicit in-app beta updater (Settings → Updates) and, later, license activation.
 
 - **QuillSeal-256 encryption suite** — PixlGuard's name for its Argon2id v1.3 + HKDF-SHA256 + XChaCha20-Poly1305 construction, with a copy-on-write encrypted tree, atomic `state/root.pxr` commits and 1 MiB authenticated streaming chunks. The name is branding for those standard primitives, not a new cipher, and it has not been independently audited yet — see [`docs/quillseal.md`](docs/quillseal.md). Keys never leave Rust.
+- **Biometric unlock (Android)** — optional per-vault fingerprint/face unlock backed by Android Keystore with strong-biometric auth-per-use; the password always remains the fallback. See [`docs/user-guide.md`](docs/user-guide.md) §12.
 - **Flutter UI** — hand-built paper-and-ink design system with dark and light themes; SQLite stores only the local vault library and preferences.
 - **Cloud folders & backups** — on Windows, vault folders can live inside Dropbox/OneDrive/Google Drive with conflict-copy warnings; on Android, link a SAF cloud folder for encrypted upload/restore, or save/share a single-file `.pxbackup` backup (for example to Dropbox).
 
@@ -72,9 +74,9 @@ PixlGuard encrypts file contents, file names, folder names, and directory struct
 
 ## Verification at a glance
 
-- 52 Rust tests and 38 Flutter tests pass; `cargo fmt`, `cargo clippy -D warnings` and `flutter analyze` are clean. The website/licensing Worker has 16 unit tests, a 177-check end-to-end test and a headless-browser checkout test.
-- Beta 3 Windows release build and Android release APK built from the same source; the APK (`versionCode` 3) signature was verified with `apksigner` (APK Signature Scheme v2, same permanent release certificate as earlier builds) and declares `INTERNET` + `REQUEST_INSTALL_PACKAGES` for the in-app updater.
-- Android 15 (API 35) emulator checks covered SAF file/folder streaming, encrypted folder backup, `.pxbackup` save/share/import, full restore after reinstall, cloud-folder link/upload/restore, background auto-lock, release `FLAG_SECURE`, and the in-app update flow up to Android’s “Do you want to update this app?” confirmation (download → size/SHA-256 verification → installer handoff).
+- 52 Rust tests and 51 Flutter tests pass; `cargo fmt`, `cargo clippy -D warnings` and `flutter analyze` are clean. The website/licensing Worker has 16 unit tests, a 177-check end-to-end test and a headless-browser checkout test. Biometric unlock is covered by 13 Flutter tests (mocked native channel + unlock-screen flows).
+- Beta 4 Windows release build and Android release APK built from the same source; the APK (`versionCode` 4) signature was verified with `apksigner` (APK Signature Scheme v2, same permanent release certificate as earlier builds) and declares `INTERNET` + `REQUEST_INSTALL_PACKAGES` for the in-app updater and `USE_BIOMETRIC` for optional biometric unlock.
+- Android 15 (API 35) emulator checks covered SAF file/folder streaming, encrypted folder backup, `.pxbackup` save/share/import, full restore after reinstall, cloud-folder link/upload/restore, background auto-lock, release `FLAG_SECURE`, and the in-app update flow up to Android’s “Do you want to update this app?” confirmation (download → size/SHA-256 verification → installer handoff). The on-device biometric scan itself has not yet been exercised on a physical device (see `docs/verification.md` §13).
 - **Not independently audited yet.** See [`docs/security-review.md`](docs/security-review.md) and [`docs/verification.md`](docs/verification.md) for exactly what was and was not verified.
 
 ## Repository contents

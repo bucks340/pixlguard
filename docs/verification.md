@@ -83,7 +83,7 @@ Not verified on Android:
 - Physical ARM64/ARMv7 devices and OEM ROMs.
 - Third-party SAF providers (Google Drive, OneDrive, SD card, USB OTG) and providers that omit size or alter display names.
 - Multi-gigabyte transfers, low-memory conditions, incoming calls/process death mid-transfer, rotation while a transfer dialog is open, Android 16.
-- Biometric quick unlock (not implemented).
+- Biometric unlock runtime (implemented in beta 4 for Android; unit/widget tested, but an on-device biometric scan was not exercised at this pass — see §13).
 - Release APK cold-start performance/ANR traces on low-end hardware.
 
 ## 5. Known environment/toolchain observations
@@ -106,7 +106,7 @@ Not verified on Android:
 | Signing / installers | Android APK signed with the permanent release key (verified with `apksigner`); Windows beta is an unsigned portable ZIP (no installer/MSIX) |
 | Public beta distribution | Free public beta v0.1.0-beta.1 on GitHub Releases (`bucks340/pixlguard`) and the website download section; feedback via GitHub Issues; no free tester keys |
 | Physical Android device testing | **Not performed** |
-| Biometric quick unlock | **Not implemented (optional feature, honestly omitted)** |
+| Biometric quick unlock | **Implemented for Android in beta 4** (Android Keystore + BiometricPrompt; see §13). Unit/widget tested; on-device biometric scan pending. Windows has no biometric unlock. |
 | Windows Explorer integration | **Not implemented (future scope)** |
 | Marketing website | Live on Cloudflare Workers Static Assets at <https://pixlguard.infinitepixelworks.workers.dev> |
 | Cloud folders & Android backups | Implemented; Windows + Android SAF cloud-folder/`.pxbackup` flows verified on emulator; real Dropbox/Drive providers and physical devices pending |
@@ -318,3 +318,37 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - Windows has no in-app updater.
 - Android now declares `INTERNET` and `REQUEST_INSTALL_PACKAGES`; website/security/README/user-guide/threat-model wording now says vaults are offline and network access is limited to explicit update checks/downloads (and future license activation).
 - No independent audit yet; Windows beta build remains unsigned; sales remain closed (`SALES_OPEN=false`); app-side license key entry/offline certificate verification still not implemented; no real-money LTC payment tested yet.
+
+## 13. Android biometric unlock & beta 4 pass (2026-12-28, later pass)
+
+### Implemented
+
+- **Native (Kotlin):** `MainActivity` now extends `FlutterFragmentActivity`; new MethodChannel `com.infinitepixelworks.pixlguard/biometric` with `status`, `isEnrolled`, `enable`, `unlock`, `disable`, `offerDismissed`, `dismissOffer`. Per-vault AES-256-GCM key in AndroidKeyStore (`pixlguard_bio_<vaultId>`, strong-biometric auth-per-use, `setInvalidatedByBiometricEnrollment(true)`, `setUnlockedDeviceRequired(true)` on API 28+); `BiometricPrompt` (androidx.biometric 1.1.0) with `CryptoObject`; encrypted password blobs (IV‖ciphertext, Base64) in SharedPreferences `pixlguard_biometric`; enrollment decisions stored per vault. Deletes key + ciphertext on disable/invalidation/password change/vault delete. `androidx.biometric:biometric:1.1.0` added to `android/app/build.gradle.kts`; manifest merges `USE_BIOMETRIC` (+ legacy `USE_FINGERPRINT`).
+- **Dart:** `lib/core/security/biometric_service.dart` (status/isEnrolled/enable/unlock/disable/offer flags with typed `BiometricException`); `UnlockScreen` — auto-check on open, auto-prompt once when available + enrolled, **Unlock with biometrics** button + "OR USE PASSWORD" divider, cancel stays quiet, stale stored password (`INVALID_PASSWORD`) is deleted and explained, `INVALIDATED`/`NOT_ENROLLED` hides the button; after a successful password unlock, offers **Enable biometric unlock?** (one biometric scan encrypts the just-verified password; “Not now” remembered; never blocks unlocking); `VaultDetailsScreen` — **Biometric unlock** card (Android, section 03; backup renumbered 04, integrity 05) with status + **Disable biometric unlock**; change-password clears biometric unlock; delete vault removes it. `InkButton` label is now `Flexible` so long labels ellipsize rather than overflow on narrow screens/large text.
+- **Build metadata:** `pubspec.yaml` `0.1.0+4`, `AppInfo.buildNumber = 4`, Android `versionCode` 4.
+- **Tests:** new `test/biometric_test.dart` with 13 tests — 6 `BiometricService` channel tests (mocked MethodChannel: status/reason mapping + platform errors, isEnrolled/offer defaults + missing plugin, enable/unlock/disable arguments, CANCELLED/INVALIDATED mapping) and 7 `UnlockScreen` widgets tests (biometric button unlocks via returned password, auto-prompt on open, hidden when not enrolled/unavailable, cancel stays quiet, invalidated fallback, stale-password cleanup then password unlock, enrollment offered/enabled, declined/dismissed, cancelled enrollment). `test/biometric_test.dart` required small test hooks on `UnlockScreen` (`biometricService`, `autoPromptBiometrics`, `syncConflictScanner`); production behavior defaults unchanged (Windows never shows biometric UI). `flutter analyze` clean; `flutter test`: **51 passed**. Worker tests unchanged (16 unit + 177 e2e).
+
+### Artifacts (beta 4) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.0-beta.4-windows-x64.zip` | 15,792,027 | `47b37d0eb96b640e0f2de585e1ced4a994c69c0161a91486fd8617ebdb830d78` |
+| `PixlGuard-0.1.0-beta.4-android.apk` | 72,577,892 | `3aed141003867c4700432fde38dcb711f373b24d38e18b941be32d880418ae38` |
+| `SHA256SUMS.txt` | 208 | `f9aa10b5c56a588ca668a88c4f0807e11fb086affe03a1b6487fcb94f7662c16` |
+
+- `apksigner verify --print-certs`: **Verifies**, APK Signature Scheme v2 **true**, signer certificate SHA-256 `349303c4…8f21` (same permanent release key). `aapt2` badging: `versionCode='4'`, `versionName='0.1.0'`. Permissions: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`. Windows EXE `FileVersion=0.1.0+4`.
+- GitHub prerelease **v0.1.0-beta.4** (“PixlGuard 0.1.0 beta 4 — biometric unlock (Android)”) published with the three assets; API digests match local hashes. Beta 3/2/1 remain available.
+
+### In-app update manifest, website & docs
+
+- `wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST` updated to `version_code: 4`, `build_label: "0.1.0 beta 4"`, `apk_url` = beta 4 APK, `sha256: 3aed1410…`, `size_bytes: 72577892`, release-notes URL beta 4. Beta 3 installations are offered beta 4 in **Settings → Updates**; beta 4 is the first release delivered through the in-app updater.
+- Website deployed as version **`7306d870-95eb-4d3f-b340-4e1388878e66`**: `index.html` beta 4 download cards/sizes/hashes/links, platform footers, audit box (build 4, 52 Rust / 51 Flutter / 16 worker tests), Android platform bullet for optional fingerprint/face unlock, FAQ “Does PixlGuard support fingerprint or face unlock?”, updated “How do I update PixlGuard?”; `security.html` stamp `v0.1.0-beta.4`, Android-specifics biometric bullet (replacing “password only”), status section (51 Flutter tests, versionCode 4, USE_BIOMETRIC, outstanding list includes on-device biometric scan), “Not included” now lists Windows Hello instead of Android biometrics.
+- Live checks: `GET /api/updates/android` → `version_code: 4`, `build_label: "0.1.0 beta 4"`, `sha256: 3aed1410…`, `size_bytes: 72577892`; `GET /api/status` unchanged (`payment_configured: true`, `sales_open: false`); beta 4 ZIP/APK/SHA256SUMS URLs → `200` with sizes 15,792,027 / 72,577,892 / 208; homepage contains beta 4 links + both new hashes, zero beta.3 references, biometric FAQ; `/security` shows `v0.1.0-beta.4`, “51 Flutter tests” and the biometric section; headless Chrome on `/` reported no console errors.
+- Docs updated: README, `docs/user-guide.md` §12 Biometric unlock + Android notes, `docs/threat-model.md` §12 Biometric unlock + assets, `docs/security-review.md` F13 + open item 3, `docs/development.md` build/version + biometric notes, `docs/verification.md` this section; public repo README/CHANGELOG synced.
+
+### Android emulator QA & limitations
+
+- The debug APK built with the biometric dependency/Kotlin changes, installed on the Android 15 (API 35) emulator and launched under `FlutterFragmentActivity` successfully (Welcome screen rendered; screenshot reviewed).
+- **Biometric scan not exercised on the emulator:** the test AVD was given `hw.fingerprint=yes`, a PIN was set with `locksettings set-pin 1234`, and `android.settings.FINGERPRINT_ENROLL` opened the PIN-confirmation screen, but the emulator then became unstable/crashed (black screen, lost from `adb`) before fingerprint enrollment could complete. The PIN was cleared and the emulator restarted successfully, but enrollment was not retried; the app was uninstalled and the emulator shut down.
+- Consequently, the native Keystore key creation + `BiometricPrompt` encrypt/decrypt path is compiled and wired but has **not** been exercised with a real/biometric-emulated scan yet; the Dart flow, error handling and UI are covered by the 13 tests. On-device verification (enroll → enable → lock → biometric unlock → disable; password-change invalidation; biometric-enrollment invalidation) is the next QA step on a physical Android device, alongside the real in-place beta 3 → beta 4 in-app update.
+- Windows has no biometric unlock; no independent audit yet; sales remain closed; app-side license entry still pending.

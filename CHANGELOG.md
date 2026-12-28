@@ -2,6 +2,41 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.0-beta.4 — 28 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+Build 4 adds **biometric unlock on Android** (fingerprint/face) and is the first update delivered through the in-app updater for testers already on beta 3.
+
+### What's new in beta 4
+
+- **Biometric quick unlock (Android):** after a successful password unlock, PixlGuard offers to enable fingerprint/face unlock for that vault. Enabling scans your biometric once and stores the vault password encrypted with AES-256-GCM under an Android Keystore key that requires a strong biometric for every use and is invalidated when your enrolled biometrics change. Next time, the Unlock screen shows **Unlock with biometrics** (and prompts automatically); after a successful scan the password goes straight to the same Rust unlock (Argon2id + XChaCha20-Poly1305). No vault master key or raw key material is stored by the biometric layer, and the vault format is unchanged.
+  - Manage it in **Security & integrity → Biometric unlock** (status, Disable). It is turned off automatically when you change the vault password, and a stale stored password is forgotten if unlocking fails.
+  - Your password always remains the fallback; biometrics never replace it. Requires a strong biometric (Class 3) on Android 8.0+.
+- **First in-app update:** testers on beta 3 can install beta 4 entirely inside the app — **Settings → Updates → Download & install**, then confirm Android's “Do you want to update this app?” prompt. Beta 3 was the first build with the updater; beta 4 is the first update delivered through it.
+- **Android permission:** `USE_BIOMETRIC` (plus legacy `USE_FINGERPRINT` merged from the AndroidX Biometric library) for the optional biometric prompt. Biometric scans are handled by Android; no biometric data is stored by PixlGuard and nothing is sent over the network.
+- Build metadata: `0.1.0+4`, Android `versionCode` 4, same permanent release key (in-place update over beta 1–3).
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.0-beta.4-windows-x64.zip` | 15.8 MB | `47b37d0eb96b640e0f2de585e1ced4a994c69c0161a91486fd8617ebdb830d78` |
+| Android 8.0+ | `PixlGuard-0.1.0-beta.4-android.apk` | 72.6 MB | `3aed141003867c4700432fde38dcb711f373b24d38e18b941be32d880418ae38` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 51 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+- **Android vaults live in app-private storage.** Export an encrypted backup (`.pxbackup` or backup folder) before uninstalling.
+- **No password recovery.** If you forget your master password, your files cannot be recovered.
+
+---
+
 ## v0.1.0-beta.3 — 28 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

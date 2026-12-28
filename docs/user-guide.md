@@ -134,7 +134,7 @@ Open **Security & integrity** from the Explorer sidebar or a vault's menu (unloc
 - The Dropbox Android app often exposes only single-file sharing, not folder trees. In that case use **Share to app…** to send the `.pxbackup` to Dropbox. To restore later, save/download the file from Dropbox to the device (for example to Downloads), then use **Open existing vault → Backup file (.pxbackup)**.
 - Android picks documents and folders using the system Storage Access Framework. No broad storage permissions are requested. Share uses a temporary, read-only FileProvider URI for the encrypted backup file only.
 - If a folder import/export is cancelled, newly created items are removed. Files that explicitly replaced existing entries keep their new version during a merged import.
-- Biometric quick unlock is not available in version 0.1.0; unlock is password-only.
+- **Biometric unlock** (beta 4): after unlocking a vault with its password, you can choose to enable fingerprint/face unlock for that vault. See section 12.
 
 ## 8. Backups, cloud folders and moving vaults
 
@@ -187,3 +187,29 @@ Beta 3 is the first build that contains the updater, so installing beta 3 is a o
 ### Windows
 
 There is no in-app updater for Windows yet. Lock your vaults, close PixlGuard, download the latest portable ZIP from the website or GitHub releases, verify its SHA-256, and replace the old folder (your vault folders and library are separate and unaffected).
+
+## 12. Biometric unlock (Android, beta 4 and later)
+
+PixlGuard can unlock a vault with your fingerprint or face instead of typing its password. It is optional, per vault, and **never replaces your password** — the password always stays the fallback.
+
+### Enable it
+
+1. Enable a screen lock and at least one strong biometric (fingerprint or face) in Android settings.
+2. Unlock the vault once with its password. If biometrics are available and not yet enabled for that vault, PixlGuard asks **“Enable biometric unlock?”** — choose **Enable**, then confirm with your fingerprint/face. Choose **Not now** to stop being asked for that vault.
+3. Next time the vault is locked, the Unlock screen shows **Unlock with biometrics** and prompts automatically. Confirm with your fingerprint/face; after a successful scan the password is passed to the same Rust unlock (Argon2id + XChaCha20-Poly1305) and the vault opens. If you cancel the prompt, type your password as usual.
+
+### How it is protected
+
+- Your vault password is stored **encrypted with AES-256-GCM** under a key that lives in **Android Keystore** and requires a strong biometric for every use. The key is invalidated if you enroll new biometrics.
+- No vault master key leaves the Rust core, and the vault format is unchanged.
+- Android performs the biometric scan; PixlGuard never sees or stores biometric data.
+- You can see the status and turn it off under **Security & integrity → Biometric unlock → Disable biometric unlock**.
+- Changing the vault password turns biometric unlock off (re-enable it after your next password unlock). If the stored password ever stops working, PixlGuard forgets it and asks for the vault password.
+- Deleting the vault removes its biometric data.
+
+### Limitations
+
+- Android only so far; Windows unlock is password-only (no Windows Hello).
+- Needs Android 8.0+ with an enrolled strong biometric (Class 3). Devices with only weak face unlock fall back to password.
+- Anyone who knows your device PIN/pattern and can add a fingerprint could enroll their own biometric; the Keystore key is invalidated when new biometrics are added, so biometric unlock must then be re-enabled with the vault password.
+- Biometric unlock is a convenience. Your vault password remains the root secret and is still required if biometrics fail, are locked out, or are removed.

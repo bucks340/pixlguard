@@ -53,7 +53,7 @@
         <p>A plain-language tour of the keys, the file format, the folder tree and the platform boundaries — followed by the parts of your threat model that PixlGuard does not solve.</p>
         <div class="dossier-meta">
           <span class="stamp stamp--plain"><strong>Format v1</strong><span>pixlguard-vault</span></span>
-          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.3</strong><span>Free public beta</span></span>
+          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.4</strong><span>Free public beta</span></span>
           <span class="stamp stamp--plain"><strong>Audit pending</strong><span>Independent review not yet done</span></span>
         </div>
       </div>
@@ -163,7 +163,7 @@
               <li><strong>Encrypted backup folder:</strong> Export backup folder locks the vault and copies only the encrypted structure to a folder you choose via SAF (excluding locks, temp files and the local registry). Open existing vault copies the selected encrypted folder into app-private storage, validates it with Rust, and registers it.</li>
               <li><strong>Lifecycle:</strong> when the app leaves the foreground, vaults lock if the setting is enabled. While PixlGuard's own system picker is open, background locking is deferred so the vault is still unlocked when the picker returns. Returning from a picker counts as activity; if the app process dies, keys are gone.</li>
               <li><strong>Screenshots:</strong> release builds set <code>FLAG_SECURE</code>, blocking screenshots and blanking the app in the recents switcher. Debug builds allow captures for testing.</li>
-              <li><strong>Password only:</strong> biometric quick unlock is not implemented in 0.1.0; unlock is by password only.</li>
+              <li><strong>Biometric unlock (optional, Android beta 4+):</strong> a vault can be configured to unlock with a strong biometric (fingerprint/face) instead of typing its password. The vault password is stored encrypted with AES-256-GCM under a per-vault Android Keystore key that requires biometric authentication for every use and is invalidated when new biometrics are enrolled. After a successful scan the password goes to the same Rust unlock (Argon2id + XChaCha20-Poly1305); no vault key is exported and the vault format is unchanged. Biometric unlock is convenience only — the password always remains the fallback, is required after a password change, and is the only unlock method on Windows. Biometric scans are processed by Android; PixlGuard never receives or stores biometric data.</li>
             </ul>
           </section>
 
@@ -182,17 +182,17 @@
 
           <section id="status">
             <h2><span class="sec-num">08</span> Release status and verification</h2>
-            <p>Version 0.1.0 beta 3 (build 3, QuillSeal-256) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
+            <p>Version 0.1.0 beta 4 (build 4, QuillSeal-256) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
             <div class="status-grid">
               <div class="status-card status-card--ok">
                 <small>Automated checks</small>
-                <strong>52 Rust tests · 38 Flutter tests · 16 worker tests</strong>
-                <p>Cryptography, tamper detection on chunks, vault lifecycle, tree commits, conflicts, integrity checks, cancellation, auto-lock, streaming, cloud-folder detection/conflict scanning, backup naming, golden format-v1 fixture, beta expiry policy, read-only write guards, page-transition and narrow-Settings layout regressions, in-app update manifest parsing/download/install UI states, and the Litecoin checkout/licence API (unit + 177-check end-to-end test).</p>
+                <strong>52 Rust tests · 51 Flutter tests · 16 worker tests</strong>
+                <p>Cryptography, tamper detection on chunks, vault lifecycle, tree commits, conflicts, integrity checks, cancellation, auto-lock, streaming, cloud-folder detection/conflict scanning, backup naming, golden format-v1 fixture, beta expiry policy, read-only write guards, page-transition and narrow-Settings layout regressions, in-app update manifest parsing/download/install UI states, biometric unlock flows (Keystore bridge, auto-prompt, password fallback, enrollment, invalidation, stale-password cleanup) and the Litecoin checkout/licence API (unit + 177-check end-to-end test).</p>
               </div>
               <div class="status-card status-card--ok">
                 <small>Builds</small>
-                <strong>Windows + Android beta 3</strong>
-                <p>Windows portable release build launched and used. The Android release APK (<code>versionCode</code> 3) is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>). It declares <code>INTERNET</code> and <code>REQUEST_INSTALL_PACKAGES</code> for the in-app updater.</p>
+                <strong>Windows + Android beta 4</strong>
+                <p>Windows portable release build launched and used. The Android release APK (<code>versionCode</code> 4) is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>). It declares <code>INTERNET</code> and <code>REQUEST_INSTALL_PACKAGES</code> for the in-app updater and <code>USE_BIOMETRIC</code> for optional biometric unlock.</p>
               </div>
               <div class="status-card status-card--ok">
                 <small>Runtime checks</small>
@@ -202,7 +202,7 @@
               <div class="status-card status-card--warn">
                 <small>Still outstanding</small>
                 <strong>Audit, Windows signing, device matrix</strong>
-                <p>No independent audit yet. Windows beta builds are not code-signed, so SmartScreen may warn. Physical Android devices, OEM storage providers, the full in-app download → verify → installer cycle on a device, and very large transfers are not yet verified. In-app updates are Android-only for now.</p>
+                <p>No independent audit yet. Windows beta builds are not code-signed, so SmartScreen may warn. Physical Android devices, OEM storage providers, the full in-app download → verify → installer cycle on a device, a biometric scan on a device, and very large transfers are not yet verified. In-app updates and biometric unlock are Android-only for now (no Windows Hello).</p>
               </div>
             </div>
             <h3>Beta expiry</h3>
@@ -211,7 +211,7 @@
             <ul>
               <li>Independent third-party security audit and a Windows code-signing certificate</li>
               <li>License keys, activation backend and the paid release (planned after the audit: €5 one-time, up to 10 devices, Litecoin payment)</li>
-              <li>Android biometric quick unlock (password unlock only)</li>
+              <li>Windows Hello / desktop biometric unlock (Android biometric unlock arrived in beta 4)</li>
               <li>Windows Explorer shell integration and a packaged installer</li>
               <li>macOS, Linux and iOS apps (initial scope is Windows and Android)</li>
             </ul>
