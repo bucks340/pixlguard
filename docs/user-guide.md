@@ -1,0 +1,170 @@
+# PixlGuard User Guide
+
+**Privacy. Protected.**
+
+PixlGuard keeps your files inside encrypted vaults on your own device. There are no accounts, servers, or cloud services.
+
+## 0. Public beta (version 0.1.0)
+
+PixlGuard 0.1.0 is a **free public beta**, available from the [GitHub releases page](https://github.com/bucks340/pixlguard/releases) and the [PixlGuard website](https://pixlguard.infinitepixelworks.workers.dev/#download) **until 5 February 2027, 23:59:59 UTC**. Anyone can download it; no account, email address or license key is needed.
+
+- **During the beta** every feature is free and the app stays fully offline (no license checks, no network calls).
+- **After 5 February 2027, 23:59:59 UTC the beta build becomes read-and-export only.** You can still unlock existing vaults, browse, search, verify integrity, export files and folders, and save/share/export encrypted backups. Creating or importing vaults, changing passwords, creating/renaming/moving/deleting entries, cleaning up unused data, deleting vaults, and Android cloud-folder linking/upload/restore are disabled.
+- Beta builds do not contain a license-key screen. The paid release — planned at **€5 one-time for up to 10 devices per key**, after an independent security audit — will be a separate build. There are no free keys for beta testers.
+- Beta expiry is a local system-clock check, not tamper-proof DRM.
+- Feedback and bug reports go to [GitHub Issues](https://github.com/bucks340/pixlguard/issues) until the independent audit is complete. Report security issues privately as described in [SECURITY.md](SECURITY.md).
+- The beta has **not** had an independent third-party security audit yet. Keep backups of anything important and do not rely on it for high-risk work.
+
+## 1. First launch
+
+On first launch you see the Welcome screen. Choose:
+
+- **Create a new vault** to make a new encrypted vault.
+- **Open an existing vault** to add a PixlGuard vault folder that already exists (on Android you can also import a single-file `.pxbackup` backup).
+
+## 2. Creating a vault
+
+1. Enter a **vault name** (a display name for your library).
+2. Choose a **storage location**:
+   - **Windows:** pick a folder (defaults to `Documents\PixlGuard`). PixlGuard creates `<name>.pixlguard` inside it.
+   - **Android:** vaults are stored in PixlGuard's private app storage. No storage permissions are needed.
+3. Enter a **password** and confirm it. Use at least 8 characters; a long passphrase of several unrelated words is strongest.
+4. Select **Create vault**, then unlock the new vault with the password you chose.
+
+> **There is no password recovery.** PixlGuard does not store your password, has no backdoor, and cannot reset it. If you forget it, your files cannot be recovered — not even by Infinitepixelworks.
+
+Creating or unlocking a vault runs Argon2id key derivation on your device, which may take a moment.
+
+## 3. Dashboard
+
+The Dashboard lists all vaults in your library with their status:
+
+- **Locked** — encrypted at rest; select **Unlock** to open.
+- **Unlocked** — a key is in memory for this session; select **Open**.
+
+Vault actions (three-dot menu) allow renaming the display name or opening **Details & security**. Renaming a vault changes only its library display name, not its folder path inside the vault.
+
+## 4. Vault Explorer
+
+Open an unlocked vault to browse files and folders.
+
+### Add content
+
+- **Import → Import files…** (or `Ctrl+I` on Windows): encrypt and copy selected files into the current folder.
+- **Import → Import folder…** (or `Ctrl+Shift+I`): encrypt an entire folder and its contents, including empty subfolders. Symbolic links are not followed.
+- **Drag and drop** files or folders onto the Explorer window on Windows.
+- **New folder** (`Ctrl+Shift+N`) creates an encrypted folder.
+
+Name conflicts never overwrite silently. When an item with the same name exists, choose:
+
+- **Keep both** — adds a uniquely named copy such as `Report (2).txt` or `Folder (2)`.
+- **Replace / Merge & replace** — explicitly overwrites conflicting files; for folders, matching directories are merged and conflicting files inside are replaced. Non-conflicting files remain.
+- **Cancel** — nothing changes.
+
+### Browse, search, sort
+
+- Select a folder to open it; use the breadcrumb bar to go back to any parent.
+- Type in **Search** to find files and folders by name across the entire vault. Selecting a file result opens its containing folder.
+- Click column headings (Windows/wide layouts) to sort by name, type, size, or modified date; the folder toggle groups folders first.
+
+### Manage items
+
+Use the three-dot menu on any row (or right-click on Windows):
+
+- **Open** (folders)
+- **Export file… / Export folder…** — decrypt a copy to a location you choose.
+- **Move to…** — choose another folder inside the vault. A folder cannot be moved into itself or a subfolder. Conflicts use the same Keep both / Replace prompt.
+- **Rename…** — names must be valid on both Windows and Android (for example, no `: / \ ? *`, no trailing dots/spaces, no reserved names such as `CON`).
+- **Delete…** — requires confirmation; folders delete everything inside.
+
+Tapping/clicking a file also opens its action menu on desktop.
+
+### Export
+
+- Exporting a file opens a native save dialog on Windows or a document creation dialog on Android. If the destination already exists, Windows asks for explicit confirmation before replacing it; Android's system document picker handles overwrite confirmation.
+- Exporting a folder creates a new plaintext folder in the chosen destination. PixlGuard refuses to overwrite an existing folder; choose another location or rename the existing folder.
+- **Exported files are no longer protected by PixlGuard.** Store them carefully.
+
+### Lock and auto-lock
+
+- **Lock vault** (sidebar or `Ctrl+L` on Windows) clears keys from memory immediately.
+- Vaults lock automatically after inactivity (default 5 minutes; configurable in Settings).
+- By default, vaults lock when the app is minimized/backgrounded (Windows) or leaves the foreground (Android).
+- Closing the app always locks all vaults.
+
+### Keyboard shortcuts (Windows)
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+F` | Focus search |
+| `Ctrl+Shift+N` | New folder |
+| `Ctrl+I` | Import files |
+| `Ctrl+Shift+I` | Import folder |
+| `Ctrl+L` | Lock vault |
+| `F5` | Refresh current folder |
+
+## 5. Security & integrity
+
+Open **Security & integrity** from the Explorer sidebar or a vault's menu (unlock first if needed).
+
+- **Vault information** shows vault ID, storage location, dates, format version, encryption suite, KDF parameters, counts, and sizes.
+- **Change password** asks for your current password and a new password. Only the key envelope is rewritten atomically; encrypted files are not rewritten.
+- **Verify integrity** authenticates every folder node and encrypted file on disk, checks metadata sizes, and reports missing or unreferenced objects. Verification is read-only and can be cancelled.
+- **Clean up unused data** appears when unreferenced encrypted leftovers are found (for example after an interrupted operation). Cleanup refuses to run if the committed vault tree is damaged.
+- **Delete vault…** permanently deletes the encrypted vault folder and removes it from your library. You must type the vault name to confirm.
+
+## 6. Settings
+
+- **Theme:** System, Dark, or Light.
+- **Automatic locking:** 1, 5, 15, 30, or 60 minutes of inactivity. Changing this applies to currently unlocked vaults.
+- **Lock when app is backgrounded:** recommended; turning it off still keeps the inactivity timeout.
+- **About:** version, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, format/encryption summary, offline badges, and open-source licenses.
+
+## 7. Android notes
+
+- Vaults live in PixlGuard's private app storage, so **uninstalling PixlGuard or clearing its app data deletes them**.
+- Open the vault's **Security & integrity → Cloud & backup** page to keep an encrypted copy outside the app:
+  - **Link cloud folder…** mirrors encrypted files to a folder chosen in Android's folder picker (for providers such as Google Drive or a local folder that expose folder trees). **Upload encrypted copy** locks the vault and pushes a crash-safe snapshot; **Restore from cloud** locks the vault, validates the cloud copy with the Rust core, and replaces this device's copy; **Unlink** stops tracking it without deleting remote files.
+  - **Save backup file…** writes a single encrypted `.pxbackup` archive through the system create-document picker.
+  - **Share to app…** opens Android's share sheet so you can send the encrypted `.pxbackup` file to Dropbox or another app.
+  - **Export backup folder…** writes an encrypted `.pixlguard` backup folder.
+  - All export/share operations lock the vault first so the backup is one committed encrypted snapshot.
+- To restore, choose **Open existing vault** on the Welcome or Dashboard screen and pick either **Vault folder** (a `.pixlguard` folder) or **Backup file (.pxbackup)**. PixlGuard copies/stages the encrypted vault into private storage, validates it with Rust, and then lets you unlock it with your password.
+- The Dropbox Android app often exposes only single-file sharing, not folder trees. In that case use **Share to app…** to send the `.pxbackup` to Dropbox. To restore later, save/download the file from Dropbox to the device (for example to Downloads), then use **Open existing vault → Backup file (.pxbackup)**.
+- Android picks documents and folders using the system Storage Access Framework. No broad storage permissions are requested. Share uses a temporary, read-only FileProvider URI for the encrypted backup file only.
+- If a folder import/export is cancelled, newly created items are removed. Files that explicitly replaced existing entries keep their new version during a merged import.
+- Biometric quick unlock is not available in version 0.1.0; unlock is password-only.
+
+## 8. Backups, cloud folders and moving vaults
+
+### Windows cloud folders (Dropbox, OneDrive, Google Drive)
+
+- You can create or place a vault folder directly inside a synced cloud folder, for example `C:\Users\<you>\Dropbox\PixlGuard\Personal.pixlguard`.
+- The cloud provider receives only encrypted vault files and random object IDs. It never receives plaintext contents, inner file/folder names, or your password.
+- PixlGuard shows a notice when a vault is inside a known sync folder and warns before unlocking if conflict copies (such as `root (conflicted copy).pxr`) are found. Unused-data cleanup is disabled while conflict files exist.
+- Keep the folder **Available offline**, modify the vault from one device at a time, and wait for the cloud provider to say **Up to date** before opening it on another device. PixlGuard does not merge cloud conflicts.
+- See `docs/cloud-sync.md` for details, including the cloud version-history caveat after a password change.
+
+### Backups and moving vaults
+
+- **Windows:** lock the vault, then copy its `.pixlguard` folder (for example to an external drive or encrypted cloud storage). To restore, copy it back and choose **Open existing vault**.
+- **Android:** use **Upload encrypted copy** for a linked cloud folder, or **Save/Share backup file** / **Export backup folder**; restore with **Open existing vault** (Vault folder or Backup file).
+- Backups contain only encrypted vault files (`vault.pxl`, `state/`, `nodes/`, `objects/`). You need your password to use them.
+- The library display names and settings are stored in PixlGuard's local app database and are not included in vault backups. When importing a vault elsewhere, it receives a default display name from the folder.
+- Backups and cloud folders are single-writer: if two devices change the same vault independently, one side must be chosen; there is no merge.
+
+## 9. Troubleshooting
+
+| Message / situation | Meaning / action |
+|---|---|
+| Incorrect password. | The password does not unlock the wrapped vault key, or the key envelope is damaged. Check the password; if it persists, restore from a backup. |
+| This vault is already open or in use. | Another PixlGuard window/process has the vault unlocked, or the same vault is already open in this app. Lock it there first. |
+| Vault data appears damaged. | Run **Verify integrity** for details. Restore from a backup if objects are missing or fail authentication. |
+| Not enough free disk space. | Free space on the vault (import) or destination (export) drive. |
+| Operation cancelled. | Temporary/incomplete output is removed. For Android folder imports, replaced files keep their new version. |
+| Vault folder could not be found. | The Windows vault folder was moved/deleted. If moved, use Open existing vault on its new location and remove the stale entry from the library. |
+| The public beta ended on 5 February 2027. This build is read-and-export only. | The free public beta period is over. You can still unlock, browse, verify and export existing vaults and encrypted backups; creating or changing vaults is disabled until the paid release after the independent audit. |
+
+## 10. Security expectations
+
+PixlGuard protects vault data at rest. It does not protect against malware, keyloggers, a compromised operating system, memory forensics, or someone using your already-unlocked device. Keep your operating system updated, use full-disk encryption and a screen lock, and lock vaults when you step away. See `docs/threat-model.md`.

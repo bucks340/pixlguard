@@ -1,0 +1,93 @@
+name: Bug report
+description: Something in the PixlGuard beta did not work as expected. Not for security vulnerabilities.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for testing PixlGuard! **Do not report security vulnerabilities here** — follow [SECURITY.md](https://github.com/bucks340/pixlguard/blob/main/SECURITY.md) and use private vulnerability reporting instead.
+
+        Never paste real vault passwords, file names or decrypted contents. Use a test vault.
+  - type: input
+    id: version
+    attributes:
+      label: PixlGuard version
+      description: Shown in Settings → About (for example 0.1.0 beta, build 1).
+      placeholder: 0.1.0 beta (build 1)
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      options:
+        - Windows 10
+        - Windows 11
+        - Android device (phone or tablet)
+        - Android emulator
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: OS version and device
+      placeholder: e.g. Windows 11 25H2, Pixel 8 on Android 15, Android 15 API 35 x86_64 emulator
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Welcome / onboarding
+        - Creating or opening a vault
+        - Unlock / password
+        - Browsing, search or sorting
+        - Import files or folders
+        - Export files or folders
+        - Rename, move, delete or new folder
+        - Security & integrity (verify, cleanup, password change, delete)
+        - Cloud folder / backup (.pxbackup, backup folder, Dropbox)
+        - Settings / theme / auto-lock
+        - Website or documentation
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Describe the bug and its impact.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Select ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+    validations:
+      required: true
+  - type: textarea
+    id: extras
+    attributes:
+      label: Screenshots or logs (optional)
+      description: Remove personal file names and data first. Never include passwords or vault contents.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checklist
+      options:
+        - label: This is not a security vulnerability (those go through SECURITY.md).
+          required: true
+        - label: I reproduced this on the latest beta release (v0.1.0-beta.1).
+          required: true

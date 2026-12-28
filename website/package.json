@@ -1,0 +1,15 @@
+{
+  "name": "pixlguard-website",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PixlGuard product website, served from Cloudflare Workers static assets.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "dry-run": "wrangler deploy --dry-run",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

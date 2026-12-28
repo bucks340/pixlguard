@@ -1,0 +1,130 @@
+# Security Self-Review — PixlGuard 0.1.0
+
+This is an internal self-review performed during development. **It is not a substitute for an independent third-party security audit.** Commercial release requires external review of the Rust core, platform bridges, and release artifacts.
+
+## 1. Review scope
+
+- `rust/crates/crypto`: Argon2id, HKDF-SHA256, XChaCha20-Poly1305, key wrap/unwrap, CSPRNG IDs, zeroization, AAD encoding.
+- `rust/crates/metadata`: directory/root records, AAD binding, name validation, portable naming.
+- `rust/crates/file-engine`: file framing, header/chunk authentication, EOF checks, streaming boundaries, cancellation.
+- `rust/crates/vault`: config, key handling, session lifecycle, auto-lock, commits, import/export, integrity, cleanup, streaming, locking.
+- `rust/crates/bridge`: API exposure, no key material in signatures/DTOs, error mapping.
+- Flutter: SQLite contents, password controller lifetime, auto-lock timers, lifecycle handling, Android SAF Kotlin bridge, file operations, error messages.
+
+## 2. Checklist and status
+
+| Area | Check | Status |
+|---|---|---|
+| Primitives | No hand-written cryptography; established RustCrypto crates | Pass |
+| Password KDF | Argon2id v1.3; unique 32-byte salts; bounds validated; defaults 64 MiB/3/4 | Pass |
+| Key wrapping | Random 256-bit master key per vault; XChaCha20-Poly1305; random 24-byte nonce; AAD binds params/version/vault ID/suite | Pass |
+| Password change | Atomic config replacement; re-wraps same key only; old password invalid; test confirms objects unchanged | Pass |
+| Metadata | Encrypted names and structure; random physical names; AAD binds record type + physical ID + vault ID; root AAD binds vault | Pass |
+| Physical/logical IDs | Stable logical folder IDs, fresh physical IDs per commit; node payload logical ID checked against parent reference | Pass |
+| File chunks | Per-file HKDF key; separate header/chunk keys; per-index nonce; full context in AAD; exact chunk count/lengths; exact EOF | Pass |
+| File tamper tests | Header/payload bit flips, reorder, duplication, removal, truncation, append, cross-file/vault swap, wrong key | Pass |
+| Confidentiality tests | Raw vault bytes/names scanned for plaintext markers, file/folder names, passwords | Pass |
+| Key exposure via FFI | No API accepts/returns keys; only session IDs/DTOs; `SecretKey` non-clone, redacted, zeroizing | Pass |
+| Key exposure via Dart/SQLite | SQLite schema/values contain no password/key; no logs of secrets; no clipboard use | Pass |
+| Memory hygiene | Master/subkeys zeroized on lock; file chunk buffers zeroized; Dart strings not zeroizable (documented limitation) | Partial (inherent) |
+| Session locking | Advisory file lock; lock waits for active operations; streaming sessions cleared; temp files removed | Pass |
+| Auto-lock | Rust reaper + per-command expiry + UI timer; active operations keep session awake; background/minimize/close locking | Pass |
+| Temp files | Encrypted temp for import; hidden temp + atomic replace for export; staging dir for folder export; guards remove on cancel/fail | Pass |
+| No silent overwrite | Fail unless explicit `Overwrite`; export no-replace move when `overwrite=false`; folder exports refuse existing destination | Pass |
+| Android streaming | Rust performs crypto; bounded chunks; no plaintext temp files; partial SAF doc deleted on cancel/fail; stream sessions dropped on lock | Pass (code review; device testing limited — see §4) |
+| Android SAF bridge | Paths validated to app-private filesDir for copy helpers; no shell commands; no broad storage permissions; URI-only document access | Pass |
+| Android recents capture | `FLAG_SECURE` set in MainActivity for release builds (debug builds allow QA screenshots) | Pass |
+| SAF + lifecycle | Own SAF picker does not trigger lock-on-background; genuine backgrounding locks | Pass (verified on Android 15 emulator) |
+| Network/telemetry | No HTTP/socket code; no telemetry dependencies; app functions offline | Pass |
+| Dependency hygiene | Pinned versions; `cargo audit`/`deny` recommended in release pipeline | Pending final audit tooling |
+| External audit | Third-party review | **Not performed** |
+
+## 3. Findings addressed during development
+
+### F1 — Root/Directory identity ambiguity (fixed)
+
+**Initial issue:** physical copy-on-write node IDs were also used as client folder handles, so logical IDs changed after commits.
+
+**Resolution:** introduced stable logical directory IDs plus per-commit physical node object IDs. AAD binds the physical object ID; encrypted payloads authenticate the logical ID; root state stores both. Regression tests cover stable IDs and `list_folders`.
+
+### F2 — Folder import placeholder nodes became unreachable (fixed)
+
+**Initial issue:** in the first COW implementation, newly created placeholder folders were left as unreachable nodes after remapping, failing tree validation.
+
+**Resolution:** commit processing was rewritten for explicit logical→physical remapping with deepest-first rewrites and full validation before/after; tests cover nested imports, moves, merges, deletions.
+
+### F3 — Misleading test expectations and test-only defects (fixed)
+
+- Auto-lock test originally polled a command that refreshed activity; corrected to poll session registry without touching the session.
+- Windows byte-range lock also blocks reads of `.lock`; tests skip `.lock` when scanning bytes.
+- Streaming tamper test adjusted to the actual AEAD chunk boundary (1 MiB chunk delivered before final-chunk failure), matching the security property that callers must delete output on final error.
+
+### F4 — Flutter password strength meter not live-updating (fixed)
+
+The create-vault meter only rebuilt when an error was already present. Password/confirm `onChanged` handlers were corrected to always rebuild the meter/feedback.
+
+### F5 — Android SAF stream export partial output on failure (mitigated by design)
+
+Rust `DecryptReader` exposes a chunk's plaintext only after that chunk authenticates. A later chunk failure/truncation cannot retract earlier authenticated chunks. Android export handles this by aborting/deleting the destination document on any error or cancellation; UI informs the user that the incomplete document was removed. Windows export writes only to a hidden temp file and removes it on failure. This is documented as the required caller contract in `docs/vault-format-v1.md` and tests.
+
+### F6 — Android manifest/namespace and minSdk mismatch (fixed)
+
+Removed legacy package attribute from the Rust plugin manifest; set application minSdk to 26 to match the plugin.
+
+### F7 — Window manager API change in environment (fixed)
+
+`window_manager 0.7.x` defaults to a new native API; PixlGuard uses its `legacy.dart` entry and direct window setup calls to avoid an initialization hang. This is an info-level deprecation and should be migrated before the 0.5 compatibility API is removed upstream.
+
+## 3.1 Findings discovered and fixed during Android runtime verification
+
+### F8 — SAF picker triggered lock-on-background (fixed)
+
+Launching Android's system document/tree picker pauses `MainActivity`. The lifecycle observer treated this as backgrounding, locked the vault, and the picker returned to a locked vault, making SAF import/export unusable. `PlatformFileService.isPickerActive` now tracks intentional picker sessions so lifecycle locking is suppressed only for PixlGuard's own picker; genuine backgrounding still locks (verified on an Android 15 emulator). Returning from a picker records activity.
+
+### F9 — Dialog text controller disposed during exit animation (fixed)
+
+`showDialog` resolves when a route is popped while the dialog is still animating out. Three prompt dialogs disposed their `TextEditingController` immediately, triggering a Flutter framework `_dependents.isEmpty` assertion on Android. Non-secret prompt controllers are now disposed after the exit transition (`disposeControllerAfterDialogExit`); password dialogs own and clear controllers inside stateful widgets.
+
+### F10 — Cloud-synced folders and Android backup paths (controls added)
+
+- **Windows cloud folders:** `detectCloudSyncProvider` recognizes common sync-folder paths for guidance only. Before unlock, `findSyncConflictFiles` scans `vault.pxl` and `state/root.pxr` for conflict copies and prompts for explicit confirmation. Security & integrity warns about conflicts and disables unused-data cleanup while conflicts exist; cleanup also re-scans immediately before running.
+- **Android linked cloud folder:** SAF tree access requests read+write at pick time (`pickTree`/`pickExportTree`). Uploads are ordered objects/nodes/config first, `state/root.pxr` last, then obsolete objects are removed; restore downloads to staging, validates with Rust (`inspectVault`) and checks the same vault ID before swapping in place with rollback. Cloud folder operations require the vault to be locked for a consistent encrypted snapshot.
+- **Android single-file `.pxbackup`:** plain ZIP of already-encrypted files only; native exporter/importer validate app-private paths and whitelist entry names; importer rejects duplicates/unexpected entries and caps entry count; Rust validates before registration. Share uses a read-only FileProvider URI valid only for the cache file. No plaintext or key material enters the archive.
+- **Residual risks:** no Dropbox API integration; no multi-writer merge; the Dropbox Android app generally lacks SAF folder-tree support, so Android Dropbox use relies on sharing/saving `.pxbackup` and later downloading/importing it. Cloud version history of `vault.pxl` can retain an old password-wrapped envelope for the same master key (documented in `docs/cloud-sync.md`). Verified on the emulator with a local SAF folder as cloud provider; actual Dropbox share-target upload and real Dropbox/Google Drive providers still need physical-device verification.
+
+## 4. Open items and limitations before commercial release
+
+1. **Independent security audit** of crypto usage, file format, tree commit algorithm, FFI boundary, Kotlin bridge, and Windows/Android lifecycle code. Required before commercial claims.
+2. **Android verification**: Builds (debug + release) and runtime flows were verified on an Android 15 (API 35) x86_64 emulator with host GPU: create vault, unlock, SAF single-file and nested-folder import, SAF single-file and folder export (SHA-256 matched), no-overwrite guard, integrity verification, encrypted backup export, uninstall/reinstall + backup import/restore + unlock, and background auto-lock. The cloud/backup pass additionally verified on the emulator: link SAF cloud folder + encrypted upload, update upload (new node/root, hashes matched), `Save backup file` `.pxbackup`, share-sheet launch (no share-target apps on the AOSP image), full uninstall/reinstall + `.pxbackup` import + unlock, vault-folder import auto-link, and restore-from-cloud replacing a local change. Not yet verified: physical ARM devices, real Dropbox/Google Drive/OneDrive providers and actual Dropbox share-target upload, SD cards, low-memory devices, very large multi-GB SAF transfers, provider size/name edge cases, and process-death mid-transfer recovery. Software-rendered emulator modes (`swiftshader_indirect`/`guest`) crashed the host `qemu-system-x86_64-headless` process when rendering the app; host-GPU mode was stable, so an emulator/GPU limitation rather than an app crash is suspected but physical-device verification is still required.
+3. **Biometric quick unlock** is intentionally not implemented; any future implementation must gate a wrapped-key envelope behind Android Keystore auth-per-use. Do not store passwords in plaintext secure storage.
+4. **Rollback protection** is not provided; a trusted monotonic counter or signed head stored elsewhere would be needed for stronger anti-rollback at the cost of portability/backup complexity.
+5. **Dependency advisory/license audit** (`cargo audit`, `cargo deny`, `flutter pub outdated` review) should run in CI on pinned lockfiles.
+6. **Release signing/provenance**: the Android beta APK is signed with the permanent release key (PKCS12 keystore kept outside the repository; certificate SHA-256 `349303c4…8f21`; verified with `apksigner`, APK Signature Scheme v2). Windows beta builds are unsigned (no code-signing certificate yet), so SmartScreen may warn. Hardened build flags, an SBOM and documented offline signing-key custody/backup are still recommended before the paid release.
+7. **Windows temp export cleanup on hard crash**: hidden `.pixlguard-export-*.tmp` files could remain after power loss; consider startup cleanup in destination folders is not tracked by the app. User documentation should mention this.
+8. **Auto-lock during active operations**: registry operations keep a session awake until completion; a very long operation (e.g., multi-hour import) can keep the vault unlocked while actively working. Streaming SAF transfers touch activity per chunk, so they keep the session awake while data is flowing; if the app stalls silently mid-transfer, standard inactivity rules eventually lock and clear streams. Confirm this matches intended UX.
+9. **Process memory**: Flutter/Dart heap holds filenames, metadata, and transient password strings; only Rust buffers/keys are zeroized. OS-level swap/hibernation protections are assumed.
+10. **Source license**: the application source remains private; the public `bucks340/pixlguard` repository contains only release assets, docs, website source and the issue tracker. Add an explicit source license before ever publishing the application source.
+11. **Public beta expiry is not DRM**: the 5 Feb 2027 read-only cut-off is a local clock check in the UI and `EngineService` write guard (`BETA_EXPIRED`). A determined user can bypass it by rebuilding from source or manipulating the environment; it exists so the official beta build cannot remain an unlimited free copy. It is not a license-enforcement boundary. Do not describe the paid launch as audited or production-ready until the independent audit is complete.
+
+## 5. Verification commands used
+
+```powershell
+# Rust
+cd rust
+cargo test --workspace
+cargo fmt --check
+cargo clippy --workspace --all-targets -- -D warnings
+
+# Flutter
+cd apps/pixlguard_flutter
+flutter pub get
+flutter_rust_bridge_codegen generate
+flutter analyze
+flutter test
+flutter build windows --debug
+flutter build windows --release
+flutter build apk --debug
+flutter build apk --release
+```
+
+See [`docs/verification.md`](verification.md) for the executed verification matrix and build results.

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Security dossier — PixlGuard</title>
+  <meta name="description" content="How PixlGuard protects a file: key handling, Argon2id, XChaCha20-Poly1305, the v1 chunked vault format, Android storage, and an honest list of what the vault does not protect against.">
+  <meta name="theme-color" content="#f2ecdf">
+  <meta property="og:title" content="PixlGuard security dossier">
+  <meta property="og:description" content="Keys, format, integrity checks, Android storage, and an honest list of limitations.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://pixlguard.infinitepixelworks.workers.dev/security">
+  <meta property="og:image" content="https://pixlguard.infinitepixelworks.workers.dev/og.png">
+  <link rel="canonical" href="https://pixlguard.infinitepixelworks.workers.dev/security">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/Fraunces-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Manrope-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="container nav-wrap" data-nav>
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="/" aria-label="PixlGuard home">
+          <img src="/favicon.svg" width="34" height="34" alt="">
+          <span>Pixl<span class="guard">Guard</span></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="nav-links" id="primary-nav">
+          <a href="/#why">Why PixlGuard</a>
+          <a href="/#features">Features</a>
+          <a href="/#inside">Inside</a>
+          <a href="/security" aria-current="page">Security</a>
+          <a href="/#platforms">Platforms</a>
+          <a href="/#faq">FAQ</a>
+          <a class="btn btn--primary btn--small" href="/#download"><span data-beta-nav-label>Download beta</span></a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="dossier-hero">
+      <div class="container">
+        <p class="kicker"><span class="px"></span> Security dossier <span class="px px--blue"></span> Vault format v1</p>
+        <h1>How PixlGuard <em>protects</em> a file.</h1>
+        <p>A plain-language tour of the keys, the file format, the folder tree and the platform boundaries — followed by the parts of your threat model that PixlGuard does not solve.</p>
+        <div class="dossier-meta">
+          <span class="stamp stamp--plain"><strong>Format v1</strong><span>pixlguard-vault</span></span>
+          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.0-beta.1</strong><span>Free public beta</span></span>
+          <span class="stamp stamp--plain"><strong>Audit pending</strong><span>Independent review not yet done</span></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="dossier">
+      <div class="container dossier-grid">
+        <aside class="toc" aria-label="On this page">
+          <h2>On this page</h2>
+          <nav class="toc-links">
+            <a href="#design"><i>01</i> Design rules</a>
+            <a href="#keys"><i>02</i> Passwords &amp; keys</a>
+            <a href="#format"><i>03</i> File encryption</a>
+            <a href="#tree"><i>04</i> Folder tree &amp; commits</a>
+            <a href="#integrity"><i>05</i> Integrity &amp; cleanup</a>
+            <a href="#mobile"><i>06</i> Android specifics</a>
+            <a href="#threats"><i>07</i> What it doesn't cover</a>
+            <a href="#status"><i>08</i> Release status</a>
+          </nav>
+        </aside>
+
+        <div class="dossier-body">
+          <section id="design">
+            <h2><span class="sec-num">01</span> Design rules</h2>
+            <p>PixlGuard is built around a small set of non-negotiable rules. They keep the security-critical code in one place and keep the interface from ever needing to see a secret.</p>
+            <ul>
+              <li><strong>All cryptography lives in Rust.</strong> Key derivation, key wrapping, file encryption, directory encryption and integrity checks are implemented in the Rust workspace. The Flutter/Dart layer never performs cryptographic operations and never receives raw key material.</li>
+              <li><strong>Only established primitives.</strong> Argon2id for password hardening, HKDF-SHA256 for subkey derivation, XChaCha20-Poly1305 for authenticated encryption, and the operating system's CSPRNG for random keys, IDs and nonces. No custom ciphers, no hand-rolled constructions.</li>
+              <li><strong>Offline by architecture.</strong> There is no account system, cloud sync, analytics, telemetry, remote unlock or update check. The app has no network features to disable.</li>
+              <li><strong>SQLite is for app metadata only.</strong> The local database stores your vault library entries and preferences (theme, auto-lock). It never stores file contents, file names, directory structure or keys.</li>
+              <li><strong>No silent surprises.</strong> Name collisions stop and ask. Overwrites are explicit. Cancelled operations clean up after themselves. Deletion and orphan cleanup require confirmation.</li>
+            </ul>
+          </section>
+
+          <section id="keys">
+            <h2><span class="sec-num">02</span> Passwords and keys</h2>
+            <p>Each vault gets its own random 256-bit master key. That key — not your password — is what actually encrypts your data. Your password protects the master key through a wrapped key envelope stored in the vault.</p>
+            <table class="ledger-table">
+              <thead>
+                <tr><th>Piece</th><th>What it does</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Password</td><td>Chosen by you. Never stored. Used only locally to derive a key-encryption key (KEK).</td></tr>
+                <tr><td>KEK</td><td>Derived with <code>Argon2id v1.3</code>: 64 MiB memory, 3 passes, 4 lanes by default. Accepted ranges are bounded: 19–256 MiB memory, 2–10 passes, 1–8 lanes to keep derivation costs sane across devices.</td></tr>
+                <tr><td>Master key</td><td>256 random bits from the OS CSPRNG. Wrapped with XChaCha20-Poly1305 under the KEK and stored in the vault's envelope.</td></tr>
+                <tr><td>Subkeys</td><td>Derived from the master key with <code>HKDF-SHA256</code>, domain-separated per purpose (each file, each directory node, each envelope).</td></tr>
+                <tr><td>Password change</td><td>Re-derives a new KEK and atomically re-wraps the same master key. Encrypted files are not rewritten.</td></tr>
+              </tbody>
+            </table>
+            <p>Keys exist only while a vault is unlocked. Locking clears the session's keys; an inactivity reaper in Rust locks idle sessions, and the apps can also lock every unlocked vault when backgrounded or closed.</p>
+            <div class="callout callout--warning">
+              <strong>There is no recovery</strong>
+              <p>No recovery code, backdoor, escrow or reset exists. If you forget your password, the wrapped master key cannot be unwrapped and the vault contents are unrecoverable — by you or by Infinitepixelworks.</p>
+            </div>
+          </section>
+
+          <section id="format">
+            <h2><span class="sec-num">03</span> File encryption format</h2>
+            <p>Files are never loaded into memory whole. Each file is encrypted as a stream of authenticated chunks with a small authenticated header at the start.</p>
+            <ul>
+              <li><strong>Header:</strong> 68 bytes, authenticated. It binds the format version, the file's identity and the encryption parameters.</li>
+              <li><strong>Chunks:</strong> 1 MiB of plaintext per AEAD chunk under XChaCha20-Poly1305, using a per-file subkey derived via HKDF-SHA256.</li>
+              <li><strong>Nonces:</strong> derived from the chunk index with the per-file key, so every chunk gets a unique nonce without random nonce collisions.</li>
+              <li><strong>Associated data:</strong> the full context — vault identity, file identity, chunk index, total chunk count and header — is authenticated with every chunk. Swapping a chunk to another file or position fails authentication.</li>
+              <li><strong>Exact end:</strong> the final chunk count and EOF are validated. Truncating, appending, duplicating, removing or reordering chunks is detected.</li>
+              <li><strong>Physical names:</strong> encrypted file objects are stored under random IDs such as <code>objects/9406ed54….pxf</code>. The real name lives only inside encrypted directory metadata.</li>
+              <li><strong>Atomic writes:</strong> new objects are written to temporary files and renamed into place. Interrupted imports leave no half-committed vault state and temporary artefacts are cleaned up (or reported as unused objects for explicit cleanup).</li>
+            </ul>
+            <p>Exports stream in the other direction: chunks are authenticated and decrypted one at a time, and files are written only to the destination you chose. On overwrite conflicts, nothing is replaced unless you explicitly confirm.</p>
+          </section>
+
+          <section id="tree">
+            <h2><span class="sec-num">04</span> Folder tree and commits</h2>
+            <p>Hiding file contents is only half the job. PixlGuard also encrypts what the archive looks like: folder names, file names and the structure connecting them.</p>
+            <ul>
+              <li><strong>Encrypted nodes:</strong> each directory node is an encrypted object (<code>nodes/*.pxd</code>) describing its entries. On disk, nodes are addressed by random physical IDs.</li>
+              <li><strong>Stable logical IDs:</strong> the UI works with stable logical IDs that survive renames, moves and commits, while physical storage objects are immutable and copy-on-write.</li>
+              <li><strong>Copy-on-write updates:</strong> a commit builds a new root path for changed folders and leaves untouched encrypted objects in place. A failed operation never partially mutates the live tree.</li>
+              <li><strong>One atomic commit point:</strong> <code>state/root.pxr</code> references the current root node and generation. Replacing it atomically is what makes a tree change visible; readers see either the old snapshot or the new one.</li>
+              <li><strong>Conflicts:</strong> import collisions are detected before overwriting. You choose Keep both, Replace, or Merge &amp; replace for folders. Exports of a folder refuse to merge into an existing destination folder silently.</li>
+            </ul>
+          </section>
+
+          <section id="integrity">
+            <h2><span class="sec-num">05</span> Integrity verification and cleanup</h2>
+            <p>Encryption is authenticated, so tampering tends to break decryption — but you should be able to check deliberately, not only find out when a file fails to open.</p>
+            <ul>
+              <li><strong>Verify integrity</strong> walks every reachable directory node and file object from the committed root, authenticates every header, chunk and node, checks metadata consistency and reports the generation, counts, bytes checked, duration and any issues found.</li>
+              <li>Verification is <strong>read-only</strong>, runs locally in Rust, reports progress, and can be cancelled safely.</li>
+              <li><strong>Unused objects:</strong> leftovers from interrupted operations (unreferenced nodes or file objects) are listed separately and do not affect committed data. They are deleted only when you choose <em>Clean up unused data</em>.</li>
+              <li><strong>Deleting a vault</strong> requires typed confirmation; deleting a file or folder requires explicit confirmation. Deleting a vault removes the encrypted vault folder and its library entry.</li>
+            </ul>
+            <div class="callout">
+              <strong>What a failed check means</strong>
+              <p>If verification reports issues, the vault may have been modified on disk or damaged by storage or hardware problems. Do not keep writing to a damaged vault; preserve a copy of the encrypted folder first and inspect the report.</p>
+            </div>
+          </section>
+
+          <section id="mobile">
+            <h2><span class="sec-num">06</span> Android specifics</h2>
+            <p>Android introduces its own constraints: sandboxed storage, scoped document access, app lifecycle and screenshots in the recents switcher. PixlGuard handles them like this:</p>
+            <ul>
+              <li><strong>Vault location:</strong> managed vaults live in PixlGuard's private internal app storage. Other normal apps cannot read them on a non-rooted device. Uninstalling the app removes them, so export an encrypted backup first.</li>
+              <li><strong>File access:</strong> user files and folders are reached through the Storage Access Framework. No broad storage permission is requested. Import streams chunks from Kotlin to Dart to Rust; export streams back the other way. No plaintext temporary file is created.</li>
+              <li><strong>Cloud folder mirror:</strong> Link a SAF folder tree (read+write) and PixlGuard creates <code>&lt;vault&gt;.pixlguard</code> inside it. <em>Upload encrypted copy</em> locks the vault, uploads objects/nodes and <code>vault.pxl</code> first, replaces <code>state/root.pxr</code> last, and only then removes obsolete encrypted objects. <em>Restore from cloud</em> locks the vault, downloads whitelisted encrypted files into staging, validates them with Rust, checks the vault ID, and swaps the local copy only if validation succeeds. The working copy always stays in app-private storage.</li>
+              <li><strong>Single-file encrypted backup (<code>.pxbackup</code>):</strong> a plain ZIP of the same already-encrypted vault files. You can save it via SAF or share it through Android's share sheet (for example to Dropbox) using a read-only FileProvider URI. Import whitelists entry names, rejects duplicates/unexpected files, stages inside app-private storage, and validates with Rust before registering. No plaintext or key material enters the archive.</li>
+              <li><strong>Encrypted backup folder:</strong> Export backup folder locks the vault and copies only the encrypted structure to a folder you choose via SAF (excluding locks, temp files and the local registry). Open existing vault copies the selected encrypted folder into app-private storage, validates it with Rust, and registers it.</li>
+              <li><strong>Lifecycle:</strong> when the app leaves the foreground, vaults lock if the setting is enabled. While PixlGuard's own system picker is open, background locking is deferred so the vault is still unlocked when the picker returns. Returning from a picker counts as activity; if the app process dies, keys are gone.</li>
+              <li><strong>Screenshots:</strong> release builds set <code>FLAG_SECURE</code>, blocking screenshots and blanking the app in the recents switcher. Debug builds allow captures for testing.</li>
+              <li><strong>Password only:</strong> biometric quick unlock is not implemented in 0.1.0; unlock is by password only.</li>
+            </ul>
+          </section>
+
+          <section id="threats">
+            <h2><span class="sec-num">07</span> What PixlGuard does <em>not</em> protect</h2>
+            <p>A vault is only part of your security. Being explicit about the edges is part of the design.</p>
+            <ul>
+              <li><strong>An unlocked vault is readable.</strong> Anyone with access to your unlocked device and session can see or export files; malware or a keylogger on the device can capture your password or the decrypted content.</li>
+              <li><strong>Weak passwords.</strong> Argon2id makes guessing expensive, but it cannot save a short or reused master password. Use a long passphrase unique to this vault.</li>
+              <li><strong>Loss of device or vault folder.</strong> No backup means no recovery. Exported decrypted files are plaintext and outside PixlGuard's protection.</li>
+              <li><strong>Metadata at the storage layer.</strong> An observer of the vault folder can see that a vault exists, roughly how many encrypted objects it holds and how large they are, and when they changed — not their names or contents.</li>
+              <li><strong>Operating-system threats.</strong> Compromise of the OS, firmware, hypervisor, memory dumps, screenshots on debug builds, shoulder surfing and physical coercion are out of scope.</li>
+              <li><strong>Not independently audited yet.</strong> The design has had an internal review and automated testing, not a third-party audit. Treat the 0.1.0 beta accordingly for high-risk work.</li>
+            </ul>
+          </section>
+
+          <section id="status">
+            <h2><span class="sec-num">08</span> Release status and verification</h2>
+            <p>Version 0.1.0 beta is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
+            <div class="status-grid">
+              <div class="status-card status-card--ok">
+                <small>Automated checks</small>
+                <strong>52 Rust tests · 26 Flutter tests</strong>
+                <p>Cryptography, tamper detection on chunks, vault lifecycle, tree commits, conflicts, integrity checks, cancellation, auto-lock, streaming, cloud-folder detection/conflict scanning, backup naming, golden format-v1 fixture, beta expiry policy, read-only write guards and expired-beta onboarding UI.</p>
+              </div>
+              <div class="status-card status-card--ok">
+                <small>Builds</small>
+                <strong>Windows + Android beta</strong>
+                <p>Windows portable release build launched and used. The Android release APK is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>).</p>
+              </div>
+              <div class="status-card status-card--ok">
+                <small>Runtime checks</small>
+                <strong>Windows 11 &amp; Android 15 emulator</strong>
+                <p>Create, unlock, import/export, search, integrity check, themes, Android SAF file/folder streaming, encrypted folder backup, single-file <code>.pxbackup</code> save/share, full restore after reinstall, cloud-folder link/upload/restore, background auto-lock.</p>
+              </div>
+              <div class="status-card status-card--warn">
+                <small>Still outstanding</small>
+                <strong>Audit, Windows signing, device matrix</strong>
+                <p>No independent audit yet. Windows beta builds are not code-signed, so SmartScreen may warn. Physical Android devices, OEM storage providers and very large transfers are not yet verified.</p>
+              </div>
+            </div>
+            <h3>Beta expiry</h3>
+            <p>After 5 February 2027, 23:59:59 UTC the beta builds switch to read-and-export only: existing vaults can still be unlocked, browsed, searched, verified, exported and backed up, but creating or importing vaults and every vault-mutating action is disabled in the UI and blocked by the engine write guard. Expiry is a local clock check, not tamper-proof DRM. There are no free keys for beta testers.</p>
+            <h3>Not included in 0.1.0 beta</h3>
+            <ul>
+              <li>Independent third-party security audit and a Windows code-signing certificate</li>
+              <li>License keys, activation backend and the paid release (planned after the audit: €5 one-time, up to 10 devices, Litecoin payment)</li>
+              <li>Android biometric quick unlock (password unlock only)</li>
+              <li>Windows Explorer shell integration and a packaged installer</li>
+              <li>macOS, Linux and iOS apps (initial scope is Windows and Android)</li>
+            </ul>
+            <div class="callout callout--warning">
+              <strong>Release gate</strong>
+              <p>The paid release — and any claim that PixlGuard is production-ready — waits on an independent security audit, Windows code signing and verification on physical devices. Beta feedback stays on <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a> until the audit is complete.</p>
+            </div>
+            <div class="dossier-cta">
+              <a class="btn btn--primary" href="/#download">Download the free beta</a>
+              <a class="btn" href="/#features">Explore the features</a>
+              <a class="btn" href="/">Back to home</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="PixlGuard home">
+            <img src="/favicon.svg" width="34" height="34" alt="">
+            <span>Pixl<span class="guard">Guard</span></span>
+          </a>
+          <p>An offline-first encrypted vault for Windows and Android. Your files, file names and folder tree are sealed on your device before they reach disk. Built by Infinitepixelworks.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="/#why">Why PixlGuard</a>
+          <a href="/#features">Features</a>
+          <a href="/#inside">Inside the app</a>
+          <a href="/#platforms">Platforms</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Security</h4>
+          <a href="/security">Security dossier</a>
+          <a href="/security#format">Vault format v1</a>
+          <a href="/security#threats">What it doesn't cover</a>
+          <a href="/security#status">Release status</a>
+        </div>
+        <div class="footer-col">
+          <h4>Beta &amp; feedback</h4>
+          <a href="/#download">Download the beta</a>
+          <a href="https://github.com/bucks340/pixlguard/releases">GitHub releases</a>
+          <a href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a>
+          <a href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Security policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.0 beta</span>
+        <span>No cookies · no analytics · no third-party scripts</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

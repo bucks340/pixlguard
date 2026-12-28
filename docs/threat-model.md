@@ -1,0 +1,131 @@
+# PixlGuard Threat Model
+
+Version: 0.1.0 (vault format v1)
+
+## 1. Scope and security objectives
+
+PixlGuard is an offline encrypted vault manager for Windows and Android. Security objectives:
+
+1. **Confidentiality at rest** — without the vault password, an attacker who obtains the vault directory cannot read file contents, file names, folder names, or the directory structure.
+2. **Integrity at rest** — modifications, reordering, duplication, removal, truncation, or appending of vault objects is detected (with the limited rollback caveat below).
+3. **Local-only operation** — no network access, accounts, remote authentication, telemetry, or cloud dependency exists in the codebase.
+4. **Key isolation** — plaintext master passwords and unwrapped key material are never written to SQLite, logs, or files; unwrapped keys stay in Rust memory and are zeroized when a vault locks.
+5. **Safe failure** — cancelled/failed operations do not leave plaintext temporary files, corrupt the committed vault state, or silently overwrite existing data.
+
+## 2. Assets
+
+- Vault file contents, file/folder names, directory tree, and metadata (timestamps, sizes).
+- Vault master key and derived subkeys.
+- User password (during entry/unlock/change).
+- Integrity/authenticity of vault data.
+- Local registry/settings database (non-secret metadata: aliases, paths/storage keys, timestamps, theme, lock timeout).
+- On Android, the app-private sandbox and Keystore-backed OS protections.
+
+## 3. Trust boundaries
+
+```text
+[User / UI] ──password──▶ [Dart UI + SQLite registry]
+                                 │ session-id + DTOs only (no keys)
+                                 ▼
+                     [Rust core in app process]
+                       ├─ keys in zeroizing memory
+                       ├─ OS CSPRNG
+                       └─ filesystem / SAF boundary
+                                 │
+           ┌─────────────────────┴──────────────────────┐
+     [Vault ciphertext at rest]                 [Platform / OS]
+```
+
+- The Rust core is the security boundary for cryptography.
+- Dart and the Flutter framework are trusted to display the unlocked vault correctly and to pass user passwords promptly; Dart never receives keys.
+- The operating system, hardware, and Flutter/OS update chain are trusted for isolation, secure randomness, memory protection, file permissions, and screen locking.
+- Android SAF providers (including third-party cloud providers chosen by the user) are outside the trust boundary for availability/confidentiality of *exported* plaintext, but only ever receive ciphertext from vault storage operations.
+
+## 4. Adversaries and mitigations
+
+| Adversary / attack | In scope? | Mitigation | Residual risk |
+|---|---|---|---|
+| Thief/attacker copies vault directory | Yes | All content/names/structure AEAD-encrypted; Argon2id slows password guessing; random physical names hide hierarchy. | Password guessing offline is possible if password is weak; file count/approximate sizes/commit times leak. |
+| Tampering with ciphertext, header, metadata, root state | Yes (detected) | XChaCha20-Poly1305 AEAD with domain-separated AAD; strict chunk count/EOF checks; root/node state authenticated; integrity verifier reports corrupt/missing objects. | Detection, not prevention: attacker can delete/destroy data (denial of service). |
+| Reordering, duplicating, removing, appending chunks | Yes | Per-file keys, chunk index in nonce/AAD, chunk count and plaintext length in header/AAD, exact EOF check. | None known within format v1. |
+| Swapping objects between files/vaults | Yes | Per-file HKDF keys derived from file ID; AAD binds vault ID, file ID, physical node ID. Node payload authenticates logical ID. | None known. |
+| Offline password guessing after theft | Yes, bounded by KDF | Argon2id 64 MiB / 3 passes / 4 lanes default; 32-byte salt; parameters authenticated by AAD. | Weak user passwords remain guessable; GPU/ASIC resistance bounded; no HSM. |
+| Modifying KDF params to weaken/downgrade | Yes | KDF params bound in wrap AAD; strict min/max bounds enforced before running Argon2id. | None known. |
+| Full-vault rollback to older valid snapshot | **No** | Generation is visible but not an external trusted counter. | Attacker with write access can replace the whole vault with an older copy; user may see stale data. |
+| Interrupted/crashed import or metadata commit | Yes | Objects/nodes staged first; root commit is single atomic replace; old root untouched on failure; orphan cleanup; temp guards. | Orphans accumulate until cleanup if process is killed; explicit cleanup needed. |
+| Storage exhaustion during writes | Partially | Preflight `available_space` checks with headroom; temp writes fail cleanly; exports clean staging. | Free space can change between check and write; provider-quota errors on SAF surface as I/O errors. |
+| Accidental destructive action | Yes (UX) | Explicit confirmations for delete/overwrite/cleanup; typed vault-name confirmation for vault deletion; no silent overwrites; conflict prompt. | User can still confirm deletion; exports are plaintext. |
+| Plaintext leaked via temporary files | Yes | File imports encrypt directly to an *encrypted* temp object. Exports decrypt only to hidden temp files/dirs that are removed on failure/cancel and atomically moved on success. Android streaming avoids plaintext temp files. | Windows exports leave decrypted destination files by design (user-requested); crash/power loss during export may leave a hidden partial temp file until manual cleanup. |
+| Legacy vault deletion remnants (SSD/flash/HDD) | **No** | No secure-erase claim. | Deleted ciphertext or plaintext exports may remain recoverable via forensic tools. Use full-disk encryption for stronger deletion guarantees. |
+| Malware, keylogger, screen capture, injected process in the unlocked session | **No** | Keystrokes/passwords and unlocked plaintext are necessarily visible to the app/OS when active. | PixlGuard does not defend against a compromised OS or malicious app with sufficient privileges. |
+| Memory forensics / cold boot / swap / hibernation / crash dumps | **No** | Keys are zeroized on drop/lock; plaintext chunk buffers zeroized after use; UI strings and passwords in Dart/Flutter heap are not under our control. | Unlocked keys/plaintext may be recoverable from RAM, pagefile/swap, hibernation image, or crash dumps. Use OS full-disk encryption and lock vaults when unattended. |
+| Unattended unlocked app | Partially | Auto-lock (default 5 min, configurable 1–60 min), lock on Android background, Windows minimize/close, reaper enforcement, UI timer. | User can choose 60 min or leave an unlocked window visible; screen captures may show content. |
+| Android recents screenshot / screen capture | Partially | Release builds set `FLAG_SECURE` on MainActivity (prevents screenshots/recents previews and blanks the app in the recents switcher). Debug builds intentionally allow captures for QA. | Shoulder surfing, external cameras, and debug builds remain possible. |
+| Physical access to unlocked device | **No** | Lock screen/OS protections are outside PixlGuard. | Attacker with an unlocked device can export/read unlocked vault data. |
+| Network interception | N/A | PixlGuard has no network code/dependencies. | Exported plaintext or backups may later be transferred by other apps insecurely. |
+| SAF provider / cloud sync observing exports | Partial | Vault and backup exports sent to SAF are ciphertext; plaintext file/folder exports are user-requested by definition. | Exported plaintext and its filenames/sizes are visible to the provider. |
+| Cloud-synced vault folders (Dropbox/OneDrive/etc.) | Partial | Only encrypted vault files, random IDs and wrapped envelope are synced; sync-folder notice; conflict-copy warning before unlock; cleanup disabled while conflicts exist; upload ordering keeps root last. | Provider sees vault existence, object counts/sizes, change times and file history; concurrent edits or offline use can create conflict copies that PixlGuard does not merge; stale cloud history of `vault.pxl` plus a compromised old password can unwrap the same master key; single-writer discipline required. |
+| Android `.pxbackup` share/save | Availability & integrity | Archive contains only already-encrypted vault files; temporary read-only FileProvider URI; importer whitelists entry names and Rust validates before registration; vault locks before archive creation. | Anyone with the `.pxbackup` file has the encrypted vault (same as the vault folder); cloud app receiving the shared file sees its name, size and encrypted bytes. |
+| Android uninstall / app data clear | Availability | Vaults live in app-private storage; explicit encrypted backup export/import is provided. | Uninstalling without an encrypted backup destroys vaults permanently. |
+| SQLite registry tampering | Low impact | Contains no secrets; tampering can hide/rename library entries or alter settings, not decrypt vaults. | Attacker with app data write access already has broader control. |
+| Supply-chain compromise | Out of app control | Minimal pinned dependencies; RustCrypto crates; no network; advisory audit before release. | External audit and reproducible builds not yet established. |
+
+## 5. What PixlGuard explicitly does **not** protect against
+
+- Malware, spyware, keyloggers, screen scrapers, or a compromised operating system.
+- An attacker who can observe the unlocked app, memory, screen, or keyboard input.
+- Physical access to an already unlocked device or unlocked OS session.
+- Weak or reused passwords; offline brute force remains possible after vault theft.
+- Full-vault rollback to an earlier valid copy.
+- Coercion to reveal a password ("rubber-hose" attacks).
+- Secure deletion on SSDs/flash or guarantees about filesystem journaling/TRIM.
+- Leakage through file sizes/counts, modification times, power analysis, or electromagnetic emissions.
+- Safety of decrypted files after export (the user is responsible for exported copies).
+- Android biometric convenience unlock — not implemented in v0.1.0; unlock is password-only.
+- Backup of the local SQLite registry: backups store only encrypted vault structure; importing on another device requires re-adding the vault alias.
+
+## 6. Platform-specific assumptions and limitations
+
+### Windows
+
+- Vaults may be stored in any user-selected folder. OS file permissions and Windows account security protect the files at rest in addition to PixlGuard encryption.
+- Vault folders copied while the vault is locked form a consistent backup; copying while unlocked may capture extra or missing new objects around a commit (the committed root still references a consistent snapshot of objects that existed before/after, but a backup should be made from a locked vault).
+- `file_selector` native dialogs and drag-and-drop are trusted platform UI.
+- Hidden export temp files (`.pixlguard-export-*.tmp`) are cleaned on failure/cancel; a hard process crash during export could leave a hidden partial plaintext file in the destination folder.
+
+### Android
+
+- Managed vaults are stored in app-private internal storage; other normal apps cannot access them on a non-rooted device.
+- User documents/folders are accessed only through the Storage Access Framework. No broad storage permissions are requested.
+- While PixlGuard's own SAF picker is in the foreground, background-locking is deferred so the vault remains usable when the picker returns. If the user leaves the picker/app entirely, the Rust inactivity reaper (and UI auto-lock when running) still locks the vault after the configured timeout; if the process is killed, keys are lost.
+- SAF folder import via chunked streaming commits files individually; cancellation removes newly created entries, but entries that explicitly replaced existing files keep the new version (stated in UI).
+- Providers may not report document sizes; such files are rejected with a clear message rather than guessed.
+- Providers may alter display names; PixlGuard attempts `renameDocument` and aborts the creation (deleting the partial document) if the requested name cannot be preserved.
+- The exported encrypted backup includes `vault.pxl`, `state/root.pxr`, `nodes/*.pxd`, `objects/*.pxf`; `.lock`, `.tmp`, the SQLite registry, and unknown files are excluded. The single-file `.pxbackup` archive contains exactly the same set inside a ZIP container.
+- Linked cloud folders mirror only those same encrypted files through a persisted SAF tree permission. The working copy stays in app-private storage; **Upload encrypted copy** locks the vault and writes new objects/nodes and `vault.pxl` before replacing `state/root.pxr` and then removes obsolete `.pxd`/`.pxf` files. **Restore from cloud** locks the vault, downloads whitelisted files into staging, validates with Rust, checks the vault ID, and only then swaps the local copy.
+- The Kotlin archive importer whitelists entry names (`vault.pxl`, `state/root.pxr`, `nodes/<32 hex>.pxd`, `objects/<32 hex>.pxf`), rejects duplicates/unexpected entries, and caps entry count; extraction happens in app-private staging, never over an existing vault.
+- `Application Support` database stores aliases, storage keys, timestamps, linked cloud folder URIs/name, and settings in plaintext inside the app sandbox. SAF URIs grant access only to the user-selected cloud folder while the app data/permission persists.
+
+## 7. Cryptographic inventory and parameter policy
+
+See `docs/vault-format-v1.md`. Summary:
+
+- Argon2id v1.3, 32-byte salt, min 19 MiB/t=2/p=1, default 64 MiB/t=3/p=4, max 256 MiB/t=10/p=8.
+- Unique 256-bit master key per vault; password change re-wraps only.
+- HKDF-SHA256 domain-separated subkeys.
+- XChaCha20-Poly1305 with 192-bit nonces; random nonces for metadata/key wrap; deterministic unique chunk-index nonces under per-file chunk keys.
+- No custom cryptographic primitives.
+- Constant-time tag verification handled by RustCrypto AEAD implementations. Password verification compares derived equality and relies on AEAD failure semantics.
+
+## 8. Incident/recovery assumptions
+
+- Corrupted objects are reported by integrity verification; lost/corrupted ciphertext cannot be reconstructed unless an external backup exists.
+- Forgotten passwords cannot be recovered by design.
+- Orphan cleanup is explicit and refuses to run unless the committed tree validates.
+
+## 9. Public beta expiry (not a security control)
+
+- The public beta build (v0.1.0-beta.1) is free until **5 February 2027, 23:59:59 UTC**. Afterwards the official build becomes read-and-export-only: UI screens disable vault-mutating actions and `EngineService` blocks all mutating Rust bridge calls with a `BETA_EXPIRED` failure.
+- This is a convenience/commercial boundary, **not** DRM or a security claim. It relies on the device clock and compiled app code and can be bypassed by manipulating the environment or rebuilding from source. It is not intended to resist a motivated attacker and should not be described as tamper-proof.
+- Even in read-only mode, unlocking, browsing, searching, verifying and exporting existing vaults remain available, and no telemetry, account, license server or network check is added. Beta feedback happens through GitHub Issues in the user's browser, outside the app.
+- The paid release is planned only after an independent security audit. Until then, the beta remains pre-audit software and should not be relied on for high-risk work.

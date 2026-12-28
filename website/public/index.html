@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PixlGuard — Offline encrypted vaults for Windows &amp; Android</title>
+  <meta name="description" content="PixlGuard is a local-first encrypted vault that seals your files, file names and folder tree on your own device. No account, no cloud, no telemetry. By Infinitepixelworks.">
+  <meta name="theme-color" content="#f2ecdf">
+  <meta property="og:title" content="PixlGuard — Your digital life, sealed shut.">
+  <meta property="og:description" content="An offline encrypted vault for Windows and Android. No account. No cloud. No one else holding the key.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pixlguard.infinitepixelworks.workers.dev/">
+  <meta property="og:image" content="https://pixlguard.infinitepixelworks.workers.dev/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://pixlguard.infinitepixelworks.workers.dev/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/Fraunces-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/Manrope-Variable.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header" data-header>
+    <div class="container nav-wrap" data-nav>
+      <nav class="nav" aria-label="Primary">
+        <a class="brand" href="/" aria-label="PixlGuard home">
+          <img src="/favicon.svg" width="34" height="34" alt="">
+          <span>Pixl<span class="guard">Guard</span></span>
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+          <span class="sr-only">Toggle navigation</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="nav-links" id="primary-nav">
+          <a href="#why">Why PixlGuard</a>
+          <a href="#features">Features</a>
+          <a href="#inside">Inside</a>
+          <a href="#security">Security</a>
+          <a href="#platforms">Platforms</a>
+          <a href="#faq">FAQ</a>
+          <a class="btn btn--primary btn--small" href="#download"><span data-beta-nav-label>Download beta</span></a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="kicker"><span class="px"></span> Local-first encrypted vaults <span class="px px--blue"></span> Windows &amp; Android</p>
+          <h1>Your digital life, <em>sealed</em> shut.</h1>
+          <p class="hero-lede">PixlGuard is an offline encrypted vault that keeps your files, file names, and folder tree locked on your own device. No account. No cloud. No one else holding the key.</p>
+          <p class="hero-beta" data-beta-hero-line><span class="px px--brass px--sm"></span> Free public beta <span class="hero-beta-sep">·</span> Windows &amp; Android <span class="hero-beta-sep">·</span> ends 5 February 2027</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="#download"><span data-beta-cta-label>Download the free beta</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+            </a>
+            <a class="btn" href="#security">Read the security model</a>
+          </div>
+          <div class="hero-trust">
+            <span><span class="px px--sage px--sm"></span> 100% offline</span>
+            <span><span class="px px--sage px--sm"></span> No account required</span>
+            <span><span class="px px--sage px--sm"></span> No telemetry or tracking</span>
+            <span><span class="px px--sage px--sm"></span> Free during beta</span>
+          </div>
+        </div>
+
+        <div class="stage" aria-label="Illustration of a PixlGuard archive plate and an encrypted folder listing">
+          <div class="plate-back" aria-hidden="true"></div>
+          <div class="plate">
+            <div class="plate-head">
+              <span><span class="px px--blue px--sm"></span> PixlGuard Archive</span>
+              <span class="plate-no">Plate No. 01</span>
+            </div>
+            <div class="plate-dial">
+              <svg class="dial" viewBox="0 0 240 240" role="img" aria-label="Engraved vault dial">
+<path d="M16 6 H6 V16" fill="none" stroke="#B6A68C" stroke-width="1.2"/>
+<path d="M224 6 H234 V16" fill="none" stroke="#B6A68C" stroke-width="1.2"/>
+<path d="M16 234 H6 V224" fill="none" stroke="#B6A68C" stroke-width="1.2"/>
+<path d="M224 234 H234 V224" fill="none" stroke="#B6A68C" stroke-width="1.2"/>
+<circle cx="120" cy="120" r="104" fill="none" stroke="#1D242A" stroke-opacity=".8" stroke-width="1.6"/>
+<circle cx="120" cy="120" r="92" fill="none" stroke="#B6A68C" stroke-width="1"/>
+<line x1="120.00" y1="40.00" x2="120.00" y2="28.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="128.78" y1="36.46" x2="129.62" y2="28.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="137.46" y1="37.84" x2="139.13" y2="30.01" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="145.96" y1="40.11" x2="148.43" y2="32.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="154.17" y1="43.26" x2="157.42" y2="35.95" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="160.00" y1="50.72" x2="166.00" y2="40.33" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="169.37" y1="52.04" x2="174.08" y2="45.57" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="176.21" y1="57.58" x2="181.56" y2="51.63" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="182.42" y1="63.79" x2="188.37" y2="58.44" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="187.96" y1="70.63" x2="194.43" y2="65.92" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="189.28" y1="80.00" x2="199.67" y2="74.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="196.74" y1="85.83" x2="204.05" y2="82.58" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="199.89" y1="94.04" x2="207.50" y2="91.57" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="202.16" y1="102.54" x2="209.99" y2="100.87" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="203.54" y1="111.22" x2="211.50" y2="110.38" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="200.00" y1="120.00" x2="212.00" y2="120.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="203.54" y1="128.78" x2="211.50" y2="129.62" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="202.16" y1="137.46" x2="209.99" y2="139.13" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="199.89" y1="145.96" x2="207.50" y2="148.43" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="196.74" y1="154.17" x2="204.05" y2="157.42" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="189.28" y1="160.00" x2="199.67" y2="166.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="187.96" y1="169.37" x2="194.43" y2="174.08" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="182.42" y1="176.21" x2="188.37" y2="181.56" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="176.21" y1="182.42" x2="181.56" y2="188.37" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="169.37" y1="187.96" x2="174.08" y2="194.43" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="160.00" y1="189.28" x2="166.00" y2="199.67" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="154.17" y1="196.74" x2="157.42" y2="204.05" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="145.96" y1="199.89" x2="148.43" y2="207.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="137.46" y1="202.16" x2="139.13" y2="209.99" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="128.78" y1="203.54" x2="129.62" y2="211.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="120.00" y1="200.00" x2="120.00" y2="212.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="111.22" y1="203.54" x2="110.38" y2="211.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="102.54" y1="202.16" x2="100.87" y2="209.99" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="94.04" y1="199.89" x2="91.57" y2="207.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="85.83" y1="196.74" x2="82.58" y2="204.05" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="80.00" y1="189.28" x2="74.00" y2="199.67" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="70.63" y1="187.96" x2="65.92" y2="194.43" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="63.79" y1="182.42" x2="58.44" y2="188.37" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="57.58" y1="176.21" x2="51.63" y2="181.56" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="52.04" y1="169.37" x2="45.57" y2="174.08" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="50.72" y1="160.00" x2="40.33" y2="166.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="43.26" y1="154.17" x2="35.95" y2="157.42" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="40.11" y1="145.96" x2="32.50" y2="148.43" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="37.84" y1="137.46" x2="30.01" y2="139.13" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="36.46" y1="128.78" x2="28.50" y2="129.62" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="40.00" y1="120.00" x2="28.00" y2="120.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="36.46" y1="111.22" x2="28.50" y2="110.38" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="37.84" y1="102.54" x2="30.01" y2="100.87" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="40.11" y1="94.04" x2="32.50" y2="91.57" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="43.26" y1="85.83" x2="35.95" y2="82.58" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="50.72" y1="80.00" x2="40.33" y2="74.00" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="52.04" y1="70.63" x2="45.57" y2="65.92" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="57.58" y1="63.79" x2="51.63" y2="58.44" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="63.79" y1="57.58" x2="58.44" y2="51.63" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="70.63" y1="52.04" x2="65.92" y2="45.57" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="80.00" y1="50.72" x2="74.00" y2="40.33" stroke="#1D242A" stroke-opacity=".75" stroke-width="1.7" stroke-linecap="round"/>
+<line x1="85.83" y1="43.26" x2="82.58" y2="35.95" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="94.04" y1="40.11" x2="91.57" y2="32.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="102.54" y1="37.84" x2="100.87" y2="30.01" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<line x1="111.22" y1="36.46" x2="110.38" y2="28.50" stroke="#B6A68C" stroke-opacity=".8" stroke-width="1" stroke-linecap="round"/>
+<circle cx="195.00" cy="120.00" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="193.86" cy="133.02" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="190.48" cy="145.65" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="184.95" cy="157.50" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="177.45" cy="168.21" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="168.21" cy="177.45" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="157.50" cy="184.95" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="145.65" cy="190.48" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="133.02" cy="193.86" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="120.00" cy="195.00" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="106.98" cy="193.86" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="94.35" cy="190.48" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="82.50" cy="184.95" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="71.79" cy="177.45" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="62.55" cy="168.21" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="55.05" cy="157.50" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="49.52" cy="145.65" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="46.14" cy="133.02" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="45.00" cy="120.00" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="46.14" cy="106.98" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="49.52" cy="94.35" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="55.05" cy="82.50" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="62.55" cy="71.79" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="71.79" cy="62.55" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="82.50" cy="55.05" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="94.35" cy="49.52" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="106.98" cy="46.14" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="120.00" cy="45.00" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="133.02" cy="46.14" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="145.65" cy="49.52" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="157.50" cy="55.05" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="168.21" cy="62.55" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="177.45" cy="71.79" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="184.95" cy="82.50" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="190.48" cy="94.35" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<circle cx="193.86" cy="106.98" r="1.25" fill="#2B5476" fill-opacity=".6"/>
+<line x1="157.44" y1="146.73" x2="180.23" y2="163.00" stroke="#B8843E" stroke-width="2.4" stroke-linecap="round"/>
+<circle cx="120" cy="120" r="46" fill="#EEE6D7" stroke="#B6A68C" stroke-width="1.2"/>
+<g class="dial-pointer">
+<line x1="149.08" y1="81.81" x2="181.19" y2="39.64" stroke="#2B5476" stroke-width="2.8" stroke-linecap="round"/>
+<line x1="90.92" y1="158.19" x2="79.41" y2="173.31" stroke="#2B5476" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>
+<circle cx="181.19" cy="39.64" r="3.8" fill="#2B5476"/>
+</g>
+<image href="favicon.svg" x="95" y="95" width="50" height="50"/>
+</svg>
+              <span class="stamp plate-stamp"><strong>Sealed</strong><span>On this device</span></span>
+            </div>
+            <dl class="plate-specs">
+              <div class="plate-spec"><dt>Cipher</dt><dd>XChaCha20-Poly1305</dd></div>
+              <div class="plate-spec"><dt>Key derivation</dt><dd>Argon2id · 64 MiB · 3 passes</dd></div>
+              <div class="plate-spec"><dt>Network</dt><dd>None. Ever.</dd></div>
+            </dl>
+          </div>
+
+          <div class="mini-window" aria-hidden="true">
+            <div class="mini-head">
+              <span><span class="px px--sage px--sm"></span> Personal</span>
+              <span>Unlocked · Encrypted</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-ico mini-ico--folder">DIR</span>
+              <span class="mini-name"><span>Field Notes</span><small>folder · 2 levels</small></span>
+              <span class="mini-tag">Locked name</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-ico">TXT</span>
+              <span class="mini-name"><span>Welcome.txt</span><small>document · 1.2 KB</small></span>
+              <span class="mini-tag mini-tag--locked">AEAD</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-ico">MD</span>
+              <span class="mini-name"><span>plan.md</span><small>Field Notes / 2026</small></span>
+              <span class="mini-tag mini-tag--locked">AEAD</span>
+            </div>
+            <div class="mini-row">
+              <span class="mini-ico">JPG</span>
+              <span class="mini-name"><span>field-photo.jpg</span><small>image · 244 KB</small></span>
+              <span class="mini-tag mini-tag--locked">AEAD</span>
+            </div>
+            <div class="mini-foot"><span>4 items</span><span>Auto-lock · 5 min</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="ribbon" aria-hidden="true">
+      <div class="ribbon-track">
+        <div class="ribbon-group">
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> <strong>Authenticated encryption</strong></span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> Encrypted names &amp; folders</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> <strong>Offline by architecture</strong></span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> 1 MiB authenticated chunks</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> No silent overwrites</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> Safe cancellation</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> <strong>No telemetry</strong></span>
+        </div>
+        <div class="ribbon-group">
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> <strong>Authenticated encryption</strong></span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> Encrypted names &amp; folders</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> <strong>Offline by architecture</strong></span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> 1 MiB authenticated chunks</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> No silent overwrites</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> Safe cancellation</span>
+          <span class="ribbon-item"><span class="px px--brass px--sm"></span> <strong>No telemetry</strong></span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section manifesto" id="why">
+      <div class="container manifesto-grid">
+        <div class="reveal">
+          <p class="kicker"><span class="px"></span> Why another vault?</p>
+          <h2>“Private” usually means <em>somebody else's</em> computer.</h2>
+          <p class="big">Cloud drives are convenient. They are also an account, a server, a privacy policy and a subscription standing between you and your own files. PixlGuard takes all of that out of the equation.</p>
+          <p class="big">Your vault is a folder on your device. The names inside it are encrypted. The files inside it are encrypted in authenticated chunks. The key comes from a password only you know — and nothing in the app talks to the network.</p>
+          <div class="manifesto-stamp">
+            <span class="stamp"><strong>No cloud</strong><span>No account · no telemetry</span></span>
+            <p>Built by Infinitepixelworks, for people who would rather hold their own keys.</p>
+          </div>
+        </div>
+        <div class="principles reveal">
+          <div class="principle">
+            <div class="principle-num">01</div>
+            <div>
+              <h3>The key stays with you</h3>
+              <p>Your password unlocks a random 256-bit vault key on your device. The password is never stored, the key is never synced, and there is no recovery backdoor.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-num">02</div>
+            <div>
+              <h3>The shape is hidden too</h3>
+              <p>File names, folder names and the directory tree are encrypted — not just the bytes inside each file. On disk, everything has random object IDs.</p>
+            </div>
+          </div>
+          <div class="principle">
+            <div class="principle-num">03</div>
+            <div>
+              <h3>Nothing phones home</h3>
+              <p>No accounts, no cloud sync, no analytics, no ads, no remote unlock. The app works on a plane, in a basement, or with Wi-Fi switched off.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section features" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker"><span class="px"></span> What's inside <span class="px px--blue"></span> Six details</p>
+          <h2>Small app. <em>Serious</em> vault.</h2>
+          <p>Everything you need to keep a private archive private, and nothing you don't. Here is what sits under the cover.</p>
+        </div>
+
+        <div class="features-grid">
+          <article class="feature feature--wide sheet reveal">
+            <div class="feature-top">
+              <span class="feature-num">Feature 01 / 06</span>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 7.5h6l2 2h9v9.5h-17z"/><path d="M9.5 13.5h5M12 11v5"/></svg>
+              </span>
+            </div>
+            <h3>Names and structure, sealed too</h3>
+            <p>Most tools encrypt a file and leave its name in plain sight. PixlGuard seals file names, folder names and the whole directory tree. On disk you see random object IDs — nothing to read, nothing to map.</p>
+            <div class="viz viz-tree" aria-hidden="true">
+              <div class="tree-line"><span class="lock">PX</span> nodes/7b3f7077….pxd <span>→ “Field Notes”</span></div>
+              <div class="tree-line indent"><span class="lock">PX</span> nodes/e82c83eb….pxd <span>→ “2026”</span></div>
+              <div class="tree-line indent"><span class="lock">PX</span> objects/9406ed54….pxf <span>→ “plan.md”</span></div>
+            </div>
+            <div class="feature-foot"><span class="px px--blue px--sm"></span> Copy-on-write encrypted tree · atomic commit</div>
+          </article>
+
+          <article class="feature feature--narrow sheet reveal">
+            <div class="feature-top">
+              <span class="feature-num">Feature 02 / 06</span>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4.5" width="16" height="4"/><rect x="4" y="10" width="10" height="4"/><path d="M4 16.8h16M4 19.5h9"/></svg>
+              </span>
+            </div>
+            <h3>Large files, handled carefully</h3>
+            <p>Files are encrypted as a stream of 1 MiB authenticated chunks. Tampering, reordering, truncation and appended junk are all detected — and if you cancel halfway, the partial import is cleaned up.</p>
+            <div class="viz viz-chunks" aria-hidden="true">
+              <div class="chunk-row">
+                <span class="chunk chunk--done"></span>
+                <span class="chunk chunk--done"></span>
+                <span class="chunk chunk--active"></span>
+                <span class="chunk"></span>
+                <span class="chunk"></span>
+              </div>
+              <div class="viz-caption"><span>Chunk 03 / 05</span><span>1 MiB · AEAD</span></div>
+            </div>
+            <div class="feature-foot"><span class="px px--blue px--sm"></span> Per-file HKDF keys · chunk index in nonce</div>
+          </article>
+
+          <article class="feature feature--narrow sheet reveal">
+            <div class="feature-top">
+              <span class="feature-num">Feature 03 / 06</span>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="11" height="13"/><path d="M9 8h11v13H9"/><path d="M12.5 13.5h4"/></svg>
+              </span>
+            </div>
+            <h3>Nothing is overwritten silently</h3>
+            <p>When a name collides, PixlGuard stops and asks. Keep both, replace explicitly, or merge a folder — but only when you say so.</p>
+            <div class="viz viz-conflict" aria-hidden="true">
+              <div class="viz-caption">“Report.txt” already exists</div>
+              <div class="chips">
+                <span class="chip chip--active">Keep both</span>
+                <span class="chip chip--danger">Replace</span>
+                <span class="chip">Cancel</span>
+              </div>
+            </div>
+            <div class="feature-foot"><span class="px px--blue px--sm"></span> Explicit conflict policy · no surprise writes</div>
+          </article>
+
+          <article class="feature feature--wide sheet reveal">
+            <div class="feature-top">
+              <span class="feature-num">Feature 04 / 06</span>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.2c0 4.4 2.9 7.6 7 9.8 4.1-2.2 7-5.4 7-9.8V6z"/><path d="m9 12 2.2 2.2L15.4 10"/></svg>
+              </span>
+            </div>
+            <h3>A vault that checks its own pulse</h3>
+            <p>Run an integrity check and PixlGuard authenticates every encrypted folder node and every file chunk on disk, read-only and safely cancellable. It also spots unreferenced leftovers from interrupted work — and removes them only when you ask.</p>
+            <div class="viz viz-seal" aria-hidden="true">
+              <span class="seal-mini">Verified</span>
+              <span><strong>Integrity record · generation 14</strong><span>4 files · 3 folders · 488 KB authenticated · 61 ms</span></span>
+            </div>
+            <div class="feature-foot"><span class="px px--blue px--sm"></span> Read-only verification · explicit orphan cleanup</div>
+          </article>
+
+          <article class="feature sheet reveal">
+            <div class="feature-top">
+              <span class="feature-num">Feature 05 / 06</span>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5.5" y="10.5" width="13" height="9.5"/><path d="M8.5 10.5V7.8a3.5 3.5 0 0 1 7 0v2.7"/><path d="M12 14v2.5"/></svg>
+              </span>
+            </div>
+            <h3>Locks itself when you walk away</h3>
+            <p>Choose an inactivity window and the vault locks itself, clearing its keys from memory. Backgrounding the app can lock everything immediately, and long imports keep the session awake while they finish.</p>
+            <div class="viz viz-steps" aria-hidden="true">
+              <div class="viz-step"><small>Idle</small><strong>5 min</strong></div>
+              <div class="viz-step"><small>Then</small><strong>Lock vault</strong></div>
+              <div class="viz-step"><small>Always</small><strong>Keys cleared</strong></div>
+            </div>
+            <div class="feature-foot"><span class="px px--blue px--sm"></span> Auto-lock reaper in Rust · Ctrl+L to lock now</div>
+          </article>
+
+          <article class="feature sheet reveal">
+            <div class="feature-top">
+              <span class="feature-num">Feature 06 / 06</span>
+              <span class="feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="13" height="9.5"/><path d="M7 18.5h5"/><rect x="17" y="8.5" width="4" height="10.5"/></svg>
+              </span>
+            </div>
+            <h3>At home on Windows and Android</h3>
+            <p>Same Rust security core, two native apps. Drag and drop on Windows; Android's Storage Access Framework on phones — with encrypted backup and restore, and no broad storage permissions.</p>
+            <div class="viz viz-steps" aria-hidden="true">
+              <div class="viz-step"><small>Desktop</small><strong>Windows 10 / 11</strong></div>
+              <div class="viz-step"><small>Mobile</small><strong>Android 8.0+</strong></div>
+              <div class="viz-step"><small>Core</small><strong>Shared Rust</strong></div>
+            </div>
+            <div class="feature-foot"><span class="px px--blue px--sm"></span> Flutter UI · Flutter Rust Bridge · SQLite metadata</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section inside" id="inside">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker"><span class="px"></span> A look inside <span class="px px--blue"></span> The workspace</p>
+          <h2>A file manager that happens to be a <em>vault.</em></h2>
+          <p>No new mental model to learn. Create a vault, add files the way you already do, and lock it when you are done. Everything in between is encrypted on the way to disk.</p>
+        </div>
+
+        <div class="inside-grid">
+          <div class="app-frame reveal">
+            <div class="app-window" role="img" aria-label="Illustration of the PixlGuard explorer showing folders and files inside an unlocked vault">
+              <aside class="app-spine">
+                <div class="app-brand">
+                  <img src="/favicon.svg" width="24" height="24" alt="">
+                  <span>Pixl<em>Guard</em></span>
+                </div>
+                <div class="app-vault">
+                  <small>OPEN VAULT</small>
+                  <strong>Personal</strong>
+                  <span class="state"><span class="px px--sage px--sm"></span> Unlocked · on this device</span>
+                </div>
+                <div class="app-nav">
+                  <small>CONTENTS</small>
+                  <a class="active" href="#inside" tabindex="-1" aria-hidden="true"><i>01</i> Files</a>
+                  <a href="#inside" tabindex="-1" aria-hidden="true"><i>02</i> Security &amp; integrity</a>
+                  <a href="#inside" tabindex="-1" aria-hidden="true"><i>03</i> Settings</a>
+                </div>
+                <div class="app-spine-foot">Auto-lock<br>5 minutes of inactivity</div>
+              </aside>
+              <div class="app-main">
+                <div class="app-topbar">
+                  <strong>Files</strong>
+                  <span class="app-search">Search files and folders</span>
+                  <span class="app-btn">Import</span>
+                </div>
+                <div class="app-crumbs"><span class="px px--muted px--sm"></span> <strong>Personal</strong> <i>/</i> <span>Field Notes</span> <i>/</i> <span>2026</span></div>
+                <div class="app-head"><span>#</span><span>Name</span><span>Type</span><span>Size</span></div>
+                <div class="app-row">
+                  <span class="n">01</span>
+                  <span class="name"><i class="folder">DIR</i><span>Field Notes</span></span>
+                  <span class="type">Folder</span>
+                  <span class="size">—</span>
+                </div>
+                <div class="app-row">
+                  <span class="n">02</span>
+                  <span class="name"><i>TXT</i><span>Welcome.txt</span></span>
+                  <span class="type">Document</span>
+                  <span class="size">78 B</span>
+                </div>
+                <div class="app-row app-row--selected">
+                  <span class="n">03</span>
+                  <span class="name"><i>MD</i><span>plan.md</span></span>
+                  <span class="type">Document</span>
+                  <span class="size">71 B</span>
+                </div>
+                <div class="app-row">
+                  <span class="n">04</span>
+                  <span class="name"><i>JPG</i><span>field-photo.jpg</span></span>
+                  <span class="type">Image</span>
+                  <span class="size">244 KB</span>
+                </div>
+                <div class="app-row">
+                  <span class="n">05</span>
+                  <span class="name"><i>BIN</i><span>data.bin</span></span>
+                  <span class="type">Application</span>
+                  <span class="size">244 KB</span>
+                </div>
+                <div class="app-status"><span>5 items</span><span>Encrypted in memory · auto-locks after 5 minutes</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="steps reveal">
+            <div class="step">
+              <div class="step-num">01</div>
+              <div>
+                <h3>Create a vault</h3>
+                <p>Pick a folder on Windows, or let PixlGuard keep it in app-private storage on Android. Name it and set a master password.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">02</div>
+              <div>
+                <h3>Drop in files and folders</h3>
+                <p>Use the picker or drag and drop on Windows; use Android's file picker on mobile. Files are encrypted as they are written — no plaintext temp copies.</p>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">03</div>
+              <div>
+                <h3>Lock it and forget it</h3>
+                <p>One click, or Ctrl+L, clears the keys. Auto-lock does it after inactivity, and leaving the app can lock every vault immediately.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="security" id="security">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker kicker--light"><span class="px px--brass"></span> Under the hood <span class="px px--brass"></span> v1 format</p>
+          <h2>The vault, <em>opened</em> for inspection.</h2>
+          <p>Security you can't explain is hard to trust. Here is exactly where your keys live, what gets encrypted, and what does not.</p>
+        </div>
+
+        <div class="arch reveal" aria-label="Architecture: Flutter UI to Flutter Rust Bridge to the Rust core to the encrypted vault on disk">
+          <div class="arch-node">
+            <small>01 / Interface</small>
+            <h3>Flutter UI</h3>
+            <p>Dart screens, navigation and local settings for Windows and Android. No cryptographic code, no key material.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <small>02 / Boundary</small>
+            <h3>Rust bridge</h3>
+            <p>Typed Flutter Rust Bridge calls. Session handles stay in Rust; the UI sees progress, results and plain error codes.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <small>03 / Core</small>
+            <h3>Rust security core</h3>
+            <p>Argon2id, HKDF-SHA256, XChaCha20-Poly1305, chunked file engine and a copy-on-write encrypted tree.</p>
+          </div>
+          <div class="arch-arrow" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <small>04 / At rest</small>
+            <h3>Encrypted vault</h3>
+            <p>Random object names, authenticated headers and nodes, and one atomic root commit. Plaintext only ever exists in memory.</p>
+          </div>
+        </div>
+
+        <div class="security-grid">
+          <dl class="spec-table reveal">
+            <div class="spec-row">
+              <dt>Password KDF</dt>
+              <dd><code>Argon2id v1.3</code> — 64 MiB memory, 3 passes, 4 lanes by default. Bounded to 19–256 MiB, 2–10 passes, 1–8 lanes.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Key wrapping</dt>
+              <dd>A random 256-bit master key is wrapped by a password-derived key. Changing the password only re-wraps it — files are not rewritten.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Subkeys</dt>
+              <dd><code>HKDF-SHA256</code>, domain-separated per purpose: file keys, directory-node keys, key wrapping.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>File objects</dt>
+              <dd><code>68-byte</code> authenticated header, then <code>1 MiB</code> AEAD chunks. Chunk index goes into the nonce; full context goes into the AAD; exact EOF and chunk count are checked.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Directory tree</dt>
+              <dd>Copy-on-write encrypted nodes. Stable logical IDs for the UI, random physical IDs on disk, and an atomic commit to <code>state/root.pxr</code>.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>App metadata</dt>
+              <dd>SQLite stores only your local vault library and preferences. Never vault contents, file names, or keys.</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Network</dt>
+              <dd>None. No account system, cloud sync, analytics, telemetry or remote authentication is built in.</dd>
+            </div>
+          </dl>
+
+          <div class="reveal">
+            <div class="audit-box">
+              <span class="stamp"><strong>Audit pending</strong><span>Be honest about it</span></span>
+              <h3>Tested, reviewed — and not yet audited.</h3>
+              <p>PixlGuard 0.1.0 beta has passed an internal security review, 52 Rust tests and 26 Flutter tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock and read-only behaviour after beta expiry.</p>
+              <p>It has <strong>not</strong> had an independent third-party security audit yet. That is why the public beta is <strong>free until 5 February 2027</strong> and then becomes read-and-export only; the paid release (€5 one-time, up to 10 devices) is planned only after the audit is complete. The Android beta APK is signed with our permanent release key, but Windows builds are not code-signed yet. We would rather say that plainly than pretend otherwise.</p>
+              <a class="text-link text-link--light" href="/security">Read the full security model
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section platforms" id="platforms">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="kicker"><span class="px"></span> Platforms <span class="px px--blue"></span> Windows &amp; Android</p>
+          <h2>Windows on the desk. <em>Android</em> in the pocket.</h2>
+          <p>Two native apps with the same encrypted vault format, built on one shared Rust security core.</p>
+        </div>
+
+        <div class="platforms-grid">
+          <article class="platform sheet reveal">
+            <div class="platform-head">
+              <div>
+                <h3>PixlGuard for Windows</h3>
+                <span class="sub">Windows 10 &amp; 11 · x64 desktop</span>
+              </div>
+              <span class="platform-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="11"/><path d="M8 19h8M12 16v3"/></svg>
+              </span>
+            </div>
+            <p>Keep vault folders wherever you like on your PC, and open them in a keyboard-friendly workspace that feels like a calm file manager.</p>
+            <ul>
+              <li><span class="px px--blue px--sm"></span> Native file and folder pickers, plus drag-and-drop import</li>
+              <li><span class="px px--blue px--sm"></span> Vaults stored in folders you choose — move or back them up yourself</li>
+              <li><span class="px px--blue px--sm"></span> Ctrl+F search, Ctrl+Shift+N new folder, Ctrl+L lock instantly</li>
+              <li><span class="px px--blue px--sm"></span> Light paper theme and dark archive theme, saved locally</li>
+            </ul>
+            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.0-beta.1</span></div>
+          </article>
+
+          <article class="platform sheet reveal">
+            <div class="platform-head">
+              <div>
+                <h3>PixlGuard for Android</h3>
+                <span class="sub">Android 8.0+ · API 26 and later</span>
+              </div>
+              <span class="platform-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18"/><path d="M10.5 18h3"/><path d="M10 6.5h4"/></svg>
+              </span>
+            </div>
+            <p>A pocket vault with no broad storage permissions. Files come in and go out through Android's own document picker, streamed straight through the Rust core.</p>
+            <ul>
+              <li><span class="px px--blue px--sm"></span> Vaults live in PixlGuard's private app storage, protected by the app sandbox</li>
+              <li><span class="px px--blue px--sm"></span> Import and export files or whole folders via the Storage Access Framework</li>
+              <li><span class="px px--blue px--sm"></span> Link a SAF cloud folder for encrypted upload/restore, or share a single-file <code>.pxbackup</code> straight to Dropbox</li>
+              <li><span class="px px--blue px--sm"></span> Locks when backgrounded; release builds block screenshots and recents previews</li>
+            </ul>
+            <div class="platform-foot"><span>APK · permanent release key</span><span>v0.1.0-beta.1 · Android 8+</span></div>
+          </article>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section download" id="download">
+      <div class="container">
+        <div class="section-head section-head--center reveal">
+          <p class="kicker"><span class="px"></span> Public beta <span class="px px--blue"></span> Free for everyone</p>
+          <h2>Download the <em>free</em> beta.</h2>
+          <p>PixlGuard 0.1.0 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No account, no license key, no email. After that moment, beta builds become read-and-export only.</p>
+        </div>
+
+        <div class="beta-closed reveal" data-beta-closed hidden>
+          <span class="stamp"><strong>Beta closed</strong><span>5 Feb 2027</span></span>
+          <h3>The free public beta has ended.</h3>
+          <p>Downloads are paused while the paid release is prepared after an independent security audit. If you already installed a beta build, it still unlocks, browses and exports your vaults — creating or changing vaults is disabled. There are no free keys for testers.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="https://github.com/bucks340/pixlguard/issues">Beta feedback on GitHub Issues</a>
+            <a class="btn" href="/security#status">Release status</a>
+          </div>
+        </div>
+
+        <div class="beta-download" data-beta-download>
+          <div class="download-grid">
+            <article class="download-card sheet reveal">
+              <div class="download-head">
+                <span class="platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="11"/><path d="M8 19h8M12 16v3"/></svg>
+                </span>
+                <div>
+                  <h3>Windows</h3>
+                  <span class="download-sub">Windows 10 &amp; 11 · x64 · portable ZIP</span>
+                </div>
+              </div>
+              <p>Unzip the folder anywhere and run <code>pixlguard.exe</code>. Nothing is installed, no admin rights are needed, and your vaults stay in folders you choose.</p>
+              <dl class="download-meta">
+                <div><dt>File</dt><dd>PixlGuard-0.1.0-beta.1-windows-x64.zip</dd></div>
+                <div><dt>Size</dt><dd>15.8 MB</dd></div>
+                <div><dt>Version</dt><dd>0.1.0 beta 1 · 28 December 2026</dd></div>
+              </dl>
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.1/PixlGuard-0.1.0-beta.1-windows-x64.zip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+                Download for Windows (.zip)
+              </a>
+              <p class="download-note"><strong>Unsigned build:</strong> Windows SmartScreen may warn because this beta has no paid code-signing certificate yet. Verify the SHA-256 below, then choose <em>More info → Run anyway</em>.</p>
+              <div class="hash-box">
+                <span class="hash-label">SHA-256</span>
+                <code>a97a01ed8dd7f1f9ea0c8e3935e73d392fa52f50a59cf49d5b9977542b0d6bd2</code>
+                <button class="hash-copy" type="button" data-copy="a97a01ed8dd7f1f9ea0c8e3935e73d392fa52f50a59cf49d5b9977542b0d6bd2">Copy</button>
+              </div>
+            </article>
+
+            <article class="download-card sheet reveal">
+              <div class="download-head">
+                <span class="platform-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18"/><path d="M10.5 18h3"/><path d="M10 6.5h4"/></svg>
+                </span>
+                <div>
+                  <h3>Android</h3>
+                  <span class="download-sub">Android 8.0+ · API 26 and later · APK</span>
+                </div>
+              </div>
+              <p>Download the APK and open it on your device. Android will ask you to allow installs from your browser or file manager for this one file. PixlGuard requests no broad storage permissions.</p>
+              <dl class="download-meta">
+                <div><dt>File</dt><dd>PixlGuard-0.1.0-beta.1-android.apk</dd></div>
+                <div><dt>Size</dt><dd>70.9 MB</dd></div>
+                <div><dt>Version</dt><dd>0.1.0 beta 1 · 28 December 2026</dd></div>
+              </dl>
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.1/PixlGuard-0.1.0-beta.1-android.apk">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+                Download for Android (.apk)
+              </a>
+              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play.</p>
+              <div class="hash-box">
+                <span class="hash-label">SHA-256</span>
+                <code>db00442578f0e80685b356250d4e16ea2c65534060df2d3d405bf5768762d297</code>
+                <button class="hash-copy" type="button" data-copy="db00442578f0e80685b356250d4e16ea2c65534060df2d3d405bf5768762d297">Copy</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="beta-facts reveal">
+            <div class="fact">
+              <span class="fact-k">During beta</span>
+              <span class="fact-v">Free · all features · no license key</span>
+            </div>
+            <div class="fact">
+              <span class="fact-k">After launch</span>
+              <span class="fact-v">€5 one-time · up to 10 devices per key · after the independent audit</span>
+            </div>
+            <div class="fact">
+              <span class="fact-k">Beta ends</span>
+              <span class="fact-v" data-beta-countdown>5 February 2027, 23:59 UTC</span>
+            </div>
+            <div class="fact">
+              <span class="fact-k">Feedback</span>
+              <span class="fact-v"><a class="text-link" href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a> until the audit is complete</span>
+            </div>
+          </div>
+
+          <div class="beta-fineprint reveal">
+            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.0 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
+            <p class="beta-links">
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.0-beta.1">Release notes</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.1/SHA256SUMS.txt">SHA256SUMS.txt</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">Report a bug or request a feature</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Report a security issue privately</a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container faq-wrap">
+        <div class="section-head section-head--center reveal">
+          <p class="kicker"><span class="px"></span> Fair questions</p>
+          <h2>Things people ask before trusting a vault.</h2>
+          <p>Short answers, no asterisks. If something matters to your threat model, check the <a class="text-link" href="/security">security dossier</a>.</p>
+        </div>
+
+        <div class="faq reveal">
+          <details>
+            <summary>I forgot my password. Can you reset it? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>No. Your vault key is wrapped by a key derived from your password, and nobody — including Infinitepixelworks — holds a copy. There is no recovery code, backdoor or reset. If the password is gone, the vault contents are gone too.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can I keep the vault in Dropbox or OneDrive? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>Yes — PixlGuard has no account or cloud service of its own, so the cloud provider only ever receives encrypted vault files and random object IDs. On Windows, put the <code>.pixlguard</code> vault folder directly inside your synced Dropbox/OneDrive folder. Keep it <strong>Available offline</strong>, unlock it on one device at a time, and wait for the cloud provider to finish syncing before switching devices. PixlGuard warns you about conflicted copies (such as <code>root (conflicted copy).pxr</code>) before unlocking and disables unused-data cleanup while conflicts exist; it does not merge conflicts automatically.</p>
+              <p>On Android, link a cloud folder that appears in the system folder picker (for example Google Drive or a local folder) to upload and restore an encrypted mirror. The official Dropbox Android app generally only supports single-file sharing, so PixlGuard also creates a single-file encrypted <code>.pxbackup</code> archive that you can share straight to Dropbox and import later via <em>Open existing vault → Backup file</em>.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What happens if I lose my device? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>Without a copy of the encrypted vault, your files are gone. On Android, uninstalling the app also removes vaults kept in app-private storage, so export an encrypted backup first. With a backup and your password, you can restore the vault on another device.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Can someone read my file names from the disk? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>No. File names, folder names and the directory tree are stored inside encrypted directory nodes. On disk, files and nodes use random IDs such as <code>9406ed54….pxf</code>. An observer can see that a vault exists and roughly how many objects and how much data it holds — but not what they are called or what is inside them.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Does it handle large files without loading them into memory? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>Yes. Imports and exports stream through the Rust core in 1 MiB chunks, so memory use stays bounded even for large files. On Android, Storage Access Framework streams are piped through the bridge in chunks; no plaintext temporary file is created on the way.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Is PixlGuard open source or audited? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>PixlGuard's application source is currently private. The public <a class="text-link" href="https://github.com/bucks340/pixlguard">GitHub repository</a> hosts the beta downloads, release notes, documentation and issue tracker. The design is documented in the <a class="text-link" href="/security">security dossier</a>, and the app is built on established open cryptographic primitives — Argon2id, HKDF-SHA256 and XChaCha20-Poly1305 — through vetted Rust libraries.</p>
+              <p>It has <strong>not</strong> had an independent third-party audit yet, and we are not going to claim it has. The free public beta is how we put PixlGuard in people's hands before that audit; the paid release waits on the audit being complete.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What does the beta cost, and what happens on 5 February 2027? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>The public beta is <strong>free</strong> for anyone to download and use until <strong>5 February 2027, 23:59 UTC</strong>. No account and no license key are needed, and the app itself makes no network connections.</p>
+              <p>After that moment the beta builds switch to <strong>read-and-export only</strong>: you can still unlock, browse, search, verify and export existing vaults, but creating, importing, editing or deleting vaults is disabled. Downloads close until the paid release is ready. There are no free keys for beta testers.</p>
+            </div>
+          </details>
+          <details>
+            <summary>How much will PixlGuard cost after the beta? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>The planned release price is <strong>€5 one-time</strong> for a license key covering up to <strong>10 devices</strong> across Windows and Android, with no subscription. It will only go on sale after an independent security audit is complete. Payment is planned in Litecoin (LTC) straight to the developer's wallet — no card details, no account, no payment processor.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Where do I report bugs or security issues? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>Bugs and feature requests go to <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a>, which stay open as the feedback channel until the audit is complete. Please do not report security vulnerabilities in public issues — follow the <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">security policy</a> and use GitHub's private vulnerability reporting instead.</p>
+            </div>
+          </details>
+          <details>
+            <summary>What does PixlGuard not protect me from? <span class="plus" aria-hidden="true">+</span></summary>
+            <div class="answer">
+              <p>An unlocked vault can be read by anyone using your device, or by malware running on it. Malware, keyloggers, a weak password, shoulder surfing, or a plaintext copy you exported elsewhere are outside the vault's protection. Use a strong master password, keep your device locked, and read the threat model before relying on PixlGuard for high-risk work.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="container">
+        <div class="closing-panel reveal">
+          <div class="closing-copy">
+            <p class="kicker kicker--light"><span class="px px--brass"></span> PixlGuard · Infinitepixelworks</p>
+            <h2>Keep your files to <em>yourself.</em></h2>
+            <p>No account to create. No server to trust. Just an encrypted vault on the device in your hands, and a password that only you know. The public beta is free until 5 February 2027.</p>
+            <div class="btn-row">
+              <a class="btn btn--light" href="#download">Download the free beta</a>
+              <a class="btn btn--outline-light" href="/security">Read the security model</a>
+            </div>
+          </div>
+          <div class="closing-seal" aria-hidden="true">
+            <div class="roundel">
+              <img src="/favicon.svg" width="48" height="48" alt="">
+              <strong>Privacy. Protected.</strong>
+              <span>Windows · Android</span>
+              <span>No cloud · no telemetry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/" aria-label="PixlGuard home">
+            <img src="/favicon.svg" width="34" height="34" alt="">
+            <span>Pixl<span class="guard">Guard</span></span>
+          </a>
+          <p>An offline-first encrypted vault for Windows and Android. Your files, file names and folder tree are sealed on your device before they reach disk. Built by Infinitepixelworks.</p>
+        </div>
+        <div class="footer-col">
+          <h4>Product</h4>
+          <a href="#why">Why PixlGuard</a>
+          <a href="#features">Features</a>
+          <a href="#inside">Inside the app</a>
+          <a href="#platforms">Platforms</a>
+          <a href="#faq">FAQ</a>
+        </div>
+        <div class="footer-col">
+          <h4>Security</h4>
+          <a href="/security">Security dossier</a>
+          <a href="/security#format">Vault format v1</a>
+          <a href="/security#threats">What it doesn't cover</a>
+          <a href="/security#status">Release status</a>
+        </div>
+        <div class="footer-col">
+          <h4>Beta &amp; feedback</h4>
+          <a href="#download">Download the beta</a>
+          <a href="https://github.com/bucks340/pixlguard/releases">GitHub releases</a>
+          <a href="https://github.com/bucks340/pixlguard/issues">GitHub Issues</a>
+          <a href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Security policy</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.0 beta</span>
+        <span>No cookies · no analytics · no third-party scripts</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

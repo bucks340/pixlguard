@@ -1,0 +1,12 @@
+# Dependencies / build output
+node_modules/
+.wrangler/
+dist/
+build/
+.DS_Store
+Thumbs.db
+*.log
+.env
+*.jks
+*.keystore
+key.properties
