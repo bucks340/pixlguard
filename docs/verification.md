@@ -352,3 +352,43 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - **Biometric scan not exercised on the emulator:** the test AVD was given `hw.fingerprint=yes`, a PIN was set with `locksettings set-pin 1234`, and `android.settings.FINGERPRINT_ENROLL` opened the PIN-confirmation screen, but the emulator then became unstable/crashed (black screen, lost from `adb`) before fingerprint enrollment could complete. The PIN was cleared and the emulator restarted successfully, but enrollment was not retried; the app was uninstalled and the emulator shut down.
 - Consequently, the native Keystore key creation + `BiometricPrompt` encrypt/decrypt path is compiled and wired but has **not** been exercised with a real/biometric-emulated scan yet; the Dart flow, error handling and UI are covered by the 13 tests. On-device verification (enroll → enable → lock → biometric unlock → disable; password-change invalidation; biometric-enrollment invalidation) is the next QA step on a physical Android device, alongside the real in-place beta 3 → beta 4 in-app update.
 - Windows has no biometric unlock; no independent audit yet; sales remain closed; app-side license entry still pending.
+
+## 14. Pixel brand / 0.1.1 beta pass (2026-12-29)
+
+### Brand assets
+
+- **Source:** the supplied pixel-art PixlGuard logo reference. The auto-traced SVG supplied with it had rough, partly fused edges, so the logo was rebuilt as a crisp pixel-grid vector (301 × 56 cells, 3 px cells): black slab **“Pixl”** (`#16191D`) with a smooth keyhole cut into the P and a square i-dot, followed by navy italic **“Guard”** (`#1A3459`), transparent background, tight crop (`viewBox 0 0 915 180`). Reversed cut for dark ink surfaces: paper (`#F5EFE3`) + light blue (`#8FB4E8`). Monogram: the keyhole-P on an ink tile (`#16191D`) with a paper P.
+- **Assets:** `apps/pixlguard_flutter/assets/brand/` — `pixlguard-wordmark.svg`, `pixlguard-wordmark-reversed.svg`, `pixlguard-p.svg`, `pixlguard-mark.svg`, `pixlguard-wordmark.png`, `pixlguard-wordmark-reversed.png`, `pixlguard-app-icon.png` (512 px). Android launcher mipmaps (`mipmap-mdpi`…`xxxhdpi/ic_launcher.png`) and `windows/runner/resources/app_icon.ico` (16–256 px) regenerated from the monogram. Website: `pixlguard-wordmark.svg`, `pixlguard-wordmark-reversed.svg`, `pixlguard-mark.svg`, `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `favicon-64.png`, `og.png` (regenerated 1200×630 social card).
+- **App:** `lib/core/widgets/brand_mark.dart` — `BrandMark` renders the monogram PNG (ink tile + paper P) at the same sizes as before; `BrandLockup` renders the wordmark PNG (primary on paper themes, reversed on dark/ink surfaces) with the optional tagline. Used by Welcome, Home gate, Unlock, app bars, Explorer spine, Vault details, Dashboard hero and Settings → About. No Rust, vault-format, updater or network changes.
+- **Website:** header/footer brand on `index.html`, `security.html`, `license.html` and `404.html` uses the wordmark SVG; the app mockup uses the reversed wordmark; the hero seal and inline icon marks use the new monogram `favicon.svg`; `og.png` regenerated.
+- **Version scheme:** from 0.1.1 releases increment the display version (`0.1.1` → `0.1.2` …) while keeping the “beta” label during the public beta; the build number (`versionCode`) keeps counting independently (`0.1.1` = build 5). `pubspec.yaml` `0.1.1+5`, `AppInfo.versionName = '0.1.1'`, `AppInfo.buildNumber = 5`.
+
+### Tests
+
+- `flutter analyze` clean; `flutter test`: **51 passed** (same suites; brand widgets render the new assets).
+- Worker: `npm test` → **16 passed** (manifest validation unchanged).
+
+### Artifacts (0.1.1 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.1-android.apk` | 72,910,630 | `d732ac31fc42b8ba2ec30ce850d260bd16b4df9d91f67055e89e398554e041f0` |
+| `PixlGuard-0.1.1-windows-x64.zip` | 15,811,144 | `5908697561b306fdd3278b2c7197bcc0be58b11eb8062d7fafa1e8ce44388b43` |
+| `SHA256SUMS.txt` | 192 | `7f1ffbf47ec79d282ad37b8a28dbd5e75c486a2c40816cfbe61fc588ad2130b7` |
+
+- `apksigner verify --print-certs`: **Verifies**, signer certificate SHA-256 `349303c4…8f21` (same permanent release key). `aapt2 dump badging`: `versionCode='5'`, `versionName='0.1.1'`, `minSdkVersion 26`, `targetSdkVersion 36`. Permissions unchanged: `INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`.
+- Windows EXE `FileVersion = ProductVersion = 0.1.1+5`; portable folder zipped as `PixlGuard-0.1.1-windows-x64.zip` with the top-level `PixlGuard-0.1.1-windows-x64/` folder.
+- GitHub prerelease **v0.1.1** — “PixlGuard 0.1.1 beta — new pixel logo” — published with the three assets; asset sizes match the local package.
+
+### In-app update manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 5`, `version_name: "0.1.1"`, `build_label: "0.1.1 beta"`, `apk_url` = beta 0.1.1 APK, `sha256: d732ac31…`, `size_bytes: 72910630`, `released_at: "2026-12-29"`, `release_notes_url` = `…/releases/tag/v0.1.1`. Beta 4 (build 4) installations are offered “0.1.1 beta · build 5”.
+- Website deployed as version **`dfe44817-030e-4dd0-95ef-521f6699e20f`**. `index.html`: 0.1.1 beta wording, download cards (`PixlGuard-0.1.1-…`, 15.8 MB / 72.9 MB, new SHA-256s), platform footers, audit box (build 5), release-notes/checksums links, update FAQ, footer; `security.html`: stamp `v0.1.1`, version paragraph, “Windows + Android 0.1.1 beta”, `versionCode` 5, new brand note, “Not included in 0.1.1 beta”, footer; `license.html` footer.
+- Live checks: `GET /api/updates/android` → `version_code: 5`, `version_name: "0.1.1"`, `build_label: "0.1.1 beta"`, `sha256: d732ac31…`, `size_bytes: 72910630`; `GET /api/status` unchanged (`payment_configured: true`, `sales_open: false`); beta 0.1.1 APK/ZIP/SHA256SUMS URLs return `200` with sizes 72,910,630 / 15,811,144 / 192; homepage contains `/pixlguard-wordmark.svg`, `/pixlguard-wordmark-reversed.svg`, `v0.1.1`, both new hashes, no `beta.4` text and no placeholders; `/security` shows `v0.1.1`, `build 5`, `versionCode` 5 and the wordmark; `/license` uses the wordmark and 0.1.1 footer; static brand assets return `200`; headless Chrome on `/` and `/security` reported no console errors; desktop screenshots of the header and hero show the new wordmark and keyhole-P seal.
+- Docs updated: `README.md`, `docs/development.md`, `docs/updates.md` (new 0.1.x release checklist + 0.1.1 verification record), `docs/verification.md` this section, `website/README.md`; public repo README, CHANGELOG, docs and website synced.
+
+### Limitations
+
+- No new emulator or physical-device pass was run for this brand-only build. The logo/icon/monogram were verified through rendered previews, the live website (headless Chrome screenshots), Flutter tests/analyze, the release builds and the signed APK manifest.
+- Pending on a physical Android device, as recorded in §13: an on-device biometric scan and a real in-place beta 3/4 → 0.1.1 update.
+- No independent audit yet; sales remain closed (`SALES_OPEN=false`); Windows build remains unsigned; app-side license entry still not implemented.

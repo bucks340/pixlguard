@@ -2,7 +2,7 @@
 
 Since **beta 3 (v0.1.0-beta.3, build 3)**, the Android app updates itself from inside the app: **Settings → Updates** checks the latest published beta, downloads the APK with progress, verifies it against the published SHA-256, and hands it to Android's package installer for the final "Do you want to update this app?" confirmation. Testers no longer need to revisit the website or GitHub for each new beta.
 
-> **Bootstrap note:** beta 3 is the first build that contains the updater. Installing beta 3 is therefore a one-time manual download (website or GitHub release). Every later beta (build 4 onward) can be delivered in-app.
+> **Bootstrap note:** beta 3 is the first build that contains the updater. Installing beta 3 is therefore a one-time manual download (website or GitHub release). Every later build (build 4 onward: beta 4, then `0.1.1`, `0.1.2`, …) is delivered in-app.
 >
 > **Windows:** there is no in-app updater for the portable Windows ZIP yet; Windows users still download the latest ZIP from the releases page.
 
@@ -42,18 +42,21 @@ The FileProvider only exposes two cache subdirectories read-only (`shared_backup
 
 ## Release checklist (every new build)
 
-1. Bump `pubspec.yaml` `version:` (`0.1.0+N`) and `AppInfo.buildNumber` (and `AppInfo.versionName` if needed) so the Android `versionCode` increases. Bump `AppInfo.buildNumber` **after** the previous manifest's `version_code` so the old build sees the new one.
-2. Build and verify the Android release APK: `flutter build apk --release`, `apksigner verify --print-certs` (same certificate SHA-256 `349303c4…8f21`), `aapt2 dump badging` (versionCode N).
-3. Package the Windows ZIP and APK, compute `SHA256SUMS.txt`, publish the GitHub prerelease (`gh release create v0.1.0-beta.N … --prerelease`), confirm the API digests match.
+1. **Version scheme (from 0.1.1):** bump the display version by one patch step (`0.1.1` → `0.1.2` → …) and keep the “beta” label until the paid release. Android still needs a strictly increasing `versionCode`, so the build number keeps counting independently: `0.1.1` = build 5, `0.1.2` = build 6, … Set `pubspec.yaml` `version: 0.1.X+N`, `AppInfo.versionName = '0.1.X'` and `AppInfo.buildNumber = N`. Bump **after** the previous manifest's `version_code` so the old build sees the new one.
+2. Build and verify the Android release APK: `flutter build apk --release`, `apksigner verify --print-certs` (same certificate SHA-256 `349303c4…8f21`), `aapt2 dump badging` (versionCode N, versionName 0.1.X).
+3. Package the Windows ZIP and APK as `PixlGuard-0.1.X-windows-x64.zip` and `PixlGuard-0.1.X-android.apk`, compute `SHA256SUMS.txt`, publish the GitHub prerelease (`gh release create v0.1.X … --prerelease`, title “PixlGuard 0.1.X beta — …”), confirm the API digests match.
 4. Update `website/wrangler.jsonc` → `vars.ANDROID_UPDATE_MANIFEST` (JSON string):
    ```json
-   {"version_code":N,"version_name":"0.1.0","build_label":"0.1.0 beta N","channel":"beta",
-    "apk_url":"https://github.com/bucks340/pixlguard/releases/download/v0.1.0-beta.N/PixlGuard-0.1.0-beta.N-android.apk",
+   {"version_code":N,"version_name":"0.1.X","build_label":"0.1.X beta","channel":"beta",
+    "apk_url":"https://github.com/bucks340/pixlguard/releases/download/v0.1.X/PixlGuard-0.1.X-android.apk",
     "sha256":"<apk sha256>","size_bytes":<apk bytes>,"released_at":"YYYY-MM-DD",
-    "release_notes_url":"https://github.com/bucks340/pixlguard/releases/tag/v0.1.0-beta.N"}
+    "release_notes_url":"https://github.com/bucks340/pixlguard/releases/tag/v0.1.X"}
    ```
 5. `npx wrangler deploy` and check `GET /api/updates/android` returns the new `version_code`/`sha256` (allow a few seconds for propagation; add a cache-busting query if needed).
-6. Optional QA: install the previous build on an emulator, open Settings → Updates, confirm the new build is offered and downloads.
+6. Update the website download cards/hashes/version text, `CHANGELOG.md`, README and docs; sync the public repo.
+7. Optional QA: install the previous build on an emulator, open Settings → Updates, confirm the new build is offered and downloads.
+
+> Historical beta 1–4 tags keep their `v0.1.0-beta.N` names and `PixlGuard-0.1.0-beta.N-…` asset names. From 0.1.1 the tag is `v0.1.X` and the assets are `PixlGuard-0.1.X-…`; GitHub releases remain marked **Pre-release** during the free public beta.
 
 The Worker rejects a manifest with a non-GitHub `apk_url`, a missing/invalid SHA-256, a non-positive or oversized `size_bytes`, or an invalid `version_code` with `503 UPDATE_MANIFEST_UNAVAILABLE`, so a misconfigured deploy cannot silently advertise a broken update.
 
@@ -65,6 +68,15 @@ The Worker rejects a manifest with a non-GitHub `apk_url`, a missing/invalid SHA
 - **Cache:** the verified APK lives in app-private cache until installed or cleaned; it contains no vault data. A failed install leaves the old version untouched.
 - **Windows:** no in-app updater yet (portable ZIP downloaded from the website/GitHub).
 - **Beta expiry:** updating does not extend the beta; builds still switch to read/export-only after 5 February 2027 23:59:59 UTC. The update endpoint and app remain pre-audit.
+
+## Verification record (0.1.1 beta)
+
+- **What changed:** new pixel brand. The supplied pixel-art wordmark was rebuilt as a crisp 301 × 56-cell pixel grid (3 px cells) → transparent vector SVGs, with a smooth keyhole cut into the P and a keyhole-P monogram icon on an ink tile. No Rust, vault-format, updater-logic or network changes.
+- **App tests:** `flutter analyze` clean; `flutter test` → **51 passed** (unchanged suites; brand widgets render the new wordmark/monogram assets).
+- **Builds:** Android release APK `versionCode 5` / `versionName 0.1.1`, signed with the permanent release key (`apksigner` verifies, certificate `349303c4…8f21`), permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`). Windows release built (`FileVersion 0.1.1+5`).
+- **Assets:** `PixlGuard-0.1.1-android.apk` — 72,910,630 bytes, SHA-256 `d732ac31fc42b8ba2ec30ce850d260bd16b4df9d91f67055e89e398554e041f0`; `PixlGuard-0.1.1-windows-x64.zip` — 15,811,144 bytes, SHA-256 `5908697561b306fdd3278b2c7197bcc0be58b11eb8062d7fafa1e8ce44388b43`; `SHA256SUMS.txt` — 192 bytes. Published as GitHub prerelease `v0.1.1`.
+- **Manifest & site:** `ANDROID_UPDATE_MANIFEST` → `version_code: 5`, `version_name: "0.1.1"`, `build_label: "0.1.1 beta"`; live Worker verified. Website download cards, headers/footers, favicon, `og.png`, audit box and security dossier updated to 0.1.1 beta.
+- **Not exercised:** no new emulator pass for this brand-only build; the in-app beta 3/4 → 0.1.1 install path and on-device biometric scan remain pending on a physical device as recorded in §13.
 
 ## Verification record (beta 3)
 

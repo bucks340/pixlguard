@@ -14,6 +14,7 @@ Marketing site, security dossier, public-beta downloads and the **Litecoin check
 | Path | Purpose |
 |---|---|
 | `public/index.html` | Landing page: hero, why, features, app preview, security summary, platforms, **beta downloads**, FAQ, CTA |
+| `public/pixlguard-wordmark.svg`, `-reversed.svg`, `pixlguard-mark.svg`, `favicon.svg`, `og.png`, `apple-touch-icon.png` | Pixel PixlGuard brand assets (primary + reversed wordmark, keyhole-P monogram tile, favicon and social card) |
 | `public/license.html` | **License, Litecoin checkout & device management page** (`/license`) |
 | `public/license.js` | Checkout flow: status, create order, QR (local), txid submission, polling, license key display, device manager |
 | `public/security.html` | Security dossier: keys, format, tree commits, integrity checks, Android specifics, threat boundaries, release status |

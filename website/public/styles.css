@@ -306,13 +306,13 @@ em {
   color: var(--ink);
   flex: none;
 }
-.brand img {
-  width: 34px;
-  height: 34px;
+.brand .brand-wordmark {
+  display: block;
+  height: 30px;
+  width: auto;
 }
-.brand .guard {
-  font-style: italic;
-  color: var(--blue);
+.site-footer .brand .brand-wordmark {
+  height: 28px;
 }
 
 .nav-links {
@@ -1389,9 +1389,10 @@ em {
   font-weight: 600;
   letter-spacing: -0.02em;
 }
-.app-brand img {
-  width: 24px;
-  height: 24px;
+.app-brand .app-brand-wordmark {
+  display: block;
+  height: 17px;
+  width: auto;
 }
 .app-brand em {
   color: var(--blue-light);

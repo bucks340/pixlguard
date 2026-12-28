@@ -2,6 +2,40 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.1 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.1 beta (build 5)** brings the new **pixel PixlGuard logo** and starts the `0.1.x` version scheme (patch version increments, still labelled beta during the public beta; the Android `versionCode` keeps counting: 0.1.1 = build 5). It is delivered in-app to testers on beta 4.
+
+### What's new in 0.1.1
+
+- **New pixel wordmark:** black slab **“Pixl”** with a keyhole cut into the P and a square i-dot, followed by navy italic **“Guard”**. Rebuilt as a crisp pixel-grid vector with a transparent background, plus a reversed paper / light-blue cut for dark ink surfaces.
+- **New app icon and favicon:** the paper keyhole-P monogram on an ink tile, used for the Android launcher, Windows icon, browser favicon and social card.
+- **Where it appears:** in-app wordmark (Welcome, Unlock, app bars, Explorer spine, Vault details, Dashboard, Settings → About), Android launcher icons, Windows icon, website header/footer, app mockup, favicon and `og.png`.
+- **No cryptographic, vault-format, updater or network changes.**
+- Build metadata: `0.1.1+5`, Android `versionCode` 5 / `versionName` 0.1.1, same permanent release key (in-place update over beta 1–4).
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.1-windows-x64.zip` | 15.8 MB | `5908697561b306fdd3278b2c7197bcc0be58b11eb8062d7fafa1e8ce44388b43` |
+| Android 8.0+ | `PixlGuard-0.1.1-android.apk` | 72.9 MB | `d732ac31fc42b8ba2ec30ce850d260bd16b4df9d91f67055e89e398554e041f0` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 51 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+- **Android vaults live in app-private storage.** Export an encrypted backup (`.pxbackup` or backup folder) before uninstalling.
+- **No password recovery.** If you forget your master password, your files cannot be recovered.
+
+---
+
 ## v0.1.0-beta.4 — 28 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
