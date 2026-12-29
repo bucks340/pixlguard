@@ -566,3 +566,51 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 
 - No emulator or physical-device click-through of the reworked Android Cloud & backup card was run in this pass; `flutter analyze` and the 60-test suite pass (including narrow Android Settings render test), and the code paths are shared with the previously tested account/folder sync functions.
 - Live OAuth/transfers against real Dropbox/Google Drive/OneDrive accounts remain unverified (§16); no independent audit yet; sales closed; Windows build unsigned.
+
+## 19. Dropbox sync fix / 0.1.6 beta pass (2026-12-29)
+
+### Problem reported
+
+Same-device Android flow: add a file to a vault → **Upload to account** to Dropbox → **Restore from account** → the new file was missing from the vault although an encrypted file existed in the Dropbox folder.
+
+### Root cause and fixes
+
+- **Missing Dropbox OAuth scope:** `/2/files/list_folder` and `/2/files/get_metadata` require **`files.metadata.read`** (Dropbox API docs). `cloud_oauth.dart` requested only `account_info.read`, `files.content.read` and `files.content.write`, so Dropbox could create folders (scope `files.content.write`) but listing the mirror failed or could not see the latest state. The OAuth request now includes `files.metadata.read`. Existing Dropbox connections carry old tokens and must **enable `files.metadata.read` in the Dropbox App Console and tap Reconnect**. The in-app setup steps/hints (`cloud_models.dart`), website Cloud setup card, `docs/cloud-accounts.md` and `docs/security-review.md` F14 now list all four permissions.
+- **Clearer permission errors:** `throwCloudHttpError` detects `missing_scope` on 403 and returns a message naming the Dropbox permissions and telling the user to reconnect in Settings → Cloud accounts (403 already sets `needsReauth`, so the account shows **Reconnect needed**).
+- **Post-upload verification (all providers):** after uploading nodes/objects/`vault.pxl` and committing `state/root.pxr` last (and deleting obsolete files), `uploadVaultToCloudAccount` now re-lists the vault folder and checks:
+  1. every local encrypted file exists remotely with the expected size;
+  2. no obsolete whitelisted remote files remain; and
+  3. a freshly downloaded remote `state/root.pxr` is byte-for-byte identical (size + SHA-256) to the local committed root.
+  It retries the verification once after 800 ms for briefly inconsistent providers. If verification still fails, the upload is reported as failed (`UPLOAD_VERIFY_FAILED`) and the local vault is unchanged — a stale/partial mirror can no longer be presented as a successful upload.
+- No changes to the restore swap logic, vault format, Rust core, token storage or Google Drive/OneDrive code.
+- **Clarification:** a normal file copied directly into the PixlGuard folder in Dropbox (via the Dropbox app/website) is not a supported input; the mirror accepts only encrypted vault files, and restore ignores non-vault files by design.
+
+### Verification
+
+- `flutter analyze`: **No issues found**; `flutter test`: **60 passed** (cloud unit test now also asserts the Dropbox authorize URL requests `files.metadata.read`). Temp probe tests were removed after use.
+- **Local end-to-end probe (real Rust engine + simulated remote):** created a vault, imported `hello.txt`, uploaded the collected encrypted files, unlocked → imported `second.txt` → locked, uploaded the delta, restored the first snapshot (listed only `hello.txt`), then restored the second snapshot (listed `hello.txt, second.txt`); `inspectVault` returned the matching vault id and the physical node/object swap worked. This confirms the upload/restore algorithm and Rust validation, isolating the reported failure to the Dropbox permission/listing layer.
+- **Not verified live after the fix:** real Dropbox upload/restore with an account that has `files.metadata.read` enabled and a reconnected token; Google Drive/OneDrive live flows remain unverified too.
+
+### Artifacts (0.1.6 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.6-android.apk` | 73,681,426 | `f88014fbe6730ec7d8358ea47d48be7a812c67c22ea6e6a2506febd4ad177c14` |
+| `PixlGuard-0.1.6-windows-x64.zip` | 16,057,339 | `77b5158948080a89ddeec7b8292d65374a449da47a5ec9fb573a5ea8710c38da` |
+| `SHA256SUMS.txt` | 192 | `2f3086a1822a4f56e608db73b6433b737111d0773993aaeb806771282b3ca108` |
+
+- Android: `versionCode='10'`, `versionName='0.1.6'`; `apksigner` verifies with permanent certificate `349303c4…8f21`; permissions unchanged. Windows: `FileVersion = ProductVersion = 0.1.6+10`.
+- GitHub prerelease **v0.1.6** — “PixlGuard 0.1.6 beta — Dropbox sync fix (missing permission + upload verification)” — published; downloaded ZIP hash re-checked against the release asset.
+- Test fake “next build” in `test/update_test.dart` bumped to 11 so update-card tests still represent an offered update while `AppInfo.buildNumber` is 10.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 10`, `version_name: "0.1.6"`, `build_label: "0.1.6 beta"`, `apk_url` = 0.1.6 APK, `sha256: f88014fb…`, `size_bytes: 73681426`.
+- Website deployed as version **`d597d5a9-a86e-4f0c-b1db-4d3b81ea6b95`**: 0.1.6 wording/download cards/hashes/links, Dropbox permission list includes `files.metadata.read` with an “Already connected on 0.1.5 or earlier? Enable … and Reconnect” note, download note describes the 0.1.6 fix, security dossier updated to v0.1.6 / build 10 / versionCode 10 with the fix note, license footer 0.1.6.
+- Live checks: manifest → `version_code: 10`, `build_label: "0.1.6 beta"`, `sha256: f88014fb…`, `size_bytes: 73681426`; `/security` shows 0.1.6 / build 10 / versionCode 10 and the Dropbox-fix note.
+- Docs updated: `README.md`, `docs/cloud-accounts.md` (Dropbox permission, upload verification, troubleshooting), `docs/security-review.md` F14, `docs/development.md` (0.1.6+10), `docs/updates.md` (0.1.6 record), `docs/verification.md` this section; public repo README, CHANGELOG, docs and website synced.
+
+### Limitations
+
+- The fix has not been exercised against a live Dropbox account after enabling `files.metadata.read` and reconnecting; that is the next check for the reporter (throwaway vault).
+- Google Drive / OneDrive live flows remain unverified; sync is manual/single-writer; no independent audit yet; sales remain closed.

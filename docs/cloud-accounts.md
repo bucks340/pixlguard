@@ -34,7 +34,7 @@ Only the same whitelisted encrypted files the vault format already uses:
 
 | Provider | App root | OAuth scope(s) |
 |---|---|---|
-| Dropbox | `Dropbox → Apps › PixlGuard` (app folder; created automatically) | `account_info.read`, `files.content.read`, `files.content.write` with `token_access_type=offline` |
+| Dropbox | `Dropbox → Apps › PixlGuard` (app folder; created automatically) | `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write` with `token_access_type=offline` |
 | Google Drive | `My Drive › PixlGuard` (created by PixlGuard; only app-created files are visible) | `drive.file`, `openid`, `email`, `profile` with `access_type=offline`, `prompt=consent` |
 | OneDrive | `OneDrive → Apps › PixlGuard` (app folder; created automatically) | `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access` |
 
@@ -51,7 +51,7 @@ The sign-in flow starts a tiny HTTP listener on `127.0.0.1` / `::1` port 53682, 
 ### Dropbox
 
 1. <https://www.dropbox.com/developers/apps> → **Create app** → **Scoped access** → **App folder** → name it (for example `PixlGuard`).
-2. Permissions: enable `account_info.read`, `files.content.read`, `files.content.write`.
+2. Permissions: enable `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write`.
 3. **OAuth 2 → Redirect URIs:** add `http://localhost:53682/oauth/callback`.
 4. Copy the **App key** → paste as the Dropbox OAuth client ID in PixlGuard.
 
@@ -85,7 +85,7 @@ The client ID fields can also be pre-filled at build time with `--dart-define=PI
 Open **Security & integrity → Cloud sync** for a vault → **Choose cloud account…** → connect (if needed) and tap **Link this vault** (when opened from a vault, connecting a new account links and uploads automatically).
 
 - **Link:** records the provider/account and `<alias>.pixlguard` folder on the vault. The vault can be linked to one cloud account at a time; the existing Android SAF cloud folder link is separate and independent.
-- **Upload encrypted copy:** confirms, locks the vault for a consistent snapshot, creates `state/`, `nodes/`, `objects/` in the mirror and uploads in crash-safe order: new/changed nodes and objects and `vault.pxl` first, `state/root.pxr` last, then deletes obsolete whitelisted remote files. An interrupted upload can leave harmless extra encrypted objects but never a root that points at missing data.
+- **Upload encrypted copy:** confirms, locks the vault for a consistent snapshot, creates `state/`, `nodes/`, `objects/` in the mirror and uploads in crash-safe order: new/changed nodes and objects and `vault.pxl` first, `state/root.pxr` last, then deletes obsolete whitelisted remote files. After uploading, PixlGuard re-lists the mirror and verifies that every local encrypted file exists remotely with the expected size, that obsolete whitelisted files are gone, and that remote `state/root.pxr` is byte-identical (size + SHA-256) to the local committed root (one retry after 800 ms). If the provider did not keep the latest snapshot, the upload fails with an error and the local vault is unchanged — a stale mirror cannot be mistaken for a successful upload.
 - **Restore from cloud:** confirms, locks the vault, lists the mirror, whitelists only valid vault paths, downloads to a staging folder, validates with the Rust core (`inspectVault`) and checks that the vault ID matches, then swaps the staged copy in (with rollback on failure). Local changes not uploaded yet are replaced. The vault is then locked and the unlock screen opens.
 - **Unlink:** removes the vault link only; remote encrypted files stay.
 - **Disconnect** (in Cloud accounts): deletes tokens stored on this device, unlinks every vault from that provider and leaves remote files untouched.
@@ -99,12 +99,18 @@ Large uploads use provider-native resumable/chunked sessions (Dropbox upload ses
 - Tokens are never written to SQLite or into a vault, and never sent anywhere except the provider's own API endpoints over HTTPS.
 - Disconnecting deletes the token blob; uninstalling the app removes the Android Keystore key and app-private data.
 
+### Dropbox troubleshooting
+
+Dropbox requires all four of these app permissions for sync: `account_info.read`, **`files.metadata.read`** (needed to list folders and read metadata), `files.content.read` and `files.content.write`. If you connected Dropbox on 0.1.5 or earlier, the token lacks `files.metadata.read`: open the Dropbox App Console → your app → **Permissions**, enable `files.metadata.read`, save, then tap **Reconnect** in **Settings → Cloud accounts**. Uploads after that are verified remotely before PixlGuard reports success.
+
+Dropping a normal file into the PixlGuard folder in the Dropbox app or website does **not** put it into the vault — the mirror only holds encrypted vault files (`vault.pxl`, `state/root.pxr`, `nodes/*.pxd`, `objects/*.pxf`), and restore ignores anything else by design. Add files inside the vault, then use **Upload to account**.
+
 ## Security notes and limitations
 
 - **Manual sync:** upload and restore are explicit actions; there is no background auto-upload or merge yet. Treat the cloud mirror as single-writer: upload on one device, wait for the provider to finish syncing, then restore on another. Two devices editing the same vault independently will overwrite each other on restore/upload.
 - **Network surface:** `INTERNET` is used for OAuth sign-in, profile lookup, token refresh and encrypted-file upload/download against Dropbox (`*.dropboxapi.com`, `www.dropbox.com`), Google (`accounts.google.com`, `oauth2.googleapis.com`, `openidconnect.googleapis.com`, `www.googleapis.com`) and Microsoft (`login.microsoftonline.com`, `graph.microsoft.com`). No cloud endpoint is contacted unless you connect an account or upload/restore.
 - **Provider trust:** the provider sees only encrypted vault files, random object IDs, file sizes and access times (plus your account identity via OAuth). A compromised provider account can delete or roll back the mirror; restore is validated with Rust and the vault ID, but full-vault rollback detection is out of scope (same as other cloud-folder workflows).
-- **Not independently audited:** the cloud account code is covered by the tests listed below, not a third-party audit. Live OAuth sign-in and upload/download against real Dropbox, Google Drive and OneDrive accounts have **not** been exercised in this build because no OAuth client IDs were configured; test with a throwaway vault first.
+- **Not independently audited:** the cloud account code is covered by the tests listed below, not a third-party audit. 0.1.6 fixes Dropbox sync: the OAuth request now includes `files.metadata.read` (required by Dropbox to list the mirror) and uploads are verified against the remote file list and `state/root.pxr` bytes. A local end-to-end probe with the real Rust engine and a simulated remote confirmed upload → add file → upload → restore brings back both files. Live upload/restore against a real Dropbox account after enabling `files.metadata.read` and reconnecting is still to be confirmed by the reporter; Google Drive and OneDrive live flows remain unverified. Test with a throwaway vault first.
 - **No client secret / no embedded credentials:** you bring your own client ID; revoke access anytime in the provider's account security page (PixlGuard then shows Reconnect needed).
 - **Beta expiry:** after 5 February 2027, 23:59:59 UTC, linking, uploading, restoring and connecting are disabled in the read-only beta build; **Disconnect** remains available.
 - **Not yet supported:** pCloud, WebDAV, S3 and other providers; background/automatic sync; multiple accounts per provider; folder selection (each provider uses its dedicated PixlGuard app folder / `My Drive/PixlGuard`).
@@ -129,5 +135,5 @@ Large uploads use provider-native resumable/chunked sessions (Dropbox upload ses
 
 ## Testing record (0.1.3)
 
-- `flutter analyze` clean; `flutter test` → **60 passed**, including 9 new tests in `test/cloud_test.dart`: PKCE S256 derivation, authorize URLs/scopes for all three providers, token response parsing/refresh fallback/errors, loopback callback server (code/state), safe folder-name/path validation, encrypted-file whitelist, account JSON round-trip/client-ID lookup, and a Windows DPAPI write/read/delete round-trip (verifies the protected file does not contain the token and that deletion works).
+- `flutter analyze` clean; `flutter test` → **60 passed**, including 9 new tests in `test/cloud_test.dart`: PKCE S256 derivation, authorize URLs/scopes for all three providers (including Dropbox `files.metadata.read`), token response parsing/refresh fallback/errors, loopback callback server (code/state), safe folder-name/path validation, encrypted-file whitelist, account JSON round-trip/client-ID lookup, and a Windows DPAPI write/read/delete round-trip (verifies the protected file does not contain the token and that deletion works). 0.1.6 additionally ran a temporary local probe with the real Rust engine + simulated remote (create → import file → upload → import second file → upload → restore → both files present) and added post-upload remote verification; probe files were removed.
 - Not executed in this pass: live OAuth sign-in with real provider accounts (no client IDs configured), real upload/download/restore against Dropbox/Google Drive/OneDrive, and mobile browser-loopback sign-in on a physical Android device. See `docs/verification.md` §16.

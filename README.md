@@ -3,33 +3,33 @@
 **Privacy. Protected.** — an offline encrypted vault for Windows and Android, built by **Infinitepixelworks**.
 
 > ### Free public beta
-> **28 December 2026 → 5 February 2027, 23:59:59 UTC.** Anyone can download and use PixlGuard 0.1.5 beta for free (current build: **0.1.5 beta**, build 9). No PixlGuard account, no license key, no email. **After 5 February 2027 the beta build becomes read-and-export only.** From beta 3 onward, Android beta updates install from inside the app (**Settings → Updates**); 0.1.5 removes the duplicate Android Cloud sync card (built-in cloud accounts now live inside Security & integrity → Cloud & backup, section 04; Integrity back to 05), after the easy-to-find cloud setup guide in 0.1.4, built-in Dropbox/Google Drive/OneDrive accounts in 0.1.3, QuillSeal naming and mobile vault-deletion shortcuts in 0.1.2, the new pixel logo in 0.1.1 and optional fingerprint/face unlock in beta 4.
+> **28 December 2026 → 5 February 2027, 23:59:59 UTC.** Anyone can download and use PixlGuard 0.1.6 beta for free (current build: **0.1.6 beta**, build 10). No PixlGuard account, no license key, no email. **After 5 February 2027 the beta build becomes read-and-export only.** From beta 3 onward, Android beta updates install from inside the app (**Settings → Updates**); 0.1.6 fixes Dropbox sync — the app now requests `files.metadata.read` (required by Dropbox to list the mirror; enable it in the Dropbox App Console and tap Reconnect if you connected on 0.1.5 or earlier) and Upload verifies the remote file list and latest `state/root.pxr` bytes before reporting success. 0.1.5 merged the duplicate Android Cloud sync card into Cloud & backup (04); 0.1.4 added the cloud setup guide; 0.1.3 added built-in Dropbox/Google Drive/OneDrive accounts; 0.1.2 added QuillSeal naming and mobile vault-deletion shortcuts; 0.1.1 added the new pixel logo; beta 4 added optional fingerprint/face unlock.
 
 This repository is the public home of the PixlGuard beta: release downloads, release notes, documentation, the website source, and the issue tracker. The application source code (Rust core + Flutter apps) is currently private.
 
 - **Website:** <https://pixlguard.infinitepixelworks.workers.dev>
-- **Download:** [v0.1.5 release](https://github.com/bucks340/pixlguard/releases/tag/v0.1.5) (earlier betas remain available under their own tags)
+- **Download:** [v0.1.6 release](https://github.com/bucks340/pixlguard/releases/tag/v0.1.6) (earlier betas remain available under their own tags)
 - **License & devices:** <https://pixlguard.infinitepixelworks.workers.dev/license> — checkout and device management are built but **not on sale yet** (opens only after the independent security audit)
 - **Bug reports & feature requests:** [GitHub Issues](https://github.com/bucks340/pixlguard/issues)
 - **Security reports:** privately, per [`SECURITY.md`](SECURITY.md) — never a public issue
 
 ---
 
-## Download the free beta (v0.1.5)
+## Download the free beta (v0.1.6)
 
-**0.1.5 beta** (build 9) tidies the Android **Security & integrity** screen: the separate **Cloud sync** card (old section 05) is merged into **Cloud & backup** (section 04), where built-in Dropbox / Google Drive / OneDrive accounts now sit above the Android folder-link (SAF) and `.pxbackup` backup blocks; the account buttons are labelled **Upload to account** / **Restore from account**. Integrity is section 05 on both platforms; Windows keeps **Cloud sync** as section 04. No OAuth, token, sync-engine or vault-format changes. You still supply your own free developer-app client ID once per provider — the in-app 3-step guide from 0.1.4 is unchanged (`docs/cloud-accounts.md`), and **live sign-in/transfers against real provider accounts have not been exercised in this build**; try a throwaway vault first and report issues on GitHub. It is delivered in-app to testers on 0.1.4 beta (**Settings → Updates**); if you are on beta 2 or older, install 0.1.5 once from here.
+**0.1.6 beta** (build 10) fixes Dropbox sync when a just-uploaded file existed in the Dropbox folder but not in the restored vault. **Cause:** Dropbox requires the `files.metadata.read` scope to list a folder, and 0.1.3–0.1.5 did not request it. **Fix:** the OAuth request now includes `files.metadata.read`; if you connected Dropbox on 0.1.5 or earlier, enable `files.metadata.read` in the Dropbox App Console → Permissions and tap **Reconnect** in **Settings → Cloud accounts**. **Upload now verifies the mirror:** after uploading it re-lists the folder and checks every local encrypted file exists remotely with the right size and that remote `state/root.pxr` is byte-identical to the local committed root (one retry); if not, Upload reports a clear error and the local vault stays unchanged — a stale mirror can no longer be mistaken for success. Restore swap logic is unchanged (a local probe with the real Rust engine + simulated remote confirmed upload → add file → upload → restore yields both files). Dropping a normal file into the PixlGuard folder in the Dropbox app/web is intentionally ignored — add files inside the vault instead. Delivered in-app to 0.1.5 testers (**Settings → Updates**).
 
 | Platform | File | Size | SHA-256 |
 |---|---|---|---|
-| Windows 10/11 x64 | [`PixlGuard-0.1.5-windows-x64.zip`](https://github.com/bucks340/pixlguard/releases/download/v0.1.5/PixlGuard-0.1.5-windows-x64.zip) | 16.1 MB | `a4ac816e9cca0597aff478ecc68cac197a7de0d4e98aa843238c94eaee55f5cc` |
-| Android 8.0+ (API 26+) | [`PixlGuard-0.1.5-android.apk`](https://github.com/bucks340/pixlguard/releases/download/v0.1.5/PixlGuard-0.1.5-android.apk) | 73.7 MB | `3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47` |
+| Windows 10/11 x64 | [`PixlGuard-0.1.6-windows-x64.zip`](https://github.com/bucks340/pixlguard/releases/download/v0.1.6/PixlGuard-0.1.6-windows-x64.zip) | 16.1 MB | `77b5158948080a89ddeec7b8292d65374a449da47a5ec9fb573a5ea8710c38da` |
+| Android 8.0+ (API 26+) | [`PixlGuard-0.1.6-android.apk`](https://github.com/bucks340/pixlguard/releases/download/v0.1.6/PixlGuard-0.1.6-android.apk) | 73.7 MB | `f88014fbe6730ec7d8358ea47d48be7a812c67c22ea6e6a2506febd4ad177c14` |
 
-Reference checksums: [`SHA256SUMS.txt`](https://github.com/bucks340/pixlguard/releases/download/v0.1.5/SHA256SUMS.txt)
+Reference checksums: [`SHA256SUMS.txt`](https://github.com/bucks340/pixlguard/releases/download/v0.1.6/SHA256SUMS.txt)
 
 Verify the Windows download before running it:
 
 ```powershell
-certutil -hashfile PixlGuard-0.1.5-windows-x64.zip SHA256
+certutil -hashfile PixlGuard-0.1.6-windows-x64.zip SHA256
 ```
 
 or on Linux/macOS with the checksum file: `sha256sum -c SHA256SUMS.txt`.
@@ -42,7 +42,7 @@ or on Linux/macOS with the checksum file: `sha256sum -c SHA256SUMS.txt`.
 ### Android notes
 
 - Direct APK, not on Google Play. Android will ask you to allow installing from your browser or file manager.
-- **Signed with the permanent PixlGuard release key** — certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`. 0.1.5 beta is `versionCode` 9 signed with the same key, so it installs in place over beta 1–0.1.4; future versions will use the same key too.
+- **Signed with the permanent PixlGuard release key** — certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`. 0.1.6 beta is `versionCode` 10 signed with the same key, so it installs in place over beta 1–0.1.5; future versions will use the same key too.
 - **Built-in cloud accounts (0.1.3):** open **Settings → Cloud accounts** — the screen starts with a **How to connect — 3 steps** guide and each provider card has **Setup steps**, a copyable redirect URI and an **Open console** button. Paste your own free OAuth client ID for Dropbox, Google Drive and/or OneDrive (redirect URI `http://localhost:53682/oauth/callback`; same guide in [`docs/cloud-accounts.md`](docs/cloud-accounts.md) and on the website under **How to connect your cloud**), then connect. For each vault, open **Security & integrity → Cloud & backup → Choose cloud account…** on Android (built-in accounts now live in section 04, above the folder-link and `.pxbackup` blocks), or **Security & integrity → Cloud sync → Choose cloud account…** on Windows. Tap **Link this vault**, then **Upload to account** / **Restore from account** (Android) or **Upload encrypted copy** / **Restore from cloud** (Windows). The working vault stays local; only encrypted vault files are uploaded; tokens are stored in Android Keystore / Windows DPAPI. Sync is manual and single-writer (no background auto-sync or merge yet), and live provider sign-in/transfers have not been tested in this build.
 - **QuillSeal naming (0.1.2):** the encryption-suite display name is now simply **QuillSeal** (no numeric suffix) across app, website and docs. No cryptographic, format or updater changes.
 - **Delete a vault (0.1.2):** from the dashboard, tap a vault card's **⋯** menu → **Delete vault…** (unlock first if prompted), then type the vault name and confirm. Inside an unlocked vault, the shield button in the Explorer top bar opens **Security & integrity**; the delete card is at the bottom. On wide Windows windows the Explorer sidebar also has **02 Security & integrity**.
@@ -82,7 +82,7 @@ PixlGuard encrypts file contents, file names, folder names, and directory struct
 ## Verification at a glance
 
 - 52 Rust tests and 60 Flutter tests pass; `cargo fmt`, `cargo clippy -D warnings` and `flutter analyze` are clean. The website/licensing Worker has 16 unit tests, a 177-check end-to-end test and a headless-browser checkout test. Biometric unlock is covered by 13 Flutter tests; built-in cloud accounts by 9 Flutter tests (PKCE, authorize URLs, token parsing, loopback callback, paths/whitelist, account JSON, Windows DPAPI round-trip). **Live OAuth sign-in and transfers against real Dropbox/Google Drive/OneDrive accounts were not exercised in this build.**
-- 0.1.5 beta Windows release build (`FileVersion 0.1.5+9`) and Android release APK built from the same source; the APK (`versionCode` 9, `versionName` 0.1.5) signature was verified with `apksigner` (same permanent release certificate as earlier builds) and declares `INTERNET` + `REQUEST_INSTALL_PACKAGES` for the in-app updater and cloud accounts, and `USE_BIOMETRIC` for optional biometric unlock.
+- 0.1.6 beta Windows release build (`FileVersion 0.1.6+10`) and Android release APK built from the same source; the APK (`versionCode` 10, `versionName` 0.1.6) signature was verified with `apksigner` (same permanent release certificate as earlier builds) and declares `INTERNET` + `REQUEST_INSTALL_PACKAGES` for the in-app updater and cloud accounts, and `USE_BIOMETRIC` for optional biometric unlock.
 - Android 15 (API 35) emulator checks covered SAF file/folder streaming, encrypted folder backup, `.pxbackup` save/share/import, full restore after reinstall, cloud-folder link/upload/restore, background auto-lock, release `FLAG_SECURE`, and the in-app update flow up to Android’s “Do you want to update this app?” confirmation (download → size/SHA-256 verification → installer handoff). The on-device biometric scan itself has not yet been exercised on a physical device, and the 0.1.1–0.1.3 builds did not have a new emulator pass (see `docs/verification.md` §13–§16).
 - **Not independently audited yet.** See [`docs/security-review.md`](docs/security-review.md) and [`docs/verification.md`](docs/verification.md) for exactly what was and was not verified.
 

@@ -2,6 +2,43 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.6 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.6 beta (build 10)** fixes Dropbox cloud-account sync when a just-uploaded file existed in the Dropbox folder but did not appear in the restored vault. Delivered in-app to testers on 0.1.5 beta.
+
+### What was wrong and what changed
+
+- **Dropbox permission missing:** Dropbox requires **`files.metadata.read`** to list folders/read metadata. 0.1.3–0.1.5 requested only `account_info.read`, `files.content.read` and `files.content.write`, so Dropbox could create folders but listing the mirror failed or could not see the latest state.
+  - The OAuth request now includes `files.metadata.read`.
+  - **If you connected Dropbox on 0.1.5 or earlier:** open the Dropbox App Console → your app → **Permissions**, enable `files.metadata.read`, save, then tap **Reconnect** in **Settings → Cloud accounts**. Missing-permission errors now say exactly this, and the account is marked **Reconnect needed**.
+  - In-app setup steps, the website Cloud setup section and `docs/cloud-accounts.md` list all four permissions.
+- **Upload verification (all providers):** after uploading and removing obsolete remote files, PixlGuard re-lists the vault folder and checks that every local encrypted file exists remotely with the right size, that no obsolete whitelisted files remain, and that remote `state/root.pxr` is byte-for-byte identical (size + SHA-256) to the local committed root (one retry after 800 ms). If not, **Upload** fails with a clear message and the local vault is unchanged — a stale/partial mirror can no longer be presented as a successful upload and silently restore an older snapshot.
+- **Restore logic unchanged:** locks the vault, downloads whitelisted encrypted files to staging, validates with the Rust core and vault id, then swaps. A local end-to-end probe with the real Rust engine and a simulated remote (create vault → add file → upload → add second file → upload → restore) confirmed both files appear after restore.
+- **Not a bug:** dropping a normal file directly into the PixlGuard folder in the Dropbox app or website is intentionally ignored. That folder holds only encrypted vault files; add files inside the vault and use **Upload to account**.
+- No changes to vault format, Rust core, token storage or the other providers. Build metadata: `0.1.6+10`, Android `versionCode` 10 / `versionName` 0.1.6, same permanent release key.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.6-windows-x64.zip` | 16.1 MB | `77b5158948080a89ddeec7b8292d65374a449da47a5ec9fb573a5ea8710c38da` |
+| Android 8.0+ | `PixlGuard-0.1.6-android.apk` | 73.7 MB | `f88014fbe6730ec7d8358ea47d48be7a812c67c22ea6e6a2506febd4ad177c14` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **After updating:** if Dropbox was connected before 0.1.6, enable `files.metadata.read` in the Dropbox App Console and tap **Reconnect** before uploading/restoring; otherwise Dropbox will report the missing permission. Then try Upload (which now verifies) and Restore with a throwaway vault and report the exact snackbar if anything still goes missing.
+- Google Drive and OneDrive live flows remain unverified; sync is manual/single-writer (no background auto-sync or merge); pCloud, WebDAV and S3 are not implemented.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 60 Flutter tests (cloud test now also checks Dropbox `files.metadata.read`) and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.5 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
