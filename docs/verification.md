@@ -762,3 +762,50 @@ Website header showed the keyhole (“lock”) in the PixlGuard wordmark as **wh
 ### Limitations
 
 - Visual-only app release plus a new unsigned per-user Windows EXE installer; no trusted code signature yet, so SmartScreen warns for both installer and ZIP. 0.1.8 live folder sync remains foreground-only, Dropbox-only and not live-verified against a real Dropbox account; no OS virtual drive yet; no independent audit; sales closed; beta ends 5 February 2027 23:59:59 UTC.
+
+## 23. Windows in-app updates / 0.1.10 beta pass (2026-12-29)
+
+### Goal
+
+User request: "Also automatic updates on Android for Windows" — clarified as "I meant like Android for Windows": bring Android's in-app updater (Settings → Updates) to the Windows app.
+
+### What was implemented
+
+- **App (`update_service.dart`):** new `UpdatePlatform { android, windows }`; `UpdateService` is now platform-aware (`manifestUrl` defaults to `/api/updates/android` or `/api/updates/windows`, `platform` defaults from `Platform.isWindows` but is injectable for tests). `UpdateInfo.fromJson` / `parseUpdateManifest(body, platform)` validate per platform: Android keeps the existing `apk_url` trusted-host rules; Windows requires `installer_url` to be an HTTPS `.exe` under `https://github.com/bucks340/pixlguard/releases/download/` (Worker/other hosts rejected), plus lowercase 64-hex SHA-256, `size_bytes` 1..300 MB, positive `version_code`, and optional GitHub-tag release notes. `downloadApk` renamed `downloadUpdate`; saves `pixlguard-<versionCode>.apk` or `.exe` in `<temp>/updates/` with `.part` rename, size/Content-Length limits, progress and stale cleanup. New `installWindowsUpdate`: verifies file length and streamed SHA-256 in Dart; on mismatch deletes the file and throws `CHECKSUM_MISMATCH`; on success launches the setup EXE detached with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS /AUTOUPDATE=1`; launch failures throw `LAUNCH_FAILED`. Android methods (`canInstallUpdates`, `openInstallSettings`, `installApk`) unchanged.
+- **Settings UI (`settings_screen.dart`):** the real `UpdateService` is now created on `Platform.isAndroid || Platform.isWindows`; the same **Settings → Updates** card (section 04, About becomes 05) checks silently on open and on **Check for updates**. Windows shows Windows-specific copy (“The Windows installer (EXE) … verified against the published SHA-256, and run silently as a per-user install. PixlGuard closes, installs the new build and reopens on it.”), skips the Android permission flow, shows “The update installer is running — PixlGuard will close, install the new build and reopen automatically.”, keeps checksum-mismatch discard + **Try again**, and uses the restart icon for ready-to-install on Windows. Android UI/behavior unchanged (copy/strings preserved).
+- **Installer (`windows/installer/pixlguard.iss`):** version/build bumped to 0.1.10/14 and default paths to `v0.1.10`; added `[Code] IsAutoUpdate` checking `{param:AUTOUPDATE|0} = '1'` and a `[Run]` entry `pixlguard.exe` with `nowait runasoriginaluser; Check: IsAutoUpdate` so silent auto-updates relaunch the new build, while the existing postinstall checkbox stays for manual installs.
+- **Worker (`website/src/api.js`, `worker.js`, `wrangler.jsonc`):** new `handleWindowsUpdate(env)` + `GET /api/updates/windows`, configured by `WINDOWS_UPDATE_MANIFEST`; validates `installer_url` on GitHub releases ending `.exe`, SHA-256, size, version; returns `platform: 'windows'`, `installer_url`, `min_supported_version_code`, `beta_ends_at`. `ANDROID_UPDATE_MANIFEST` updated to build 14. `AppInfo` gained `windowsUpdateManifestUrl`.
+
+### Verification
+
+- `flutter analyze`: **No issues found**; `flutter test`: **70 passed** (15 in `test/update_test.dart`: Android manifest/card suite updated to fake next build 15, Android still requests permission/opens installer, Windows manifest parse + strict invalid cases (`http`, evil host, other repo, `.zip`, Worker host, APK-only, bad hash/size), Windows card flow without permission step, Windows checksum retry, `installWindowsUpdate` wrong-checksum deletion and Android-service `UNSUPPORTED` guard). Rust tests 52 unchanged.
+- `npm test` in `website/`: **17 passed** (new `handleWindowsUpdate` test: valid + defaults + 13 invalid cases + missing/bad JSON + untrusted notes dropped).
+- **Installer auto-update relaunch:** ran `PixlGuard-0.1.10-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS /AUTOUPDATE=1 /DIR=<temp>` → exit 0; installed `pixlguard.exe` FileVersion `0.1.10+14`; a `pixlguard.exe` process was observed running from the install directory after Setup finished (screenshot-free process/path check); stopped it, ran silent uninstall → exit 0, directory removed. Setup EXE is unsigned (`Get-AuthenticodeSignature` = `NotSigned`).
+- **Builds:** Android APK `versionCode='14'`, `versionName='0.1.10'` (aapt2 badging), signed by permanent certificate `349303c4…8f21` (apksigner); Windows app FileVersion `0.1.10+14`; setup EXE FileVersion `0.1.10.14` / `0.1.10 beta`.
+- **Live endpoints:** `/api/updates/windows` → `platform: windows`, `version_code: 14`, `version_name: "0.1.10"`, `build_label: "0.1.10 beta"`, `installer_url` = v0.1.10 setup EXE, `sha256: 30895db8…`, `size_bytes: 13538833`, `beta_ends_at: 2027-02-05T23:59:59Z`. `/api/updates/android` returned cached build 13 right after deploy; with a cache-busting query and then on the plain URL it served build 14 / `0.1.10 beta` / `e61b190a…` / 74189094.
+- **Website:** download cards updated to 0.1.10 with new setup/ZIP/APK sizes and hashes; 0.1.10 notes (Windows in-app updates, bootstrap manual update from older Windows builds); FAQ update answer covers Windows Settings → Updates; audit box/security/license updated to 0.1.10, 70 Flutter tests, 17 worker tests; `/security` describes unsigned Windows updater trust caveat. Worker deploys `9a707c36-dd5e-4d4d-bc24-acd8ed40888f` and `3ad96cdf-2490-49fb-96b7-3b3376dd4352`. All four v0.1.10 asset URLs return 200.
+- **Not executed:** live Windows in-app update against the deployed manifest on a physical machine (the updater first ships in 0.1.10, so the first end-to-end live update will be 0.1.10 → next release); live Android update to 0.1.10; GUI click-through of the Windows Settings card. Installer auto-launch was verified via silent install + process observation. Windows installer/app remain unsigned; see `docs/security-review.md` F18 and `docs/updates.md` for the unsigned trust-boundary discussion.
+
+### Artifacts (0.1.10 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.10-android.apk` | 74,189,094 | `e61b190af9cc80eb58ae58e2b4fdfa52074a36c128678d9350b6add71d60f92d` |
+| `PixlGuard-0.1.10-windows-x64-setup.exe` | 13,538,833 | `30895db814c9a1bc867dcefddfb7da5687c9379011f8b9db04272c6e7a3324d0` |
+| `PixlGuard-0.1.10-windows-x64.zip` | 16,172,957 | `f71e981eff24f949ea2ef000d839a9f9e6153598f89f342e17e91498d24d57bc` |
+| `SHA256SUMS.txt` | 299 | `1d548f472df79d2bc981579bab57aad3657fab93633b5961de293ee8bc9e64a3` |
+
+- GitHub prerelease **v0.1.10** — “PixlGuard 0.1.10 beta — Windows in-app updates” — published; release API digests match the local hashes.
+- Test fake next build bumped to 15 (`0.1.0 beta 15`) while `AppInfo.buildNumber` is 14.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST` (build 14, `0.1.10`, APK `e61b190a…`, 74189094) and `WINDOWS_UPDATE_MANIFEST` (build 14, `0.1.10`, setup EXE `30895db8…`, 13538833).
+- Docs updated: `README.md`, `docs/updates.md` (Android + Windows sections, release checklist, security notes, 0.1.10 record), `docs/user-guide.md` (Settings + Updating PixlGuard Windows section), `docs/development.md` (0.1.10+14, updater architecture), `docs/security-review.md` (F18), `docs/verification.md` this section; public repo README/CHANGELOG/docs/website synced.
+
+### Limitations
+
+- Windows in-app update **integrity relies on HTTPS + manifest SHA-256** because the installer and app are unsigned; a trusted code-signing certificate remains outstanding (F17/F18). No Authenticode verification is performed before launching the setup EXE yet.
+- No background auto-update: checks happen when Settings opens (silent) or **Check for updates** is tapped; downloads/installs require **Download & install**.
+- The setup EXE remains in `%TEMP%\updates` until the next update/stale cleanup; running from a portable ZIP migrates to the per-user installed copy; no delta updates.
+- Live Dropbox live-folder-sync verification, Android live provider flows, health of physical-device install/update cycles, OS virtual drive phases, independent audit, and paid launch all remain pending as before; Windows build unsigned; sales closed; beta ends 5 February 2027 23:59:59 UTC.

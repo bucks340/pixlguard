@@ -121,7 +121,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 - **Theme:** System, Dark, or Light.
 - **Automatic locking:** 1, 5, 15, 30, or 60 minutes of inactivity. Changing this applies to currently unlocked vaults.
 - **Lock when app is backgrounded:** recommended; turning it off still keeps the inactivity timeout.
-- **Updates (Android only):** in-app beta updates. Opening Settings runs a silent check; **Check for updates** runs it on demand. When a newer build exists, the card shows its version and size with **Download & install**, a download progress bar, Android's install-permission prompt if needed, and an **Install update** button that opens Android's package installer. See section 11.
+- **Updates (Android & Windows):** in-app beta updates. Opening Settings runs a silent check; **Check for updates** runs it on demand. When a newer build exists, the card shows its version and size with **Download & install** and a download progress bar. Android shows its install-permission prompt if needed and opens the package installer; Windows downloads the setup EXE, verifies its SHA-256, runs it silently as a per-user install and reopens PixlGuard on the new build. See section 11.
 - **About:** version/build, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, QuillSeal/format summary, network note (no telemetry; updates on request), badges, and open-source licenses.
 
 ## 7. Android notes
@@ -203,9 +203,16 @@ PixlGuard calls its encryption suite **QuillSeal** — the name shown in the app
 
 Beta 3 is the first build that contains the updater, so installing beta 3 is a one-time manual download (website or GitHub release). Later builds are delivered in-app. Android needs internet access for these checks/downloads (`INTERNET`) and permission to hand the verified APK to the installer (`REQUEST_INSTALL_PACKAGES`); no vault data is ever sent.
 
-### Windows
+### Windows (in-app updates, 0.1.10 and later)
 
-There is no in-app updater for Windows yet. Lock your vaults, close PixlGuard, download the latest portable ZIP from the website or GitHub releases, verify its SHA-256, and replace the old folder (your vault folders and library are separate and unaffected).
+1. Open **Settings → Updates**. Opening Settings checks the update server silently; **Check for updates** does the same on demand and shows any error.
+2. When a newer beta is available, the card shows its version, build number and download size. Tap **Download & install**. The Windows setup EXE (about 13.5 MB) downloads inside the app with a progress bar.
+3. PixlGuard verifies the file's size and SHA-256 in Dart, then starts the installer silently as a per-user install (no admin/UAC prompt). The installer closes PixlGuard if it is open, installs the new build and relaunches it automatically. The UI briefly shows “The update installer is running — PixlGuard will close, install the new build and reopen automatically.” Your vaults, library and settings are kept.
+4. If you were running the portable ZIP, the updater installs the per-user copy under `%LOCALAPPDATA%\Programs\PixlGuard` and launches that copy; the old portable folder is no longer used and can be deleted.
+5. A corrupted or tampered download fails the SHA-256 check, is discarded, and the card offers **Try again**. The Windows app and installer are **unsigned during the beta** — Windows cannot verify the publisher, so the SHA-256 check plus HTTPS is the only integrity gate; see `docs/updates.md` for the trust discussion.
+6. The in-app updater first ships in **0.1.10 (build 14)**: older Windows builds/portable ZIPs need a one-time manual update to 0.1.10 (installer or ZIP from the website/GitHub). Later Windows releases are delivered in-app.
+
+To update manually instead: close PixlGuard, download the latest installer or portable ZIP from the website or GitHub releases, verify the published SHA-256, and run it (vault folders and the library are separate and unaffected).
 
 ## 12. Biometric unlock (Android, beta 4 and later)
 

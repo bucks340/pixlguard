@@ -2,6 +2,46 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.10 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.10 beta (build 14)** adds **in-app updates on Windows**, matching Android's Settings → Updates flow. Delivered in-app to Android testers on 0.1.9 beta.
+
+### What's new in 0.1.10
+
+- **Windows in-app updates:** open **Settings → Updates** (or tap **Check for updates**). The app checks `GET /api/updates/windows`; when a newer beta exists it shows version, build and size with **Download & install**. It downloads the official `PixlGuard-<version>-windows-x64-setup.exe` with a progress bar, verifies file size + SHA-256 in Dart, then launches it silently as a per-user install (`/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS /AUTOUPDATE=1`). The installer closes PixlGuard if needed, replaces the files in `%LOCALAPPDATA%\Programs\PixlGuard` and relaunches the new build automatically. Vaults, settings and cloud tokens are untouched.
+- **No Android-style permission step on Windows:** the installer is per-user (`PrivilegesRequired=lowest`) so there is no admin/UAC prompt. A failed SHA-256 check discards the download and offers **Try again**.
+- **Checks are still opt-in/foreground:** opening Settings runs a silent check; **Check for updates** runs it on demand; downloads/installs require **Download & install**. Nothing runs in the background.
+- **Portable ZIP users:** running the update installs the per-user copy and launches it; the old portable folder can be deleted.
+- **Bootstrap:** the Windows updater first ships in 0.1.10 (build 14); older Windows builds/portable ZIPs need one manual update to 0.1.10 first (installer or ZIP). Later Windows releases install in-app.
+- **Trust note:** the Windows app and installer are **unsigned** during beta, so Windows in-app updates cannot verify a publisher signature; integrity relies on HTTPS to the Worker + GitHub, strict manifest validation (GitHub release `.exe` URL, size, SHA-256) and the manifest SHA-256 itself. A trusted code-signing certificate is still needed. See `docs/updates.md`.
+- **Server:** new `GET /api/updates/windows` endpoint with strict validation, configured by `WINDOWS_UPDATE_MANIFEST`; Android manifest now serves build 14.
+- **Installer:** Inno Setup script updated to 0.1.10/build 14 with an `IsAutoUpdate` relaunch entry; silent install + `/AUTOUPDATE=1` relaunch verified.
+- Build metadata: `0.1.10+14`, Android `versionCode` 14 / `versionName` 0.1.10, same permanent Android release key; Windows `FileVersion` 0.1.10+14; setup EXE `FileVersion` 0.1.10.14 / `0.1.10 beta`.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.10-windows-x64-setup.exe` | 13.5 MB | `30895db814c9a1bc867dcefddfb7da5687c9379011f8b9db04272c6e7a3324d0` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.10-windows-x64.zip` | 16.2 MB | `f71e981eff24f949ea2ef000d839a9f9e6153598f89f342e17e91498d24d57bc` |
+| Android 8.0+ | `PixlGuard-0.1.10-android.apk` | 74.2 MB | `e61b190af9cc80eb58ae58e2b4fdfa52074a36c128678d9350b6add71d60f92d` |
+
+A `SHA256SUMS.txt` file (3 entries, 299 bytes) is attached to the release as well (`1d548f472df79d2bc981579bab57aad3657fab93633b5961de293ee8bc9e64a3`). Earlier builds remain available under their own tags (`v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; 52 Rust tests, **70 Flutter tests** and **17 licensing-worker tests** passed (new Windows manifest/update-card/installer-guard tests and `handleWindowsUpdate` worker tests). Installer silent auto-update relaunch tested (`/AUTOUPDATE=1`); setup EXE is `NotSigned`.
+- **Not yet exercised:** live Windows in-app update from 0.1.10 to a newer release against the deployed manifest (bootstrap means the first live Windows update will be 0.1.10 → next beta); live Android update to 0.1.10; physical-device click-through of the Windows Settings card.
+- **Encrypted cloud accounts** remain manual/single-writer and encrypted-only; Dropbox live folder sync remains foreground-only, Dropbox-only, plaintext to the paired Dropbox folder, and awaiting real-account verification.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows installer and build are unsigned.** No trusted code-signing certificate is configured, so SmartScreen may warn for both the EXE installer and the portable ZIP; verify the SHA-256 above before running. Windows in-app updates therefore cannot verify a publisher signature yet — see `docs/updates.md`. In-app updates are available on Android (beta 3+) and Windows (0.1.10+); biometric unlock is Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.9 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
