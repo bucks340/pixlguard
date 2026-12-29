@@ -187,7 +187,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 
 ## 10. Security expectations
 
-**UI note (0.1.16+):** the Windows and macOS apps no longer draw the four small decorative L-shaped corner crop marks around pages; the paper/midnight backdrop, fibres, grid, ledger rule and layout are otherwise unchanged. Android keeps the corner marks on wide layouts. The macOS installer DMG from 0.1.15 is unchanged.
+**UI note (0.1.18+):** the decorative L-shaped corner crop marks have been removed from every platform, including Android (Windows/macOS since 0.1.16); the paper/midnight backdrop, fibres, grid, ledger rule and layout are otherwise unchanged. The macOS installer DMG from 0.1.15 is unchanged. **Android landscape:** Welcome uses Android on-device wording, Explorer hides desktop keyboard-shortcut hints/tooltips, Create vault waits for you to tap the name field instead of auto-opening the keyboard, and dialogs keep a slim single-line title pinned above the scrollable body and action row while the keyboard is open.
 
 PixlGuard protects vault data at rest. It does not protect against malware, keyloggers, a compromised operating system, memory forensics, or someone using your already-unlocked device. Keep your operating system updated, use full-disk encryption and a screen lock, and lock vaults when you step away. See `docs/threat-model.md`.
 

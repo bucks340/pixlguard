@@ -2,6 +2,44 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.18 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.18 beta (build 22)** fixes **Android landscape (horizontal) layout issues** and **removes the decorative corner crop marks from Android too** — the corner marks are now gone on every platform.
+
+### What's new in 0.1.18
+
+- **Corner crop marks removed everywhere:** the decorative L-shaped corner marks are deleted from the app (`CropMarks` widget removed; `AppPage` no longer has a `cropMarks` flag). The full-bleed paper/midnight backdrop, fibres, grid and ledger rule remain. Android wide layouts no longer show the marks.
+- **Android landscape fixes:** Welcome cards use Android private-app-storage / device-storage wording instead of desktop copy (`this PC`, "Choose where…"); Explorer hides desktop keyboard-shortcut hints/tooltips (`Ctrl F`, `(Ctrl+L)`, `(Ctrl+Shift+N)`, `(F5)`) on Android; Create vault no longer auto-opens the keyboard on entry on an Android landscape phone; and short landscape dialogs pin a slim single-line title + close button above the scrollable body so the delete-vault dialog keeps its title, full input and Cancel/Delete actions above the keyboard.
+- **Build metadata:** `0.1.18+22`; Android `versionCode` 22 / `versionName` 0.1.18 signed with the permanent release key; Windows `FileVersion` 0.1.18+22; setup EXE `FileVersion` 0.1.18 beta / `ProductVersion` 0.1.18.22. No Rust core changes; test fake next build bumped to 23.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Android 8.0+ | `PixlGuard-0.1.18-android.apk` | 74,287,394 bytes | `2774a3f7965c7ecc43a9cd7f3c1363aba8a2146d695644eda1a99df470c998e5` |
+| macOS 12+ — installer disk image (.dmg), universal x86_64 + arm64, ad-hoc signed | `PixlGuard-0.1.18-macos-universal.dmg` | 28,128,256 bytes | `6aa340e8cb90c7938bcf4a620e425dade503eac8e56cd0347a8a755c3cc2c0a2` |
+| macOS 12+ — portable/updater ZIP, universal, unsigned/ad-hoc | `PixlGuard-0.1.18-macos-universal-unsigned.zip` | 27,411,124 bytes | `1029b2c4e60771329fce475c74cea4cf71b3cba3d7e7ee483345ccd1193c1b8a` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.18-windows-x64-setup.exe` | 13,599,669 bytes | `82142368e92b7fa7ab691e083c155694e3f3cb4a74f059c5e4d23859e980ca23` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.18-windows-x64.zip` | 16,254,678 bytes | `7dfcd27287eb3cdd118aa7f0f7bf8b5ef6a44db87d44c0b881525e85caf9d483` |
+
+A `SHA256SUMS.txt` file (5 entries, 514 bytes) is attached to the release as well (`4c27114861db1616990d16e2c0e1257daf37c6651298ced47ab5c78176e9a4fb`). Earlier builds remain available under their own tags (`v0.1.17`, `v0.1.16`, `v0.1.15`, `v0.1.14`, `v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 93 Flutter tests and 18 licensing-worker tests** passed (landscape dialog case asserts the tight pinned title + full input + actions; backdrop test asserts the full-height backdrop with `CropMarks` deleted; fake next build 23 while `AppInfo.buildNumber` is 22).
+- **Android emulator QA (landscape, release APK):** Android 15, 1080×2400 at 420 dpi — Welcome showed Android on-device copy; Create vault opened with the keyboard hidden; Explorer showed plain Lock vault / New folder / Refresh tooltips and no `Ctrl F` hint; delete-vault dialog with keyboard shown (IME top y=496 px) kept title, full input (y=228–318 px) and Cancel/Delete actions (y=333–459 px) above the keyboard. App uninstalled and emulator shut down afterwards.
+- **Windows upgrade:** final 0.1.18 setup installed silently over the installed 0.1.17 with exit 0; installed payload matches the 0.1.18 portable ZIP, one `PixlGuard 0.1.18 beta` uninstall entry, updated shortcuts.
+- **macOS CI build:** GitHub Actions `macos-15` (run `52542088429`) passed Rust tests, Flutter analyze/tests, `flutter build macos --release`, ZIP + `dmgbuild` DMG, `hdiutil verify`, DMG content checks and upload. `PixlGuard.app` universal **x86_64 arm64**, bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`); DMG keeps the 0.1.15 layout/background/volume icon.
+- **Not exercised on physical hardware by the maintainer:** physical Android devices / third-party keyboards / foldables / split-screen; Finder UI/DMG presentation, Touch ID and the macOS update swap/relaunch on a physical Mac; Windows Hello prompts; Windows SmartScreen click-through.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS DMG/ZIP are ad-hoc signed only** (no Developer ID/notarization) — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.17 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
