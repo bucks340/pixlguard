@@ -8,6 +8,15 @@ PixlGuard 0.1.3 adds built-in cloud accounts: sign in to your own **Dropbox**, *
 
 `docs/cloud-sync.md` covers the older desktop sync-folder / Android SAF folder workflows; this file covers the built-in account providers.
 
+## Quick start (0.1.4+)
+
+1. In the app open **Settings → Cloud accounts** (or a vault → **Security & integrity → Cloud sync → Choose cloud account…**). The screen starts with **“How to connect — 3 steps”**.
+2. On the provider card tap **Setup steps for Dropbox / Google Drive / OneDrive** — it lists exactly where to click, which permissions to enable, the redirect URI with a copy button, and an **Open console** button that launches the provider's developer page in your browser.
+3. Paste your developer app's client ID into the provider card and tap **Connect**. Sign in through the browser with your normal provider account (2FA works as usual); PixlGuard never sees that password.
+4. Open the vault’s **Security & integrity → Cloud sync**, tap **Link this vault**, then **Upload encrypted copy** or **Restore from cloud**.
+
+The same walkthrough is on the website under **How to connect your cloud** (section `#cloud-setup` on the home page and in the FAQ). Setup steps are also shown by default on any provider card that has no client ID yet.
+
 ## What gets uploaded
 
 Only the same whitelisted encrypted files the vault format already uses:
@@ -62,7 +71,7 @@ Google issues refresh tokens for desktop clients with PKCE and `access_type=offl
 3. **API permissions → Microsoft Graph → Delegated permissions:** add `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access`.
 4. Copy the **Application (client) ID** → paste as the OneDrive OAuth client ID in PixlGuard.
 
-The client ID fields can also be pre-filled at build time with `--dart-define=PIXLGUARD_DROPBOX_CLIENT_ID=…`, `--dart-define=PIXLGUARD_GOOGLE_DRIVE_CLIENT_ID=…`, `--dart-define=PIXLGUARD_ONEDRIVE_CLIENT_ID=…`.
+The client ID fields can also be pre-filled at build time with `--dart-define=PIXLGUARD_DROPBOX_CLIENT_ID=…`, `--dart-define=PIXLGUARD_GOOGLE_DRIVE_CLIENT_ID=…`, `--dart-define=PIXLGUARD_ONEDRIVE_CLIENT_ID=…`. In-app guidance is in `lib/core/cloud/cloud_models.dart` (`CloudProviderMeta.consoleUrl`, `consoleLabel`, `setupSteps`) and `lib/features/cloud/cloud_accounts_screen.dart` (`_HowToConnectCard`, `_SetupStepsPanel`).
 
 ## Sign-in flow
 

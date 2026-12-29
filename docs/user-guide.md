@@ -111,6 +111,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 - **Change password** asks for your current password and a new password. Only the key envelope is rewritten atomically; encrypted files are not rewritten.
 - **Verify integrity** authenticates every folder node and encrypted file on disk, checks metadata sizes, and reports missing or unreferenced objects. Verification is read-only and can be cancelled.
 - **Clean up unused data** appears when unreferenced encrypted leftovers are found (for example after an interrupted operation). Cleanup refuses to run if the committed vault tree is damaged.
+- **Cloud sync** links this vault to a connected Dropbox, Google Drive or OneDrive account and lets you upload/restore its encrypted mirror — see section 8 and `docs/cloud-accounts.md`. In-app setup steps are in **Settings → Cloud accounts**.
 - **Delete vault…** permanently deletes the encrypted vault folder and removes it from your library. You must type the vault name to confirm.
 
 ## 6. Settings

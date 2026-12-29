@@ -45,6 +45,6 @@
     // Latest published Android build, served by GET /api/updates/android for
     // in-app updates. Update version_code/build_label/apk_url/sha256/size_bytes
     // (and release_notes_url/released_at) on every release.
-    "ANDROID_UPDATE_MANIFEST": "{\"version_code\":7,\"version_name\":\"0.1.3\",\"build_label\":\"0.1.3 beta\",\"channel\":\"beta\",\"apk_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.3/PixlGuard-0.1.3-android.apk\",\"sha256\":\"8ca95cb4edf37bc0770d5eb581674b642ae82d2edb5a624da0c5c9ba096117ab\",\"size_bytes\":73648574,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.3\"}",
+    "ANDROID_UPDATE_MANIFEST": "{\"version_code\":8,\"version_name\":\"0.1.4\",\"build_label\":\"0.1.4 beta\",\"channel\":\"beta\",\"apk_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.4/PixlGuard-0.1.4-android.apk\",\"sha256\":\"dedef6dd6560b4fd0f03a320090c5f485fd0a3969f35441dc7d4c7f287ff36e5\",\"size_bytes\":73665210,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.4\"}",
   }
 }

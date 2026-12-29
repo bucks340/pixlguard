@@ -482,3 +482,47 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - **Not implemented:** pCloud, WebDAV, S3; multiple accounts per provider; custom remote folder selection (each provider uses its PixlGuard app folder / `My Drive/PixlGuard`).
 - No emulator or physical-device click-through was run for the new Settings/Cloud sync screens in this pass; layouts compile and `flutter analyze`/tests pass, and the narrow Settings update test still passes with the added Cloud accounts section.
 - No independent audit yet; sales remain closed (`SALES_OPEN=false`); Windows build remains unsigned; app-side license entry still not implemented.
+
+## 17. Cloud account setup guide / 0.1.4 beta pass (2026-12-29)
+
+### Changes
+
+- **In-app setup guide (Cloud accounts screen, `lib/features/cloud/cloud_accounts_screen.dart`):**
+  - New **“How to connect — 3 steps”** card at the top of Settings → Cloud accounts (create a free provider developer app, paste its public client ID and add the redirect URI, sign in through the browser; client ID is not a password and no client secret is needed). Notes that older versions reach the same place via Security & integrity → Cloud sync → Choose cloud account….
+  - Per-provider **Setup steps** (`_SetupStepsPanel`): numbered steps from `CloudProviderMeta.setupSteps` with the real redirect URI substituted, a copyable redirect URI box, and **Open console** buttons (`CloudProviderMeta.consoleLabel/consoleUrl`, opened via the existing `openCloudBrowser` platform helper). Steps are shown by default on any provider card that has no client ID/account yet; otherwise a “Setup steps for <provider>” button expands them. The “Hide setup steps” button appears once a client ID or account exists.
+  - Client ID helper text reworded; compact hint replaced by the setup panel. No changes to OAuth scopes, token storage, provider HTTP clients, upload/restore logic or Rust.
+  - Vault **Cloud sync** card (`vault_details_screen.dart`) points to the next screen's 3-step setup guide when no account is linked.
+- **Website (`website/public/index.html`, `styles.css`):** new **How to connect your cloud** section (`#cloud-setup`) between Platforms and Download: three-step overview, copyable redirect URI (`http://localhost:53682/oauth/callback`), three provider cards with numbered steps/permissions/console links, where files go, the live-verification caveat and a link to `docs/cloud-accounts.md`. Linked from the header nav (**Cloud**), footer (**Cloud setup**) and the cloud FAQ answer, which now spells out the one-time client ID + points to the guide. `.cloud-guide`/`.cloud-step*` styles added with a single-column mobile layout.
+- **Docs:** `docs/cloud-accounts.md` gains a **Quick start (0.1.4+)** section; `docs/user-guide.md` Security & integrity list mentions Cloud sync and points to the guide; `docs/development.md` version metadata `0.1.4+8` and setup-guide code map; README updated.
+- **Version:** `pubspec.yaml` `0.1.4+8`, `AppInfo.versionName = '0.1.4'`, `AppInfo.buildNumber = 8`, Android `versionCode` 8.
+
+### Tests
+
+- `flutter analyze`: **No issues found**.
+- `flutter test`: **60 passed** (same suites; no new tests in this pass — UI copy/guide changes only).
+- Worker: `npm test` → **16 passed** (unchanged).
+
+### Artifacts (0.1.4 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.4-android.apk` | 73,665,210 | `dedef6dd6560b4fd0f03a320090c5f485fd0a3969f35441dc7d4c7f287ff36e5` |
+| `PixlGuard-0.1.4-windows-x64.zip` | 16,051,181 | `a504fa1697273913b21dd4af91039a1086abebc65a32a7e148c6df555a1f3d58` |
+| `SHA256SUMS.txt` | 192 | `289039a1381029b0ec0a1b22b5058a7bf5bd75f3f0b28b96a0287c07882062b3` |
+
+- Android: `aapt2` `versionCode='8'`, `versionName='0.1.4'`; `apksigner` verifies with permanent certificate SHA-256 `349303c4…8f21`; permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`).
+- Windows: `pixlguard.exe` `FileVersion = ProductVersion = 0.1.4+8`; portable folder zipped as `PixlGuard-0.1.4-windows-x64.zip`.
+- GitHub prerelease **v0.1.4** — “PixlGuard 0.1.4 beta — easy-to-find cloud account instructions” — published with the three assets.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 8`, `version_name: "0.1.4"`, `build_label: "0.1.4 beta"`, `apk_url` = 0.1.4 APK, `sha256: dedef6dd…`, `size_bytes: 73665210`.
+- Website deployed as version **`5633edd1-942e-40ed-9a91-25d0eb32aba1`**; 0.1.4 wording/download cards/hashes/links, new Cloud setup nav/footer links and `#cloud-setup` section with provider cards and copy button; security dossier updated to v0.1.4 / build 8 / versionCode 8 with a pointer to the in-app setup guide; license footer 0.1.4.
+- Live checks: manifest → `version_code: 8`, `build_label: "0.1.4 beta"`, `sha256: dedef6dd…`, `size_bytes: 73665210`; 0.1.4 APK/ZIP/SHA256SUMS URLs → `200` with matching sizes; homepage contains `0.1.4 beta`, both new hashes, `id="cloud-setup"`, the redirect URI and provider setup steps, and no placeholders; `/security` shows `0.1.4 beta`, `build 8`, `versionCode` 8 and the setup-guide note; headless Chrome rendered the new section without console errors (screenshot reviewed).
+- Docs updated: README (0.1.4 notes), `docs/cloud-accounts.md` Quick start, `docs/user-guide.md`, `docs/development.md`, `docs/updates.md` (0.1.4 record), `docs/verification.md` this section; public repo README, CHANGELOG, docs and website synced.
+
+### Limitations
+
+- Cloud setup still requires your own OAuth developer app client ID per provider in this beta; the built-in one-tap client IDs are not included. **Live** OAuth sign-in/transfers against real Dropbox, Google Drive and OneDrive accounts remain unverified (see §16).
+- No emulator or physical-device click-through was run for the new setup-guide UI in this pass; `flutter analyze` and the 60-test suite pass, including the narrow Android Settings render test, and the website section was checked in headless Chrome.
+- No independent audit yet; sales remain closed; Windows build remains unsigned.
