@@ -2,6 +2,43 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.15 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.15 beta (build 19)** adds a **styled macOS disk image installer (.dmg)**: open the disk image, drag **PixlGuard** onto **Applications**, eject and launch.
+
+### What's new in 0.1.15
+
+- **macOS installer DMG:** `PixlGuard-0.1.15-macos-universal.dmg` is a universal **x86_64 + arm64**, ad-hoc signed app in a Finder window with a custom PixlGuard paper/ink background, the app icon on the left, an **Applications** drop link on the right, a pixel arrow and drag instructions, plus a custom volume icon built from the app icon.
+- **Headless styling in CI:** the GitHub Actions `macos-15` workflow installs `dmgbuild` (Python `ds_store`/`mac_alias`) in a temporary venv and generates window bounds, icon positions, HiDPI background (`.background.tiff`), `.DS_Store` and `.VolumeIcon.icns` without Finder AppleScript. It verifies the image with `hdiutil verify`, mounts it read-only and checks `PixlGuard.app`, `Applications -> /Applications`, background artwork, `.DS_Store` and `.VolumeIcon.icns`. A plain `hdiutil` fallback remains if `dmgbuild` is unavailable.
+- **ZIP stays for the in-app updater:** `PixlGuard-0.1.15-macos-universal-unsigned.zip` and `GET /api/updates/macos` (`zip_url`) still power **Settings → Updates** on macOS; the DMG is the manual installer for new installs/reinstalls and is not referenced by the update manifest.
+- **Version/build metadata:** `0.1.15+19`; Android `versionCode` 19 / `versionName` 0.1.15 signed with the permanent release key; Windows `FileVersion` 0.1.15+19; setup EXE `FileVersion` 0.1.15 beta / `ProductVersion` 0.1.15.19. No app feature or Rust core changes (all 0.1.14 Touch ID/Windows Hello/in-app-update features remain); test fake next build bumped to 20.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| macOS 12+ — installer disk image (.dmg), universal x86_64 + arm64, ad-hoc signed | `PixlGuard-0.1.15-macos-universal.dmg` | 28,120,064 bytes | `e179d7be261279b9532fc5c09f1505459113aa2bc2c17aa2fb3dceeadf6337be` |
+| macOS 12+ — portable/updater ZIP, unsigned/ad-hoc | `PixlGuard-0.1.15-macos-universal-unsigned.zip` | 27,405,576 bytes | `a1d198c0da124b6769f3808c5505b23e579cc43b84b0ea448db9300d5be6e085` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.15-windows-x64-setup.exe` | 13,595,411 bytes | `aaecebad9e178d96aa1db50db35be26b6dda53618aa16c16c9829a54746f042e` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.15-windows-x64.zip` | 16,255,285 bytes | `f96fd00bb7c5b5d41df8e9b9e732dbda7cd1034499353fd7fc48d7efb2e17830` |
+| Android 8.0+ | `PixlGuard-0.1.15-android.apk` | 74,205,478 bytes | `23b8223f94e00a094344afbfbca31611cef3d612a67df50106c0c3d6f80b8a6b` |
+
+A `SHA256SUMS.txt` file (5 entries, 514 bytes) is attached to the release as well (`ba40ca331722341ecb11d361e21e2856ce6c200ab67bbcfb7e7f31bc6f227543`). Earlier builds remain available under their own tags (`v0.1.14`, `v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 89 Flutter tests and 18 licensing-worker tests** passed (0.1.15 is a packaging release; suite unchanged from 0.1.14).
+- **macOS CI build:** GitHub Actions `macos-15` (run `52526782697`) passed Rust tests, Flutter analyze/tests, `flutter build macos --release`, ZIP and `dmgbuild` DMG creation, `hdiutil verify`, DMG content checks and upload. The DMG's read-only mount check confirmed `PixlGuard.app`, `Applications -> /Applications`, `.background.tiff`, `.DS_Store` (configured Finder layout) and `.VolumeIcon.icns`; `PixlGuard.app` is universal **x86_64 arm64**, bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`).
+- **Not exercised on physical hardware by the maintainer:** opening the DMG in Finder on a Mac (CI verified image validity, mounted contents and layout files), Touch ID/Windows Hello prompts, and the macOS update swap/relaunch.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS DMG/ZIP are ad-hoc signed only** (no Developer ID/notarization) — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.14 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
