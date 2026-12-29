@@ -1155,3 +1155,24 @@ Add macOS support, create a private GitHub repository for the app source, build/
 ### Limitations
 
 - UI-only release: the selected-chip fix changes colours/borders/typography only; the background-lock slider is a presentation replacement for `InkSwitch` and toggles the same persisted `lock_on_background` setting, so background-locking and picker-deferral behaviour are unchanged. Widget tests verify widget style/state and finite animation values, not rendered pixels or screen-reader traversal on a physical device; the slider has no separate reduced-motion branch beyond its short 420 ms duration. No per-provider account behaviour, live-sync engine logic, database schema, Rust, vault crypto, OAuth scopes or updater changed. Windows/macOS artifacts remain unsigned/ad-hoc signed; independent audit and paid launch remain pending; sales closed; beta ends 5 February 2027 23:59:59 UTC.
+## 35. Website 0.2.0 polish pass (2026-12-29)
+
+### Request
+
+Follow-up polish pass on the public site after shipping 0.2.0 (no app/artifact change).
+
+### Implementation
+
+- **Layout/defects:** `.platform li` flex layout that split inline `<strong>`/`<code>` into separate columns was changed to block flow with absolutely positioned pixel squares; inline code/strong styling added. Security dossier `code { white-space: nowrap }` overflow fixed by wrapping code, `min-width: 0` on `.status-grid > *` and card text wrapping; cloud redirect URI wraps in `.hash-box`; mobile nav panel meets viewport edges ≤680 px; 404 page gained a mobile nav toggle; hamburger swaps to an X with open/close label, outside-click/Escape/resize close, and CTA no longer inherits dashed underline.
+- **Facts/copy fix:** Android download row now reads `0.2.0 beta` / `74.9 MB` (matching build 25 APK 74,861,038 bytes); removed the literal `**Lock when app is backgrounded**` Markdown and stray backticks from `security.html`; replaced split inline math/list punctuation left over from history copy.
+- **Hierarchy/scanability:** long release history on the homepage (per-platform version notes + full-width “What's new in 0.2.0 — and what remains from 0.1.20 and 0.1.19”) and the security page (builds/verification history `0.1.1 → 0.2.0`) moved into native `<details class="disclosure">` expanders while current release facts and the “not yet audited” caveat stay visible. Kicker typography restored to 10.5 px mono inline flow with balanced wrapping and non-breaking dot separators; section headings use `text-wrap: balance`; download meta uses `overflow-wrap: anywhere` + non-breaking units.
+- **Accessibility/browser surfaces:** `--muted` darkened to `#6b6457` (AA on paper), themed caret/scrollbar/accent colours, bright focus outline on dark surfaces, reduced-motion also disables disclosure `+` transitions, shared polite live region for copy feedback with non-stacking timers, accessible names for external/summary controls, dead CSS removed. Brand-language kickers/italic serif headings kept as incumbent design authority (no redesign).
+
+### Verification
+
+- **Automated:** `npm test` in `website/` **18/18 passed**. Subagent headless-Chrome CDP checks at 360/390/768/1024/1280/1440/1920 px reported `scrollWidth === viewport` and zero overflowing elements on `/`, `/security`, `/license`, 404; 18/18 interaction checks passed (mobile nav open/close/fit, copy feedback, FAQ/disclosure toggles, anchors, alt text, single h1, accessible names, no stray markdown/backticks, no console errors). Copy-preservation word diff vs prior `HEAD` showed no prose lost (only the Android 0.1.20→0.2.0 / 74.2→74.9 MB fix and split-list punctuation).
+- **Deploy/live:** Worker deployed `1b9fcbb3-8f22-482c-9943-3e6762fbefe0` (6 modified static assets); `/api/updates/{android,windows,macos}` still serve build 25 / 0.2.0 with the published hashes/sizes; live homepage/security contain the disclosures (“Verification history”, “What's new in 0.2.0”), mobile close icon and 108-test copy; `/api/status` `sales_open: false`. Public repo synced (`e2845fb` polish; docs `__PUBLIC_COMMIT__`).
+
+### Limitations
+
+- Website-only pass; no app code, artifacts, release assets, manifests, Rust, vault or worker logic changed. Headless-Chrome/JS checks cover layout and interactions only; no physical iOS/Android browser or real screen-reader session was run, and brand-language kickers/italic serif headings were intentionally kept rather than redesigned.
