@@ -2,6 +2,48 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.19 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.19 beta (build 23)** adds **Live folder sync for Google Drive and OneDrive** alongside Dropbox. The 0.1.18 Android landscape fixes / corner-mark removal, 0.1.17 delete-vault keyboard fix, 0.1.16 clean Windows updates and styled macOS `.dmg` installer are retained.
+
+### What's new in 0.1.19
+
+- **Live folder sync supports Dropbox, Google Drive and OneDrive:** provider chips, dynamic account panel, generic cloud folder picker (root selection, New folder, stable folder ids), provider-labelled pair cards/confirmations/plaintext warnings, and an unsupported-skip count in results.
+- **Google Drive live sync:** full `drive` scope so My Drive folders can be browsed; folder ids stored in `remote_folder_id` (DB v5); change detection via `md5Checksum`/size; resumable uploads; Google Docs/Sheets/Slides/shortcuts marked unsupported and skipped rather than failing or being treated as deletes.
+- **OneDrive live sync:** `Files.ReadWrite` delegated scope so OneDrive folders can be browsed; Graph item-id addressing; simple uploads ≤100 MiB and 10 MiB resumable sessions; fingerprints from `quickXorHash` (with `sha256Hash`/`sha1Hash`/`eTag` fallback); packages/shortcuts skipped.
+- **Dropbox live sync:** existing pairs remain valid (path-based, nullable `remote_folder_id` migration); uploads return server `content_hash` metadata.
+- **OAuth scope change:** existing Google Drive/OneDrive accounts must reconnect once to grant the broader scopes; in-app setup steps and docs explain the broader-folder-access warning. Encrypted mirror paths (`My Drive/PixlGuard`, `Apps/PixlGuard`) are unchanged. Live folder sync remains foreground-only and plaintext in the chosen cloud folder.
+- **Build metadata:** `0.1.19+23`; Android `versionCode` 23 / `versionName` 0.1.19; Windows `FileVersion` 0.1.19+23; setup EXE `FileVersion` 0.1.19 beta / `ProductVersion` 0.1.19.23. No Rust core changes; test fake next build bumped to 24.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Android 8.0+ | `PixlGuard-0.1.19-android.apk` | 74,664,278 bytes | `aa4ad55df4b906c517cc29ef45a2d9e7cfe84bbd24cdefd3025594fb572c756b` |
+| macOS 12+ — installer disk image (.dmg), universal x86_64 + arm64, ad-hoc signed | `PixlGuard-0.1.19-macos-universal.dmg` | 28,196,352 bytes | `fa7ac8c7fe7feeb53c2170c79e477216ff94ff313809f56e67595771285b2f8f` |
+| macOS 12+ — portable/updater ZIP, universal, unsigned/ad-hoc | `PixlGuard-0.1.19-macos-universal-unsigned.zip` | 27,493,692 bytes | `4230f9b3f0106b3191a62f9f3c9753165a2b26f9ecddb88c79b9551f558281c5` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.19-windows-x64-setup.exe` | 13,628,178 bytes | `b906b9f3501b2ab4b8387bd3cb952ed52a8e10427d7482835afdbab8dff5c737` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.19-windows-x64.zip` | 16,292,746 bytes | `69c5298897c5a3bb0e7e15503bff2cbcf270cfe5ec8774cc786cec37e909d72a` |
+
+A `SHA256SUMS.txt` file (5 entries, 514 bytes) is attached to the release as well (`d5b2eaa6170feb82274403863c043ede7e6353019f0e873088c43127389c0a14`). Earlier builds remain available under their own tags (`v0.1.18`, `v0.1.17`, `v0.1.16`, `v0.1.15`, `v0.1.14`, `v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 98 Flutter tests and 18 licensing-worker tests** passed (new live-sync provider/root/folder-id tests and fake-HTTP Google Drive/OneDrive live browsing/upload/native-doc tests; OAuth scope/`hasScope` tests; fake next build 24 while `AppInfo.buildNumber` is 23).
+- **Android emulator smoke:** Android 15, 1080×2400 at 420 dpi, final release APK — created/unlocked a vault and opened Security & integrity → Live folder sync…; Dropbox/Google Drive/OneDrive provider chips and provider-specific account status rendered, switching to Google Drive updated the panel with no Flutter errors. No real OAuth accounts configured, so no live provider transfer was exercised. App uninstalled and emulator shut down afterwards.
+- **Windows upgrade:** final 0.1.19 setup installed silently over the installed 0.1.18 with exit 0; installed payload matches the 0.1.19 portable ZIP, one `PixlGuard 0.1.19 beta` uninstall entry, updated shortcuts.
+- **macOS CI build:** GitHub Actions `macos-15` (run `52550693268`) passed Rust tests, Flutter analyze/tests, `flutter build macos --release`, ZIP + `dmgbuild` DMG, `hdiutil verify`, DMG content checks and upload. `PixlGuard.app` universal **x86_64 arm64**, bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`); DMG keeps the 0.1.15 layout/background/volume icon.
+- **Not exercised:** live Google Drive/OneDrive/Dropbox sync against real provider accounts (provider logic is mock-tested only), Google OAuth app verification for broadly shared client IDs using the restricted `drive` scope, physical Android devices/third-party keyboards, physical Mac UI/DMG/Touch ID/updater swap, Windows Hello prompts, Windows SmartScreen.
+- **OAuth scopes:** Google Drive requests full `drive`; OneDrive requests `Files.ReadWrite`; reconnect existing Google Drive/OneDrive accounts once. The broader scopes let a connected token access files outside the PixlGuard mirror while connected; disconnect/reconnect and provider-side revocation remain available.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS DMG/ZIP are ad-hoc signed only** (no Developer ID/notarization) — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.18 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
