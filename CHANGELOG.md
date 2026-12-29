@@ -2,6 +2,43 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.11 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.11 beta (build 15)** makes the **Windows title bar seamless** with custom pixel-style window controls, and moves the Settings button out of the window-control corner. Delivered in-app to Android testers on 0.1.10 and to Windows 0.1.10 testers via the new in-app updater.
+
+### What's new in 0.1.11
+
+- **Seamless title bar:** the native Windows caption bar is hidden. The app's own paper (light) / midnight (dark) backdrop — gradient, fibres and pixel grid — reaches the top edge with no separate bar colour or seam. Page content and safe areas are padded below the 32 px caption strip, and top crop marks clear it.
+- **Unique pixel window controls:** minimize, maximize/restore and close are custom PixlGuard pixel-grid glyphs matching the slab-pixel logo, with tooltips and semantic labels. Normal state is muted ink/paper; hover shows an ink/paper tile; close hovers vermilion with a contrasting glyph. Dragging, double-click maximize, right-click system menu and Windows 11 Snap Layouts work through window_manager/nativeapi.
+- **Settings button moved:** on Dashboard and Welcome the Settings gear now sits beside the PixlGuard wordmark on Windows instead of at top-right beneath the minimize/maximize/close controls. Android placement is unchanged.
+- **Startup polish:** the database-error screen uses the same caption overlay so it stays closeable; `setPreventClose(true)` is applied only after the database opens.
+- **Visual-only Windows chrome change:** no Rust, vault-format, crypto, cloud, network, permission, database or updater logic changes. 0.1.10's Windows in-app updates and all earlier features are unchanged.
+- Build metadata: `0.1.11+15`, Android `versionCode` 15 / `versionName` 0.1.11, same permanent Android release key; Windows `FileVersion` 0.1.11+15; setup EXE `FileVersion` 0.1.11.15 / `0.1.11 beta`.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.11-windows-x64-setup.exe` | 13.5 MB | `c4c7c30a01e72b0022d3efd7c6ebb8f56c2f27bbc1d72f8dd8eec9373297dd33` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.11-windows-x64.zip` | 16.2 MB | `24753315452766b7769e1ab9534b7ccc3fa124338146f3bb5f0603abf3cc5b7b` |
+| Android 8.0+ | `PixlGuard-0.1.11-android.apk` | 74.2 MB | `215abf28320a0c3095e3f58a7005b76f7b731c8b06aec4135f1aa6ad93e9c46a` |
+
+A `SHA256SUMS.txt` file (3 entries, 299 bytes) is attached to the release as well (`e4f3072d8186e0d6ad08b316c1eb44ec29c391efdacc30ac13ed7cb781b5a305`). Earlier builds remain available under their own tags (`v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; 52 Rust tests, **72 Flutter tests** and 17 licensing-worker tests passed (new `windows_title_bar_test.dart`: top padding reserved, Minimize/Maximize/Close tooltips in dark and light themes, disabled overlay untouched). Test fake next build bumped to 16 while `AppInfo.buildNumber` is 15.
+- **Visual check:** Windows release build captured with `PrintWindow` — backdrop reaches top edge with no band, pixel caption glyphs render, content starts below the strip, Settings gear beside the brand. A padding bug caught in the first capture was fixed before release. Hover/drag/double-click/Snap Layouts click-through and light-theme desktop screenshot were not exercised on a physical machine.
+- **Live Windows updater probe:** against the deployed `/api/updates/windows` manifest and real GitHub v0.1.11 setup EXE, the Windows updater service fetched 0.1.11, downloaded 13,547,712 bytes with progress, verified length + SHA-256, launched Setup silently with `/AUTOUPDATE=1`, installed `pixlguard.exe` FileVersion 0.1.11+15 into `%LOCALAPPDATA%\Programs\PixlGuard`, relaunched the app, and silent uninstall removed the install.
+- **Windows installer and build are unsigned.** No trusted code-signing certificate is configured, so SmartScreen may warn for the EXE installer and portable ZIP; verify the SHA-256 above. Windows in-app updates cannot verify a publisher signature yet — see `docs/updates.md`.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.10 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

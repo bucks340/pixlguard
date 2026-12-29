@@ -809,3 +809,48 @@ User request: "Also automatic updates on Android for Windows" — clarified as "
 - No background auto-update: checks happen when Settings opens (silent) or **Check for updates** is tapped; downloads/installs require **Download & install**.
 - The setup EXE remains in `%TEMP%\updates` until the next update/stale cleanup; running from a portable ZIP migrates to the per-user installed copy; no delta updates.
 - Live Dropbox live-folder-sync verification, Android live provider flows, health of physical-device install/update cycles, OS virtual drive phases, independent audit, and paid launch all remain pending as before; Windows build unsigned; sales closed; beta ends 5 February 2027 23:59:59 UTC.
+
+## 24. Seamless Windows title bar / 0.1.11 beta pass (2026-12-29)
+
+### Requests
+
+1. "I want the top bar in the Windows app, where you close and minimize the app, to be seamless, not a different color." — hide the native system title bar so the app's own paper/ink backdrop reaches the top edge.
+2. "Make the clothes [close], minimize and that buttons to be more unique. And also it's kinda weird where the settings button is." — replace stock caption glyphs with PixlGuard pixel-style controls and move the Dashboard/Welcome Settings gear away from the top-right corner beneath the window controls.
+
+### Implementation
+
+- **Native caption hidden:** `main.dart` calls `windowManager.setTitleBarStyle(TitleBarStyle.hidden, windowButtonVisibility: false)` before showing the window; `setPreventClose(true)` moved after successful DB open; `_StartupErrorApp` wrapped in `WindowsTitleBarOverlay` so it stays closeable.
+- **Transparent overlay (`lib/core/widgets/windows_title_bar.dart`):** `WindowsTitleBarOverlay` wraps the routed app in `MaterialApp.builder` with a `MediaQuery` whose top `padding`/`viewPadding` increase by 32 px (`kPixlTitleBarHeight`), and a `Stack` whose top 32 px strip contains only `Row[Expanded(DragToMoveArea), minimize, MaximizeButtonArea(maximize/restore), close]` over the app's full-screen backdrop (no background colour; paper gradient/fibres/grid show through). The close button calls the existing `_lockAndClose` handler; Alt+F4/native close still passes through `preventClose` + `WindowListener`.
+- **Custom pixel caption controls:** `_PixelCaptionButton` (46×32 hit target, Tooltip + Semantics label) uses `_PixelCaptionPainter` pixel-grid glyphs (2 px cells on a 7×7 grid) for minimize (bar), maximize (hollow square), restore (overlapping pixel windows) and close (chunky pixel X), matching the slab-pixel logo. Normal icon colour `textSecondary`; hover/pressed ink/paper tile (`surfaceHover`/`surfaceStrong`) + `textPrimary`; close hovers vermilion `danger` with a paper/dark contrasting glyph. Max state comes from `WindowListener` (`onWindowMaximize`/`onWindowUnmaximize`/`onWindowRestore`) + initial `isMaximized`.
+- **Layout fixes:** `MediaQuery` padding bug in `pixlguard_app.dart` (an inner `MediaQuery(data: clamped)` overwrote the overlay's reserved top inset, leaving content/Settings inside the caption strip) fixed by reading `MediaQuery` inside the overlay via a `Builder` and only overriding `textScaler`. `CropMarks` shifts top corner marks below `MediaQuery.paddingOf(context).top`. `AppPage` gained optional `brandTrailing`; Dashboard and Welcome place the Settings gear next to `BrandLockup` on Windows (`Platform.isWindows`) instead of in top-right `actions`; Android/other layouts unchanged.
+- **Version/packaging:** `0.1.11+15`; installer script updated to 0.1.11/build 15; `test/update_test.dart` fake next build bumped to 16.
+
+### Verification
+
+- `flutter analyze`: **No issues found**; `flutter test`: **72 passed** (new `test/windows_title_bar_test.dart`: overlay reserves 32 px top padding, provides `DragToMoveArea` + Minimize/Maximize/Close tooltips in dark and light themes, disabled overlay leaves content/padding untouched). Rust tests 52 unchanged; worker tests 17 unchanged.
+- **Windows visual capture:** built release launched and captured with `PrintWindow(PW_RENDERFULLCONTENT)`. Capture #1 showed the padding bug (content and Settings overlapped the 32 px caption zone); after the MediaQuery fix + custom controls + Settings move, capture #2/#3 show the backdrop reaching the top edge seamlessly (no colour band), pixel caption glyphs at top-right, all page content below the strip, and the Settings gear beside the wordmark. (Screenshots in temp; app process stopped after capture.)
+- **Live Windows updater probe (temporary test file removed):** `UpdateService(platform: UpdatePlatform.windows)` against live `https://pixlguard.infinitepixelworks.workers.dev/api/updates/windows` and the real GitHub v0.1.11 setup EXE: fetched `0.1.11` (build 15), downloaded 13,547,712 bytes to temp with progress, verified exact length + SHA-256, launched the EXE detached with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /FORCECLOSEAPPLICATIONS /AUTOUPDATE=1`; Setup installed `%LOCALAPPDATA%\Programs\PixlGuard\pixlguard.exe` FileVersion `0.1.11+15` and relaunched `pixlguard.exe` (process observed via `Get-Process`); silent uninstall (`unins000.exe /VERYSILENT`) exit 0 removed the folder. This confirms the Windows update service path end-to-end against live infrastructure.
+- **Artifacts/builds:** APK 74,189,094 bytes `215abf28320a0c3095e3f58a7005b76f7b731c8b06aec4135f1aa6ad93e9c46a` (versionCode 15/versionName 0.1.11, apksigner cert `349303c4…8f21`); setup EXE 13,547,712 bytes `c4c7c30a01e72b0022d3efd7c6ebb8f56c2f27bbc1d72f8dd8eec9373297dd33`; ZIP 16,189,216 bytes `24753315452766b7769e1ab9534b7ccc3fa124338146f3bb5f0603abf3cc5b7b`; SHA256SUMS 299 bytes `e4f3072d8186e0d6ad08b316c1eb44ec29c391efdacc30ac13ed7cb781b5a305`. GitHub prerelease `v0.1.11`; live manifests both serve build 15 / 0.1.11; site and docs updated.
+- **Not executed:** hover/pressed animation, drag, double-click maximize, right-click system menu and Snap Layouts click-through on a physical desktop; light-theme desktop screenshot (widget test covers both brightnesses); clicking the Settings → Updates UI card through a live update (service probe covers download/verify/install/relaunch).
+
+### Artifacts (0.1.11 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.11-android.apk` | 74,189,094 | `215abf28320a0c3095e3f58a7005b76f7b731c8b06aec4135f1aa6ad93e9c46a` |
+| `PixlGuard-0.1.11-windows-x64-setup.exe` | 13,547,712 | `c4c7c30a01e72b0022d3efd7c6ebb8f56c2f27bbc1d72f8dd8eec9373297dd33` |
+| `PixlGuard-0.1.11-windows-x64.zip` | 16,189,216 | `24753315452766b7769e1ab9534b7ccc3fa124338146f3bb5f0603abf3cc5b7b` |
+| `SHA256SUMS.txt` | 299 | `e4f3072d8186e0d6ad08b316c1eb44ec29c391efdacc30ac13ed7cb781b5a305` |
+
+- GitHub prerelease **v0.1.11** — “PixlGuard 0.1.11 beta — seamless Windows title bar” — published; release API digests match.
+- Test fake next build bumped to 16 (`0.1.0 beta 16`) while `AppInfo.buildNumber` is 15.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → Android & Windows manifests build 15 / `0.1.11` (`215abf28…`/74189094 and `c4c7c30a…`/13547712).
+- Worker deployed `02410716-e443-42bc-8e89-5c13f330bebc`, then `43fba1e3-a810-4f9a-a859-0eae0a8b805f`, then `ea63d6c9-d2de-48ea-aecc-0f031b65531a` (security-page runtime note); live checks: Windows manifest build 15 immediately, Android manifest served cached build 14 briefly then build 15; homepage/security/license 0.1.11 with new hashes and 72 Flutter tests; all v0.1.11 asset URLs 200.
+- Docs updated: `README.md`, `docs/updates.md` (0.1.11 record), `docs/development.md` (0.1.11+15, Windows title-bar architecture), `docs/security-review.md` (F19), `docs/verification.md` this section; public repo README/CHANGELOG/docs/website synced.
+
+### Limitations
+
+- Visual/chrome change only (plus live verification of the existing Windows updater path); Windows installer/app remain unsigned during beta; live Dropbox live-folder-sync verification, Android live provider flows, OS virtual drive phases, independent audit and paid launch remain pending; Windows build unsigned; sales closed; beta ends 5 February 2027 23:59:59 UTC.
