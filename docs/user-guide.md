@@ -91,7 +91,7 @@ Tapping/clicking a file also opens its action menu on desktop.
 
 - **Lock vault** (sidebar or `Ctrl+L` on Windows) clears keys from memory immediately.
 - Vaults lock automatically after inactivity (default 5 minutes; configurable in Settings).
-- By default, vaults lock when the app is minimized/backgrounded (Windows) or leaves the foreground (Android).
+- By default, vaults lock when the app is minimized/backgrounded (Windows) or leaves the foreground (Android). The **Lock when app is backgrounded** control in Settings is an animated slider: the ink track fills blue and the lock shuts on **LOCKED**, or slides back to **STAY OPEN** when turned off.
 - Closing the app always locks all vaults.
 
 ### Keyboard shortcuts (Windows)
@@ -120,7 +120,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 
 - **Theme:** System, Dark, or Light.
 - **Automatic locking:** 1, 5, 15, 30, or 60 minutes of inactivity. Changing this applies to currently unlocked vaults.
-- **Lock when app is backgrounded:** recommended; turning it off still keeps the inactivity timeout.
+- **Lock when app is backgrounded:** recommended; an animated **LOCKED / STAY OPEN** slider with a sliding chamfered thumb, lock-icon transition and track cross-fade. Turning it off still keeps the inactivity timeout.
 - **Updates (Android & Windows):** in-app beta updates. Opening Settings runs a silent check; **Check for updates** runs it on demand. When a newer build exists, the card shows its version and size with **Download & install** and a download progress bar. Android shows its install-permission prompt if needed and opens the package installer; Windows downloads the setup EXE, verifies its SHA-256, runs it silently as a per-user install and reopens PixlGuard on the new build. See section 11.
 - **About:** version/build, company, release status (free public beta until 5 February 2027, or read-only after it ends), GitHub Issues feedback address, QuillSeal/format summary, network note (no telemetry; updates on request), badges, and open-source licenses.
 
@@ -159,7 +159,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 ### Live folder sync (Dropbox 0.1.8+; Google Drive and OneDrive 0.1.19+)
 
 - Keeps **one cloud folder** (Dropbox, Google Drive or OneDrive) and **one folder inside a vault** in two-way sync while PixlGuard is open and that vault is unlocked (about every 15 seconds, when you return to the app, when the vault unlocks, and when you tap **Sync now**). It does not run while PixlGuard is closed or backgrounded; it is not an OS virtual drive yet.
-- Open a vault → **Security & integrity → Cloud & backup** (Android) or **Cloud sync** (Windows/macOS) → **Live folder sync…**. Pick the provider chip (Dropbox / Google Drive / OneDrive), browse for a cloud folder, pick a vault folder, and tap **Start live sync**.
+- Open a vault → **Security & integrity → Cloud & backup** (Android) or **Cloud sync** (Windows/macOS) → **Live folder sync…**. Pick the provider chip (Dropbox / Google Drive / OneDrive) — the selected chip fills with solid ink and a high-contrast label in both themes — browse for a cloud folder, pick a vault folder, and tap **Start live sync**.
 - **Plaintext warning:** files in the chosen cloud folder are ordinary, unencrypted files in that provider. Files from the vault folder are uploaded **as plaintext**; cloud files are downloaded and encrypted into the vault. Only use folders whose contents you would store unencrypted with that provider.
 - **Provider requirements:** Dropbox needs **Full Dropbox** access to browse all folders (App folder apps only see `Apps › PixlGuard`). Google Drive asks for the broad `drive` scope so it can browse My Drive; Google Docs, Sheets, Slides and shortcuts are skipped (reported as unsupported in the sync result); existing Google accounts must reconnect after 0.1.19 to grant `drive`. OneDrive requires the `Files.ReadWrite` delegated permission in your Entra app registration; existing OneDrive accounts must add it and reconnect. The broader Google Drive/OneDrive scopes let PixlGuard see and manage files outside its own mirror folder while connected.
 - **Stable folder binding:** Google Drive and OneDrive pairs remember the selected folder id (`remote_folder_id`), so renaming the cloud folder doesn't break the pair; Dropbox pairs use the path. Existing Dropbox pairs keep working.
