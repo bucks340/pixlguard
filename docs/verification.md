@@ -1171,7 +1171,7 @@ Follow-up polish pass on the public site after shipping 0.2.0 (no app/artifact c
 ### Verification
 
 - **Automated:** `npm test` in `website/` **18/18 passed**. Subagent headless-Chrome CDP checks at 360/390/768/1024/1280/1440/1920 px reported `scrollWidth === viewport` and zero overflowing elements on `/`, `/security`, `/license`, 404; 18/18 interaction checks passed (mobile nav open/close/fit, copy feedback, FAQ/disclosure toggles, anchors, alt text, single h1, accessible names, no stray markdown/backticks, no console errors). Copy-preservation word diff vs prior `HEAD` showed no prose lost (only the Android 0.1.20→0.2.0 / 74.2→74.9 MB fix and split-list punctuation).
-- **Deploy/live:** Worker deployed `1b9fcbb3-8f22-482c-9943-3e6762fbefe0` (6 modified static assets); `/api/updates/{android,windows,macos}` still serve build 25 / 0.2.0 with the published hashes/sizes; live homepage/security contain the disclosures (“Verification history”, “What's new in 0.2.0”), mobile close icon and 108-test copy; `/api/status` `sales_open: false`. Public repo synced (`e2845fb` polish; docs `__PUBLIC_COMMIT__`).
+- **Deploy/live:** Worker deployed `1b9fcbb3-8f22-482c-9943-3e6762fbefe0` (6 modified static assets); `/api/updates/{android,windows,macos}` still serve build 25 / 0.2.0 with the published hashes/sizes; live homepage/security contain the disclosures (“Verification history”, “What's new in 0.2.0”), mobile close icon and 108-test copy; `/api/status` `sales_open: false`. Public repo synced (`e2845fb` polish; docs `9ac7ec0`).
 
 ### Limitations
 
