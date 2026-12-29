@@ -614,3 +614,42 @@ Same-device Android flow: add a file to a vault → **Upload to account** to Dro
 
 - The fix has not been exercised against a live Dropbox account after enabling `files.metadata.read` and reconnecting; that is the next check for the reporter (throwaway vault).
 - Google Drive / OneDrive live flows remain unverified; sync is manual/single-writer; no independent audit yet; sales remain closed.
+
+## 20. Final logo / 0.1.7 beta pass (2026-12-29)
+
+### Source and assets
+
+- **Supplied final vector:** `PixlGuard logo_final.svg` (viewBox `0 0 212.81 39.18`) — black pixel-slab “Pixl” (default `#000000`) with a white keyhole overlay (`#FFFFFF`) and teal-blue italic “Guard” (`#005B7F`). Letterforms used as-is (no redraw); style classes were converted to explicit fills and the dimension-less root SVG was given width/height and `role="img" aria-label="PixlGuard"`.
+- **Reversed cut** for dark ink surfaces (`pixlguard-wordmark-reversed.svg`): paper `#F5EFE3` for “Pixl”, ink `#16191D` for the keyhole (reads as a cutout), light teal `#7CC8E8` for “Guard”.
+- **Monogram/icon:** P path + keyhole path extracted from the supplied SVG; `pixlguard-p.svg` (black P, transparent keyhole); `pixlguard-mark.svg` is a 96 × 96 teal (`#005B7F`) rounded tile with a subtle paper rim, paper P and teal keyhole (app icon PNG 512 px, Android mipmaps mdpi–xxxhdpi, Windows `app_icon.ico` 16–256 px).
+- **Website:** `pixlguard-wordmark.svg`, `pixlguard-wordmark-reversed.svg`, `pixlguard-mark.svg`, `favicon.svg` (= mark tile), `favicon.ico`, `favicon-64.png`, `apple-touch-icon.png`, regenerated `og.png` (1200×630, new wordmark + teal accent bar + “QUILLSEAL · BY INFINITEPIXELWORKS”). Site header/footer/hero seal pick up the new files by filename.
+- **App:** brand assets in `assets/brand/` replaced (wordmark SVG/PNG primary + reversed, P, mark, app icon PNG); `BrandLockup._aspect` updated to `212.81 / 39.18` so the wider wordmark (≈5.43:1 vs ≈5.02:1) scales correctly in all lockups. `brand_mark.dart` doc comment updated. No Rust/vault/cloud/updater changes.
+
+### Verification
+
+- Rendered previews (resvg) of the primary wordmark on paper, the reversed cut on ink, the icon tile at 180/96/64/40/32/24 px and the OG card were reviewed; the primary render matches the supplied SVG.
+- `flutter analyze`: **No issues found**; `flutter test`: **60 passed**.
+- Headless Chrome on the live homepage after deploy: no console errors; screenshot shows the new wordmark in the header, the teal keyhole-P icon in the hero seal and the updated palette accent; served `/pixlguard-wordmark.svg` contains `#005B7F` and viewBox `212.81 39.18`, `/favicon.svg` is the teal tile. Website deploy **`4dfcc340-0585-4504-802c-6215ff273c54`**.
+
+### Artifacts (0.1.7 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.7-android.apk` | 73,716,614 | `21b84cd3f1cbb821a7016989c72b4522d51dd575f1ef2357796f59f98e7d7616` |
+| `PixlGuard-0.1.7-windows-x64.zip` | 16,095,496 | `7120ad024bb33f964c80d7d2d58f9c4820236453fdc936daa4770c2c5ebdf390` |
+| `SHA256SUMS.txt` | 192 | `727436f87deb741a28db4ac0b224396b87826bfd63854d155efc2c9e58049d26` |
+
+- Android: `versionCode='11'`, `versionName='0.1.7'`; `apksigner` verifies with permanent certificate `349303c4…8f21`; permissions unchanged. Windows: `FileVersion = ProductVersion = 0.1.7+11`.
+- GitHub prerelease **v0.1.7** — “PixlGuard 0.1.7 beta — new final logo” — published; remote Windows ZIP re-downloaded and hashed to confirm `7120ad02…`.
+- Test fake next build in `test/update_test.dart` bumped to 12 so update-card tests still represent an offered update while `AppInfo.buildNumber` is 11.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 11`, `version_name: "0.1.7"`, `build_label: "0.1.7 beta"`, `apk_url` = 0.1.7 APK, `sha256: 21b84cd3…`, `size_bytes: 73716614`.
+- Live checks: manifest → build 11 / 0.1.7 beta; homepage contains `0.1.7 beta`, new hashes, 0.1.7 logo note; `/security` shows v0.1.7 / build 11 / versionCode 11 and the logo note; served wordmark/fav icon are the new teal artwork; OG image replaced.
+- Docs updated: README (0.1.7 final logo bullet + prerelease line), `docs/development.md` (0.1.7+11, brand asset description), `docs/verification.md` this section, `docs/updates.md` 0.1.7 record; public repo README/CHANGELOG/docs/website synced.
+
+### Limitations
+
+- No emulator/device click-through of the rebranded app was run this pass; rendered asset previews, tests, builds and the live website screenshot were checked.
+- Cloud sync caveats unchanged: live Dropbox/Google Drive/OneDrive verification pending, manual/single-writer sync, no pCloud/WebDAV/S3, no independent audit, sales closed, Windows build unsigned.

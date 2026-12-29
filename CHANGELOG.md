@@ -2,6 +2,40 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.7 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.7 beta (build 11)** ships the new final PixlGuard logo across the app, launcher icons, Windows icon, website and social card. Delivered in-app to testers on 0.1.6 beta.
+
+### What's new in 0.1.7
+
+- **New final wordmark:** supplied vector artwork (212.81 × 39.18): black pixel-slab **“Pixl”** with a **white keyhole** in the P and square i-dot, followed by **teal-blue italic “Guard”** (`#005B7F`). Transparent background, letterforms used as-is.
+- **Dark-surface cut:** on dark ink surfaces the same vector renders with paper “Pixl”, ink keyhole and light-teal “Guard” (`#7CC8E8`).
+- **Matching icon/favicon:** the P monogram on a teal (`#005B7F`) rounded tile with a paper P and teal keyhole — Android launcher icons (all densities), Windows `.ico`, website `favicon.svg`/`favicon.ico`/`apple-touch-icon.png`, and a regenerated `og.png` social card.
+- **Where:** in-app lockups (Welcome, Home gate, Unlock, app bars, Explorer spine, Vault details, Dashboard, Settings → About), Android launcher icons, Windows icon, website header/footer/hero seal and favicon.
+- **Logo-only change:** no vault-format, Rust, cloud-sync, OAuth or updater changes. The Dropbox sync fix from 0.1.6 is unchanged.
+- Build metadata: `0.1.7+11`, Android `versionCode` 11 / `versionName` 0.1.7, same permanent release key.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.7-windows-x64.zip` | 16.1 MB | `7120ad024bb33f964c80d7d2d58f9c4820236453fdc936daa4770c2c5ebdf390` |
+| Android 8.0+ | `PixlGuard-0.1.7-android.apk` | 73.7 MB | `21b84cd3f1cbb821a7016989c72b4522d51dd575f1ef2357796f59f98e7d7616` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Cloud accounts:** you still supply your own free developer-app client ID once per provider; setup steps are in **Settings → Cloud accounts** and `docs/cloud-accounts.md`. For Dropbox, enable `files.metadata.read` (plus `files.content.read`/`files.content.write`/`account_info.read`) and **Reconnect** if you connected on 0.1.5 or earlier. Sync is manual/single-writer; live provider verification (especially after the 0.1.6 Dropbox fix) is still pending on a real account.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 60 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.6 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
