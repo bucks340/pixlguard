@@ -37,7 +37,7 @@ import {
   readJson,
   sha256Hex,
 } from '../src/util.js';
-import { handleAndroidUpdate, handleStatus } from '../src/api.js';
+import { handleAndroidUpdate, handleMacosUpdate, handleWindowsUpdate, handleStatus } from '../src/api.js';
 
 const VALID_LTC_ADDRESS = 'ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0';
 
@@ -409,5 +409,125 @@ test('handleAndroidUpdate serves only a complete, trustworthy manifest', async (
 
   // Optional release notes URL must be a GitHub tag URL, otherwise it is dropped (not an error).
   const withoutNotes = await handleAndroidUpdate(env({ ...validManifest, release_notes_url: 'javascript:alert(1)' }));
+  assert.equal(withoutNotes.release_notes_url, null);
+});
+
+test('handleWindowsUpdate serves only a complete, trustworthy EXE manifest', async () => {
+  const sha = 'cd'.repeat(32);
+  const validManifest = {
+    version_code: 14,
+    version_name: '0.1.10',
+    build_label: '0.1.10 beta',
+    channel: 'beta',
+    installer_url: 'https://github.com/bucks340/pixlguard/releases/download/v0.1.10/PixlGuard-0.1.10-windows-x64-setup.exe',
+    sha256: sha,
+    size_bytes: 13_522_303,
+    released_at: '2026-12-29',
+    release_notes_url: 'https://github.com/bucks340/pixlguard/releases/tag/v0.1.10',
+  };
+  const env = (manifest) => ({ WINDOWS_UPDATE_MANIFEST: typeof manifest === 'string' ? manifest : JSON.stringify(manifest) });
+
+  const ok = await handleWindowsUpdate(env(validManifest));
+  assert.equal(ok.platform, 'windows');
+  assert.equal(ok.channel, 'beta');
+  assert.equal(ok.version_code, 14);
+  assert.equal(ok.sha256, sha);
+  assert.equal(ok.installer_url, validManifest.installer_url);
+  assert.equal(ok.release_notes_url, validManifest.release_notes_url);
+  assert.equal(ok.min_supported_version_code, 1);
+  assert.equal(ok.beta_ends_at, '2027-02-05T23:59:59Z');
+  assert.equal('apk_url' in ok, false);
+
+  const defaults = await handleWindowsUpdate(env({ ...validManifest, build_label: '', channel: 'nightly' }));
+  assert.equal(defaults.build_label, '0.1.10');
+  assert.equal(defaults.channel, 'beta');
+
+  const invalidCases = [
+    { ...validManifest, version_code: 0 },
+    { ...validManifest, version_code: '14' },
+    { ...validManifest, version_name: '' },
+    { ...validManifest, installer_url: 'http://github.com/bucks340/pixlguard/releases/download/x/y.exe' },
+    { ...validManifest, installer_url: 'https://evil.example/PixlGuard-setup.exe' },
+    { ...validManifest, installer_url: 'https://github.com/someone/else/releases/download/x/y.exe' },
+    { ...validManifest, installer_url: 'https://github.com/bucks340/pixlguard/releases/download/x/y.zip' },
+    { ...validManifest, installer_url: 'https://pixlguard.infinitepixelworks.workers.dev/y.exe' },
+    { ...validManifest, installer_url: undefined, apk_url: 'https://github.com/bucks340/pixlguard/releases/download/x/y.apk' },
+    { ...validManifest, sha256: 'xyz' },
+    { ...validManifest, sha256: 'CD'.repeat(32) },
+    { ...validManifest, size_bytes: 0 },
+    { ...validManifest, size_bytes: 400 * 1024 * 1024 },
+  ];
+  for (const manifest of invalidCases) {
+    await assert.rejects(
+      handleWindowsUpdate(env(manifest)),
+      (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE' && err.status === 503,
+      JSON.stringify(manifest)
+    );
+  }
+  await assert.rejects(handleWindowsUpdate({}), (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE');
+  await assert.rejects(handleWindowsUpdate({ WINDOWS_UPDATE_MANIFEST: 'not json' }), (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE');
+
+  const withoutNotes = await handleWindowsUpdate(env({ ...validManifest, release_notes_url: 'javascript:alert(1)' }));
+  assert.equal(withoutNotes.release_notes_url, null);
+});
+
+test('handleMacosUpdate serves only a complete, trustworthy ZIP manifest', async () => {
+  const sha = 'ef'.repeat(32);
+  const validManifest = {
+    version_code: 18,
+    version_name: '0.1.14',
+    build_label: '0.1.14 beta',
+    channel: 'beta',
+    zip_url: 'https://github.com/bucks340/pixlguard/releases/download/v0.1.14/PixlGuard-0.1.14-macos-universal-unsigned.zip',
+    sha256: sha,
+    size_bytes: 27_259_059,
+    released_at: '2026-12-29',
+    release_notes_url: 'https://github.com/bucks340/pixlguard/releases/tag/v0.1.14',
+  };
+  const env = (manifest) => ({ MACOS_UPDATE_MANIFEST: typeof manifest === 'string' ? manifest : JSON.stringify(manifest) });
+
+  const ok = await handleMacosUpdate(env(validManifest));
+  assert.equal(ok.platform, 'macos');
+  assert.equal(ok.channel, 'beta');
+  assert.equal(ok.version_code, 18);
+  assert.equal(ok.sha256, sha);
+  assert.equal(ok.zip_url, validManifest.zip_url);
+  assert.equal(ok.release_notes_url, validManifest.release_notes_url);
+  assert.equal(ok.min_supported_version_code, 1);
+  assert.equal(ok.beta_ends_at, '2027-02-05T23:59:59Z');
+  assert.equal('apk_url' in ok, false);
+  assert.equal('installer_url' in ok, false);
+
+  const defaults = await handleMacosUpdate(env({ ...validManifest, build_label: '', channel: 'nightly' }));
+  assert.equal(defaults.build_label, '0.1.14');
+  assert.equal(defaults.channel, 'beta');
+
+  const invalidCases = [
+    { ...validManifest, version_code: 0 },
+    { ...validManifest, version_code: '18' },
+    { ...validManifest, version_name: '' },
+    { ...validManifest, zip_url: 'http://github.com/bucks340/pixlguard/releases/download/x/y.zip' },
+    { ...validManifest, zip_url: 'https://evil.example/PixlGuard-macos.zip' },
+    { ...validManifest, zip_url: 'https://github.com/someone/else/releases/download/x/y.zip' },
+    { ...validManifest, zip_url: 'https://github.com/bucks340/pixlguard/releases/download/x/PixlGuard-macos.dmg' },
+    { ...validManifest, zip_url: 'https://github.com/bucks340/pixlguard/releases/download/x/PixlGuard-windows-x64-setup.exe' },
+    { ...validManifest, zip_url: 'https://pixlguard.infinitepixelworks.workers.dev/y.zip' },
+    { ...validManifest, zip_url: undefined, apk_url: 'https://github.com/bucks340/pixlguard/releases/download/x/y.apk' },
+    { ...validManifest, sha256: 'xyz' },
+    { ...validManifest, sha256: 'EF'.repeat(32) },
+    { ...validManifest, size_bytes: 0 },
+    { ...validManifest, size_bytes: 400 * 1024 * 1024 },
+  ];
+  for (const manifest of invalidCases) {
+    await assert.rejects(
+      handleMacosUpdate(env(manifest)),
+      (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE' && err.status === 503,
+      JSON.stringify(manifest)
+    );
+  }
+  await assert.rejects(handleMacosUpdate({}), (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE');
+  await assert.rejects(handleMacosUpdate({ MACOS_UPDATE_MANIFEST: 'not json' }), (err) => err instanceof ApiError && err.code === 'UPDATE_MANIFEST_UNAVAILABLE');
+
+  const withoutNotes = await handleMacosUpdate(env({ ...validManifest, release_notes_url: 'javascript:alert(1)' }));
   assert.equal(withoutNotes.release_notes_url, null);
 });

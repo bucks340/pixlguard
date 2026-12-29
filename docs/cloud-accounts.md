@@ -15,7 +15,7 @@ PixlGuard 0.1.3 adds built-in cloud accounts: sign in to your own **Dropbox**, *
 1. In the app open **Settings → Cloud accounts**. From a vault, Android users reach the same place via **Security & integrity → Cloud & backup → Choose cloud account…** (built-in accounts live inside the Cloud & backup section, 04); Windows users via **Security & integrity → Cloud sync → Choose cloud account…**. The Cloud accounts screen starts with **“How to connect — 3 steps”**.
 2. On the provider card tap **Setup steps for Dropbox / Google Drive / OneDrive** — it lists exactly where to click, which permissions to enable, the redirect URI with a copy button, and an **Open console** button that launches the provider's developer page in your browser.
 3. Paste your developer app's client ID into the provider card and tap **Connect**. Sign in through the browser with your normal provider account (2FA works as usual); PixlGuard never sees that password.
-4. Open the vault’s **Security & integrity → Cloud & backup** (Android, section 04) or **Cloud sync** (Windows, section 04), tap **Link this vault**, then **Upload to account** or **Restore from account**.
+4. Open the vault’s **Security & integrity → Cloud & backup** (Android, section 04) or **Cloud sync** (Windows/macOS, section 05), tap **Link this vault**, then **Upload to account** or **Restore from account**.
 
 The same walkthrough is on the website under **How to connect your cloud** (section `#cloud-setup` on the home page and in the FAQ). Setup steps are also shown by default on any provider card that has no client ID yet.
 
@@ -106,7 +106,7 @@ Large uploads use provider-native resumable/chunked sessions (Dropbox upload ses
 - **Sync now** runs a pass immediately; **Pause / Resume** stops or restarts automatic passes for a pair; **Remove** deletes only the sync pair (files on both sides stay).
 - There is no background service: on Android, sync stops when the app is backgrounded/locked; nothing runs while PixlGuard is closed.
 
-**Where:** open a vault → **Security & integrity** → **Cloud & backup** (Android, section 04) or **Cloud sync** (Windows, section 04) → **Live folder sync with Dropbox…** (route `/vault/:vaultId/live-sync`).
+**Where:** open a vault → **Security & integrity** → **Cloud & backup** (Android, section 04) or **Cloud sync** (Windows/macOS, section 05) → **Live folder sync with Dropbox…** (route `/vault/:vaultId/live-sync`).
 
 **Start a pair:**
 
@@ -142,8 +142,9 @@ Rename/move is treated as delete + new file (a conflict copy may be kept if the 
 
 - **Android:** tokens are encrypted with AES-256-GCM under a non-biometric key in **Android Keystore** (alias `pixlguard_cloud_v1`) and stored in app-private SharedPreferences `pixlguard_cloud_secrets`. Client IDs are stored in the local SQLite settings table.
 - **Windows:** tokens are protected with **DPAPI** (`CryptProtectData`, current-user scope) and written as `.dpapi` files under `%APPDATA%\…\cloud_secrets` (the app support directory). Client IDs are stored in the local SQLite settings table.
+- **macOS:** tokens are stored as generic passwords in the user's login **Keychain** (service `com.infinitepixelworks.pixlguard.cloud`) through the native `com.infinitepixelworks.pixlguard/cloud` channel; `MacOsKeychainStore` returns `null` on read failures and raises `CloudSecretException` if the Keychain rejects a write/delete. Client IDs are stored in local SQLite. Because the beta app is ad-hoc signed, replacing it during an update may prompt for Keychain access or require reconnecting until Developer ID signing is added.
 - Tokens are never written to SQLite or into a vault, and never sent anywhere except the provider's own API endpoints over HTTPS.
-- Disconnecting deletes the token blob; uninstalling the app removes the Android Keystore key and app-private data.
+- Disconnecting deletes the token blob; uninstalling the app removes the Android Keystore key and app-private data, the DPAPI files on Windows or (after clearing Keychain items) the macOS Keychain entries.
 
 ### Dropbox troubleshooting
 
@@ -173,12 +174,12 @@ Live folder sync fails with a 403 `missing_scope` / “Dropbox sign-in expired o
 | Provider ids, account/token models, safe paths, whitelist | `apps/pixlguard_flutter/lib/core/cloud/cloud_models.dart` |
 | HTTP wrapper (`dart:io`) | `lib/core/cloud/cloud_http.dart` |
 | PKCE, authorize URLs, loopback callback, token exchange/refresh | `lib/core/cloud/cloud_oauth.dart` |
-| Token storage (Android channel / Windows DPAPI) and browser launch | `lib/core/cloud/cloud_security.dart` |
+| Token storage (Android channel / Windows DPAPI / macOS Keychain) and browser launch | `lib/core/cloud/cloud_security.dart`, `macos/Runner/MainFlutterWindow.swift` |
 | Provider clients | `lib/core/cloud/cloud_provider.dart`, `lib/core/cloud/providers/{dropbox,google_drive,onedrive}_provider.dart` |
 | Accounts state, token refresh/retry, connect/disconnect | `lib/core/cloud/cloud_accounts.dart` |
 | Link / upload / restore / unlink engine | `lib/features/vaults/cloud_account_sync.dart` |
 | Cloud accounts screen | `lib/features/cloud/cloud_accounts_screen.dart` (route `/settings/cloud`) |
-| Settings + vault card entries | `lib/features/settings/settings_screen.dart`, `lib/features/vaults/vault_details_screen.dart`. Android: built-in accounts are inside the Cloud & backup card (section 04). Windows: Cloud sync card (section 04). Integrity is section 05 on both platforms. |
+| Settings + vault card entries | `lib/features/settings/settings_screen.dart`, `lib/features/vaults/vault_details_screen.dart`. Android: built-in accounts are inside the Cloud & backup card (section 04), with Integrity section 05. Windows/macOS: quick unlock 03, synced-folder check 04, Cloud sync card 05, Integrity 06. |
 | Native Android bridge | `MainActivity.kt` channel `com.infinitepixelworks.pixlguard/cloud` (`openUrl`, `storeSecret`, `loadSecret`, `deleteSecret`) |
 | Database migration | `lib/data/database/app_database.dart` (v3: `cloud_provider`, `cloud_account_id`, `cloud_remote_folder`; v4: `live_sync_pairs`) |
 | Live folder sync engine / runner / remote interface | `lib/core/live_sync/live_sync_engine.dart`, `lib/core/live_sync/live_sync_remote.dart`, `lib/domain/models/live_sync_pair.dart`, `lib/data/repositories/live_sync_repository.dart` |

@@ -137,7 +137,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 - The Dropbox Android app often exposes only single-file sharing, not folder trees. In that case use **Share to app…** to send the `.pxbackup` to Dropbox. To restore later, save/download the file from Dropbox to the device (for example to Downloads), then use **Open existing vault → Backup file (.pxbackup)**.
 - Android picks documents and folders using the system Storage Access Framework. No broad storage permissions are requested. Share uses a temporary, read-only FileProvider URI for the encrypted backup file only.
 - If a folder import/export is cancelled, newly created items are removed. Files that explicitly replaced existing entries keep their new version during a merged import.
-- **Biometric unlock** (beta 4): after unlocking a vault with its password, you can choose to enable fingerprint/face unlock for that vault. See section 12.
+- **Quick unlock** (Android biometrics beta 4+, Touch ID on macOS and Windows Hello on Windows 0.1.14+): after unlocking a vault with its password, you can choose to enable quick unlock for that vault. See section 12.
 
 ## 8. Backups, cloud folders and moving vaults
 
@@ -151,15 +151,15 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 
 ### Built-in cloud accounts (Dropbox, Google Drive, OneDrive — 0.1.3+)
 
-- Connect an account in **Settings → Cloud accounts** (or from a vault: **Security & integrity → Cloud & backup → Choose cloud account…** on Android, **Security & integrity → Cloud sync → Choose cloud account…** on Windows). You need your own OAuth client ID per provider once — see `docs/cloud-accounts.md` for the exact steps and redirect URI (`http://localhost:53682/oauth/callback`). Sign-in opens your system browser; tokens are stored in Android Keystore / Windows DPAPI, never in the vault database.
-- For a vault on Android, open **Security & integrity → Cloud & backup** (the built-in accounts block is in section 04); on Windows open **Security & integrity → Cloud sync**. Tap **Choose cloud account…**, connect (if needed) and tap **Link this vault**. When you connect from a vault, PixlGuard links and uploads automatically.
+- Connect an account in **Settings → Cloud accounts** (or from a vault: **Security & integrity → Cloud & backup → Choose cloud account…** on Android, **Security & integrity → Cloud sync → Choose cloud account…** on Windows). You need your own OAuth client ID per provider once — see `docs/cloud-accounts.md` for the exact steps and redirect URI (`http://localhost:53682/oauth/callback`). Sign-in opens your system browser; tokens are stored in Android Keystore / Windows DPAPI / macOS Keychain, never in the vault database.
+- For a vault on Android, open **Security & integrity → Cloud & backup** (the built-in accounts block is in section 04); on Windows or macOS open **Security & integrity → Cloud sync** (section 05; section 04 is the synced-folder check). Tap **Choose cloud account…**, connect (if needed) and tap **Link this vault**. When you connect from a vault, PixlGuard links and uploads automatically.
 - **Upload encrypted copy** locks the vault first and replaces the cloud mirror in a crash-safe order. **Restore from cloud** locks the vault, downloads the encrypted mirror, validates it with the Rust core, and replaces this device’s encrypted copy — upload local changes first. **Unlink** stops tracking the vault without deleting cloud files.
 - The working vault always stays local; only encrypted vault files go to the PixlGuard folder in your account. The encrypted mirror is manual and single-writer (no background auto-upload or conflict merge yet).
 
 ### Live folder sync with Dropbox (0.1.8+)
 
 - Keeps **one Dropbox folder** and **one folder inside a vault** in two-way sync while PixlGuard is open and that vault is unlocked (about every 15 seconds, when you return to the app, when the vault unlocks, and when you tap **Sync now**). It does not run while PixlGuard is closed or backgrounded; it is not an OS virtual drive yet.
-- Open a vault → **Security & integrity → Cloud & backup** (Android) or **Cloud sync** (Windows) → **Live folder sync with Dropbox…**. Pick a Dropbox folder, pick a vault folder, and tap **Start live sync**.
+- Open a vault → **Security & integrity → Cloud & backup** (Android) or **Cloud sync** (Windows/macOS) → **Live folder sync with Dropbox…**. Pick a Dropbox folder, pick a vault folder, and tap **Start live sync**.
 - **Plaintext warning:** files in the chosen Dropbox folder are ordinary Dropbox files. Files from the vault folder are uploaded to Dropbox **as plaintext**; Dropbox files are downloaded and encrypted into the vault. Only use folders whose contents you would store unencrypted in Dropbox.
 - To browse all of your Dropbox, your Dropbox developer app must be created with **Full Dropbox** access (Dropbox cannot change the access type of an existing app — create a new app with Full Dropbox, paste its App key in **Settings → Cloud accounts**, and connect it). App folder apps only see `Apps › PixlGuard`.
 - **Conflicts keep both copies:** if the same file changed on both sides, the Dropbox version stays at the original name in the vault and the local version is saved as `<name> (PixlGuard conflict YYYYMMDD-HHMMSS).<ext>` in the vault and uploaded to Dropbox next to the original. Deleting a file or folder on one side deletes it on the other unless the other side changed it since the last sync (then the changed version is kept). A file on one side vs a folder of the same name on the other stops the pass with a message; rename one and sync again.
@@ -212,30 +212,42 @@ Beta 3 is the first build that contains the updater, so installing beta 3 is a o
 5. A corrupted or tampered download fails the SHA-256 check, is discarded, and the card offers **Try again**. The Windows app and installer are **unsigned during the beta** — Windows cannot verify the publisher, so the SHA-256 check plus HTTPS is the only integrity gate; see `docs/updates.md` for the trust discussion.
 6. The in-app updater first ships in **0.1.10 (build 14)**: older Windows builds/portable ZIPs need a one-time manual update to 0.1.10 (installer or ZIP from the website/GitHub). Later Windows releases are delivered in-app.
 
-To update manually instead: close PixlGuard, download the latest installer or portable ZIP from the website or GitHub releases, verify the published SHA-256, and run it (vault folders and the library are separate and unaffected).
 
-## 12. Biometric unlock (Android, beta 4 and later)
+### macOS (in-app updates, 0.1.14 and later)
 
-PixlGuard can unlock a vault with your fingerprint or face instead of typing its password. It is optional, per vault, and **never replaces your password** — the password always stays the fallback.
+1. Open **Settings → Updates**. Opening Settings checks the update server silently; **Check for updates** does the same on demand and shows any error.
+2. When a newer beta is available, the card shows its version, build number and download size. Tap **Download & install**. The universal macOS ZIP (about 27 MB) downloads inside the app with a progress bar.
+3. PixlGuard verifies the ZIP's size and SHA-256 in Dart and again natively in Swift, checks the archive contains the expected `PixlGuard.app` (bundle ID and build number), and extracts it with `ditto` into a hidden folder next to the app.
+4. The UI briefly shows “The update is being installed — PixlGuard will close, replace the app and reopen automatically.” PixlGuard locks all vaults and quits; a detached helper waits for it to exit, moves the old bundle aside, moves the new bundle into place, clears the quarantine attribute and reopens PixlGuard. Vaults and settings are kept.
+5. **The app must be in a folder you can write to** (for example `/Applications` or `~/Applications`) and must not be running from a translocated temporary location. If the folder is not writable, the card explains this, keeps the verified ZIP, and offers **Try again**.
+6. A corrupted or tampered download fails the SHA-256 check, is discarded, and the card offers **Try again**. The macOS app is **ad-hoc signed only during the beta** (no Developer ID/notarization), so Gatekeeper warns on first launch and the update's integrity gate is HTTPS + the manifest SHA-256; see `docs/updates.md`. Because ad-hoc signing has no stable team identity, macOS Keychain/Touch ID items may prompt or need re-enabling after an update until Developer ID signing is added.
+7. macOS 0.1.13 and earlier have no in-app updater and need one manual update to 0.1.14 (download the ZIP, verify its SHA-256, and replace `PixlGuard.app`).
+
+To update manually instead: close PixlGuard, download the latest installer or portable ZIP from the website or GitHub releases, verify the published SHA-256, and run it (vault folders and the library are separate and unaffected). On macOS unzip the downloaded ZIP and replace `PixlGuard.app` in Applications.
+
+## 12. Quick unlock (Android biometrics, Touch ID, Windows Hello)
+
+PixlGuard can unlock a vault with your fingerprint, face or Windows Hello instead of typing its password. It is optional, per vault, and **never replaces your password** — the password always stays the fallback. Quick unlock is available on **Android** (fingerprint/face, beta 4+), **macOS** (Touch ID, 0.1.14+) and **Windows** (Windows Hello — face, fingerprint or PIN, 0.1.14+).
 
 ### Enable it
 
-1. Enable a screen lock and at least one strong biometric (fingerprint or face) in Android settings.
-2. Unlock the vault once with its password. If biometrics are available and not yet enabled for that vault, PixlGuard asks **“Enable biometric unlock?”** — choose **Enable**, then confirm with your fingerprint/face. Choose **Not now** to stop being asked for that vault.
-3. Next time the vault is locked, the Unlock screen shows **Unlock with biometrics** and prompts automatically. Confirm with your fingerprint/face; after a successful scan the password is passed to the same Rust unlock (Argon2id + XChaCha20-Poly1305) and the vault opens. If you cancel the prompt, type your password as usual.
+1. Make sure the platform feature is set up: a strong biometric and screen lock on Android, Touch ID with an enrolled fingerprint on a Mac with Touch ID, or Windows Hello (PIN and/or biometrics) in Windows Settings.
+2. Unlock the vault once with its password. If quick unlock is available and not yet enabled for that vault, PixlGuard asks **“Enable biometric unlock?”** (Android), **“Enable Touch ID?”** (macOS) or **“Enable Windows Hello?”** (Windows) — choose **Enable** and confirm with the system prompt. Choose **Not now** to stop being asked for that vault.
+3. Next time the vault is locked, the Unlock screen shows **Unlock with biometrics** (Android), **Unlock with Touch ID** (macOS) or **Unlock with Windows Hello** (Windows), and prompts automatically once when the screen opens. After successful verification the password is passed to the same Rust unlock (Argon2id + XChaCha20-Poly1305) and the vault opens. If you cancel the prompt, type your password as usual.
 
 ### How it is protected
 
-- Your vault password is stored **encrypted with AES-256-GCM** under a key that lives in **Android Keystore** and requires a strong biometric for every use. The key is invalidated if you enroll new biometrics.
+- **Android:** the vault password is stored **encrypted with AES-256-GCM** under a key that lives in **Android Keystore** and requires a strong biometric for every use. The key is invalidated if you enroll new biometrics.
+- **macOS:** the vault password is stored in your login **Keychain** in a generic-password item (service `com.infinitepixelworks.pixlguard.biometric`) protected by Touch ID (`biometryCurrentSet`), so it is invalidated when your enrolled fingerprints change. Touch ID checks are handled by macOS LocalAuthentication; PixlGuard never sees biometric data.
+- **Windows:** Windows Hello (face, fingerprint or PIN) is verified by Windows through `UserConsentVerifier`. Only after Windows says **Verified** does PixlGuard decrypt the vault password from a file encrypted with **Windows DPAPI** for your user account (`%LOCALAPPDATA%\Infinitepixelworks\PixlGuard\hello`). The DPAPI blob itself is not hardware-bound to Windows Hello — the Hello prompt is the gate — so this is a convenience feature rather than protection against malware already running as your Windows user.
 - No vault master key leaves the Rust core, and the vault format is unchanged.
-- Android performs the biometric scan; PixlGuard never sees or stores biometric data.
-- You can see the status and turn it off under **Security & integrity → Biometric unlock → Disable biometric unlock**.
-- Changing the vault password turns biometric unlock off (re-enable it after your next password unlock). If the stored password ever stops working, PixlGuard forgets it and asks for the vault password.
-- Deleting the vault removes its biometric data.
+- You can see the status and turn it off under **Security & integrity → Biometric unlock / Touch ID / Windows Hello** (section 03 on Android; also section 03 on Windows/macOS). The button label is **Disable biometric unlock**, **Disable Touch ID** or **Disable Windows Hello**.
+- Changing the vault password turns quick unlock off (re-enable it after your next password unlock). If the stored password ever stops working, PixlGuard forgets it and asks for the vault password.
+- Deleting the vault removes its stored quick-unlock data. On Windows and macOS desktop vault details, quick unlock is section 03, synced-folder check is 04 (when present), Cloud sync is 05 and Integrity is 06.
 
 ### Limitations
 
-- Android only so far; Windows unlock is password-only (no Windows Hello).
-- Needs Android 8.0+ with an enrolled strong biometric (Class 3). Devices with only weak face unlock fall back to password.
-- Anyone who knows your device PIN/pattern and can add a fingerprint could enroll their own biometric; the Keystore key is invalidated when new biometrics are added, so biometric unlock must then be re-enabled with the vault password.
-- Biometric unlock is a convenience. Your vault password remains the root secret and is still required if biometrics fail, are locked out, or are removed.
+- **macOS:** Touch ID requires a Mac with Touch ID. The beta app is ad-hoc signed only, so replacing the app during an update may cause macOS to treat it as a different app for Keychain access; Touch ID (and cloud tokens) may need re-enabling or reconnecting after an update until Developer ID signing is added.
+- **Windows:** Windows Hello can use face, fingerprint or PIN depending on what is configured in Windows. The stored password blob is DPAPI-protected and gated by the Hello prompt, not by a Hello-bound hardware key. Windows builds are unsigned during beta.
+- **Android:** needs Android 8.0+ with an enrolled strong biometric (Class 3). Devices with only weak face unlock fall back to password. Anyone who knows your device PIN/pattern and can add a fingerprint could enroll their own biometric; the Keystore key is invalidated when new biometrics are added, so biometric unlock must then be re-enabled with the vault password.
+- Quick unlock is a convenience. Your vault password remains the root secret and is still required if quick unlock fails, is locked out, or is unavailable. The physical prompts on Android, macOS and Windows have not all been exercised by the maintainer on real hardware; see `docs/verification.md` §27.

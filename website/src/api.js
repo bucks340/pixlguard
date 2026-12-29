@@ -129,6 +129,126 @@ export async function handleAndroidUpdate(env) {
 }
 
 // ---------------------------------------------------------------------------
+// Windows in-app update manifest
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the latest published Windows build so installed apps can update
+ * themselves from inside the app. The manifest is configured in
+ * wrangler.jsonc (WINDOWS_UPDATE_MANIFEST) and is updated on every release.
+ * The setup EXE is downloaded from GitHub Releases over HTTPS by the app, must
+ * match sha256 + size_bytes, and is run silently as a per-user install.
+ */
+export async function handleWindowsUpdate(env) {
+  const raw = env.WINDOWS_UPDATE_MANIFEST;
+  if (!raw) {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'No app update manifest is configured yet.');
+  }
+  let manifest;
+  try {
+    manifest = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'The app update manifest is invalid.');
+  }
+  const valid =
+    manifest &&
+    typeof manifest === 'object' &&
+    Number.isSafeInteger(manifest.version_code) &&
+    manifest.version_code > 0 &&
+    typeof manifest.version_name === 'string' &&
+    manifest.version_name.length > 0 &&
+    manifest.version_name.length <= 32 &&
+    typeof manifest.installer_url === 'string' &&
+    /^https:\/\/github\.com\/bucks340\/pixlguard\/releases\/download\//.test(manifest.installer_url) &&
+    /\.exe$/i.test(manifest.installer_url) &&
+    typeof manifest.sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(manifest.sha256) &&
+    Number.isSafeInteger(manifest.size_bytes) &&
+    manifest.size_bytes > 0 &&
+    manifest.size_bytes <= 300 * 1024 * 1024;
+  if (!valid) {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'The app update manifest is not valid.');
+  }
+  const notesOk =
+    typeof manifest.release_notes_url === 'string' &&
+    /^https:\/\/github\.com\/bucks340\/pixlguard\/releases\/tag\//.test(manifest.release_notes_url);
+  return {
+    platform: 'windows',
+    channel: manifest.channel === 'beta' || manifest.channel === 'stable' ? manifest.channel : 'beta',
+    version_code: manifest.version_code,
+    version_name: manifest.version_name,
+    build_label: typeof manifest.build_label === 'string' && manifest.build_label.length > 0 ? manifest.build_label.slice(0, 48) : manifest.version_name,
+    installer_url: manifest.installer_url,
+    sha256: manifest.sha256,
+    size_bytes: manifest.size_bytes,
+    released_at: typeof manifest.released_at === 'string' ? manifest.released_at.slice(0, 32) : null,
+    release_notes_url: notesOk ? manifest.release_notes_url : null,
+    min_supported_version_code: Number.isSafeInteger(manifest.min_supported_version_code) ? manifest.min_supported_version_code : 1,
+    beta_ends_at: BETA_ENDS_AT,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// macOS in-app update manifest
+// ---------------------------------------------------------------------------
+
+/**
+ * Returns the latest published macOS build so installed apps can update
+ * themselves from inside the app. The manifest is configured in wrangler.jsonc
+ * (MACOS_UPDATE_MANIFEST) and is updated on every release. The universal ZIP
+ * is downloaded from GitHub Releases over HTTPS by the app, must match sha256 +
+ * size_bytes, and is unpacked to replace PixlGuard.app.
+ */
+export async function handleMacosUpdate(env) {
+  const raw = env.MACOS_UPDATE_MANIFEST;
+  if (!raw) {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'No app update manifest is configured yet.');
+  }
+  let manifest;
+  try {
+    manifest = typeof raw === 'string' ? JSON.parse(raw) : raw;
+  } catch {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'The app update manifest is invalid.');
+  }
+  const valid =
+    manifest &&
+    typeof manifest === 'object' &&
+    Number.isSafeInteger(manifest.version_code) &&
+    manifest.version_code > 0 &&
+    typeof manifest.version_name === 'string' &&
+    manifest.version_name.length > 0 &&
+    manifest.version_name.length <= 32 &&
+    typeof manifest.zip_url === 'string' &&
+    /^https:\/\/github\.com\/bucks340\/pixlguard\/releases\/download\//.test(manifest.zip_url) &&
+    /\.zip$/i.test(manifest.zip_url) &&
+    typeof manifest.sha256 === 'string' &&
+    /^[0-9a-f]{64}$/.test(manifest.sha256) &&
+    Number.isSafeInteger(manifest.size_bytes) &&
+    manifest.size_bytes > 0 &&
+    manifest.size_bytes <= 300 * 1024 * 1024;
+  if (!valid) {
+    throw new ApiError(503, 'UPDATE_MANIFEST_UNAVAILABLE', 'The app update manifest is not valid.');
+  }
+  const notesOk =
+    typeof manifest.release_notes_url === 'string' &&
+    /^https:\/\/github\.com\/bucks340\/pixlguard\/releases\/tag\//.test(manifest.release_notes_url);
+  return {
+    platform: 'macos',
+    channel: manifest.channel === 'beta' || manifest.channel === 'stable' ? manifest.channel : 'beta',
+    version_code: manifest.version_code,
+    version_name: manifest.version_name,
+    build_label: typeof manifest.build_label === 'string' && manifest.build_label.length > 0 ? manifest.build_label.slice(0, 48) : manifest.version_name,
+    zip_url: manifest.zip_url,
+    sha256: manifest.sha256,
+    size_bytes: manifest.size_bytes,
+    released_at: typeof manifest.released_at === 'string' ? manifest.released_at.slice(0, 32) : null,
+    release_notes_url: notesOk ? manifest.release_notes_url : null,
+    min_supported_version_code: Number.isSafeInteger(manifest.min_supported_version_code) ? manifest.min_supported_version_code : 1,
+    beta_ends_at: BETA_ENDS_AT,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Orders
 // ---------------------------------------------------------------------------
 

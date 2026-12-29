@@ -22,13 +22,13 @@ Marketing site, security dossier, public-beta downloads and the **Litecoin check
 | `public/styles.css` | Paper-and-ink design system shared by all pages (including checkout) |
 | `public/script.js` | Progressive enhancements: mobile nav, header state, scroll reveals, beta expiry swap, hash copy buttons (no tracking/network) |
 | `public/vendor/qrcode-generator.js` (+ `.LICENSE.txt`) | Self-hosted QR code generator (qrcode-generator v2.0.4, MIT) used only on `/license` |
-| `src/worker.js` | Worker entry: routes `/api/*` (including `GET /api/updates/android`), falls back to static assets |
-| `src/api.js` | Android update manifest, order, tx verification, license activation, certificate validation, device list/deactivation handlers |
+| `src/worker.js` | Worker entry: routes `/api/*` (including `GET /api/updates/android`, `/api/updates/windows`, `/api/updates/macos`), falls back to static assets |
+| `src/api.js` | Android/Windows/macOS update manifests, order, tx verification, license activation, certificate validation, device list/deactivation handlers |
 | `src/chain.js` | EUR/LTC price median (Kraken, Coinbase, Bitstamp), Esplora Litecoin client, bech32 validation, quote maths |
 | `src/license.js` | License key format/normalisation, Ed25519 certificate issue/verify, device input sanitation |
 | `src/util.js` | JSON responses, error mapping, size-capped JSON body parsing, hashing/base64url helpers |
 | `migrations/0001_licensing.sql` | D1 schema: `orders`, `order_txids`, `licenses`, `activations` |
-| `test/unit.test.mjs` | 16 unit tests (`npm test`) — quote maths, Ed25519 certificates, licensing handlers and Android update-manifest validation |
+| `test/unit.test.mjs` | 18 unit tests (`npm test`) — quote maths, Ed25519 certificates, licensing handlers and Android/Windows/macOS update-manifest validation |
 | `test/e2e.mjs`, `test/mock-upstream.mjs` | 177-check local end-to-end test against Wrangler dev + a mock rate/chain server |
 | `wrangler.jsonc` | Worker name, compatibility date, assets routing, D1 binding, non-secret vars (`SALES_OPEN`, `LTC_ADDRESS`, price, limits, public key) |
 | `public/sitemap.xml`, `public/robots.txt` | Basic SEO |
@@ -39,7 +39,10 @@ Full documentation of the payment/license system (flow, API, schema, configurati
 
 Non-secret settings live in `wrangler.jsonc` → `vars`. **Production is deliberately shipped with `SALES_OPEN: "false"` and `LTC_ADDRESS` set to the owner's own Litecoin address**; `/license` shows “Licenses are not on sale yet.” Opening sales requires (in order): completed independent audit, the `LICENSE_SIGNING_KEY` secret, app builds that can accept license keys, and a small real test payment. See `docs/licensing.md` → “Opening sales after the audit”.
 
-- `ANDROID_UPDATE_MANIFEST` (JSON string): the latest published Android build, served as `GET /api/updates/android` for the in-app updater (beta 3+). It must contain `version_code`, `version_name`, `build_label`, `channel`, `apk_url` (an `https://github.com/bucks340/pixlguard/releases/download/...` URL), lowercase `sha256`, `size_bytes`, `released_at` and `release_notes_url`. Update it and redeploy on every release; full checklist in `docs/updates.md`.
+- `ANDROID_UPDATE_MANIFEST` (JSON string): the latest published Android build, served as `GET /api/updates/android` for the in-app updater (beta 3+). It must contain `version_code`, `version_name`, `build_label`, `channel`, `apk_url` (an `https://github.com/bucks340/pixlguard/releases/download/...` URL), lowercase `sha256`, `size_bytes`, `released_at` and `release_notes_url`.
+- `WINDOWS_UPDATE_MANIFEST` (JSON string): the latest published Windows build, served as `GET /api/updates/windows` for the Windows in-app updater (0.1.10+). Same fields with `installer_url` (HTTPS GitHub release `.exe`).
+- `MACOS_UPDATE_MANIFEST` (JSON string): the latest published macOS build, served as `GET /api/updates/macos` for the macOS in-app updater (0.1.14+). Same fields with `zip_url` (HTTPS GitHub release `.zip`, e.g. `PixlGuard-0.1.14-macos-universal-unsigned.zip`).
+- Update all three manifests and redeploy on every release; full checklist in `docs/updates.md`.
 
 - Secret: `LICENSE_SIGNING_KEY` (Ed25519 private JWK). Upload with `npx wrangler secret put LICENSE_SIGNING_KEY < path\to\license-signing-key.private.jwk.json`. Never commit it or `.dev.vars`.
 - Local dev: put `LICENSE_SIGNING_KEY=<private jwk>` in `website/.dev.vars` (git-ignored).

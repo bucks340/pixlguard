@@ -9,6 +9,8 @@ import {
   handleActivate,
   handleAndroidUpdate,
   handleCreateOrder,
+  handleMacosUpdate,
+  handleWindowsUpdate,
   handleDeactivate,
   handleDevices,
   handleGetOrder,
@@ -35,6 +37,16 @@ async function route(request, env) {
   if (path === '/api/updates/android') {
     if (method !== 'GET') throw methodNotAllowed('GET');
     return { status: 200, body: await handleAndroidUpdate(env) };
+  }
+
+  if (path === '/api/updates/windows') {
+    if (method !== 'GET') throw methodNotAllowed('GET');
+    return { status: 200, body: await handleWindowsUpdate(env) };
+  }
+
+  if (path === '/api/updates/macos') {
+    if (method !== 'GET') throw methodNotAllowed('GET');
+    return { status: 200, body: await handleMacosUpdate(env) };
   }
 
   if (path === '/api/orders') {

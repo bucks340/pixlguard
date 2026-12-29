@@ -2,6 +2,43 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.14 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.14 beta (build 18)** adds **Touch ID on macOS**, **Windows Hello on Windows**, and **in-app updates on macOS**, alongside the existing Android/Windows quick unlock and Android/Windows in-app updaters.
+
+### What's new in 0.1.14
+
+- **Touch ID quick unlock (macOS):** after a password unlock, enable Touch ID for a vault. The password is stored in the login **Keychain** in an item protected by `biometryCurrentSet` (invalidated when enrolled fingerprints change); the Unlock screen shows **Unlock with Touch ID** and auto-prompts once, and **Security & integrity → Touch ID** shows status/disable. Password changes and vault deletion clear it. Ad-hoc signing caveat: replacing the app may prompt for Keychain access or require re-enabling Touch ID until Developer ID signing is added.
+- **Windows Hello quick unlock (Windows):** per-vault **Unlock with Windows Hello** (face, fingerprint or PIN via `UserConsentVerifier`). After Windows Hello verifies you, the password is decrypted from a current-user **DPAPI**-protected file under `%LOCALAPPDATA%\Infinitepixelworks\PixlGuard\hello` and passed to the same Rust unlock. The DPAPI blob is gated by the Hello prompt, not hardware-bound to Hello; **Security & integrity → Windows Hello** shows status/disable, and password changes/deletion clear it.
+- **In-app updates on macOS:** **Settings → Updates** checks `GET /api/updates/macos`, downloads the official universal ZIP, verifies size + SHA-256 in Dart and again in Swift, preflights/extracts the archive with `ditto`, then locks vaults and quits so a detached helper can swap `PixlGuard.app`, clear quarantine and reopen it. Requires a writable, non-translocated app folder (e.g. Applications); permission/location errors keep the verified ZIP for **Try again**. macOS 0.1.13 and earlier need one manual update to 0.1.14.
+- **Desktop vault details layout:** Windows/macOS now list Password (02), Touch ID/Windows Hello (03), synced-folder check (04), Cloud sync (05) and Integrity (06); Android keeps Biometric unlock (03), Cloud & backup (04) and Integrity (05).
+- **Build metadata:** `0.1.14+18`; Android `versionCode` 18 / `versionName` 0.1.14 signed with the permanent release key; Windows `FileVersion` 0.1.14+18; setup EXE `FileVersion` 0.1.14 beta / `ProductVersion` 0.1.14.18. No Rust core changes.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| macOS 12+ — universal x86_64 + arm64, unsigned/ad-hoc | `PixlGuard-0.1.14-macos-universal-unsigned.zip` | 27,405,618 bytes | `c76f02284c45f82b443b076d88f1851dee5313c2dd2f403b1cd622c670ea6128` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.14-windows-x64-setup.exe` | 13,595,143 bytes | `555157e62cfdc39e806a3538f09e85d4c1825d2e14dce70e4fde8e5bc61f02f4` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.14-windows-x64.zip` | 16,255,374 bytes | `1a3aba9ae10a3673ba9df991f8feea500e9495688a31b72cf8fbfcb389023db7` |
+| Android 8.0+ | `PixlGuard-0.1.14-android.apk` | 74,205,474 bytes | `879e14f2b6e4e5042590898f7c1dbd7968142ad67bffe10243bd421656f42ec3` |
+
+A `SHA256SUMS.txt` file (4 entries, 411 bytes) is attached to the release as well (`ee8caf3cf36e437a599f488ea3b3863b035471c6e37d24497c10241b3121db22`). Earlier builds remain available under their own tags (`v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 89 Flutter tests and 18 licensing-worker tests** passed (new Touch ID/Windows Hello label + unlock/enroll tests, macOS manifest parsing, macOS updater checksum/channel/error tests, Settings macOS update card tests, worker `handleMacosUpdate` validation).
+- **macOS CI build:** GitHub Actions `macos-15` (run `52520646812`) ran Rust tests, Flutter analyze/tests, `flutter build macos --release`, `lipo`/`codesign` inspection and ZIP packaging. `PixlGuard.app` is Mach-O universal (**x86_64 arm64**), bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`), with `rust_lib_pixlguard.framework` embedded.
+- **Not exercised on physical hardware by the maintainer:** Touch ID prompts/Keychain ACL behavior and the macOS update swap/relaunch on a Mac, Windows Hello prompts on a Windows device configured with PIN/biometrics, and live macOS cloud sign-in/Keychain prompts. The code compiles, links and passes the automated tests in CI/local Windows builds.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS is ad-hoc signed only** (no Developer ID/notarization) — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.13 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

@@ -8,7 +8,7 @@ PixlGuard is an encrypted vault manager for Windows, Android and macOS (beta) wh
 
 1. **Confidentiality at rest** — without the vault password, an attacker who obtains the vault directory cannot read file contents, file names, folder names, or the directory structure.
 2. **Integrity at rest** — modifications, reordering, duplication, removal, truncation, or appending of vault objects is detected (with the limited rollback caveat below).
-3. **Local-only vault operation** — vault operations have no network access, accounts, remote authentication, telemetry, or cloud dependency. The in-app beta updater is an explicit network feature on Android (beta 3+) and Windows (0.1.10+): Settings → Updates; manifest fetch from `pixlguard.infinitepixelworks.workers.dev`, artifact download from the official GitHub release, size + SHA-256 verification before install (see §11 and `updates.md`). macOS has no in-app updater. Optional cloud accounts and Dropbox live folder sync are the other user-configured network uses; future license activation is planned. Vault contents, file names, folder names and keys are never sent in any request (live folder sync uploads plaintext by explicit user choice — see `cloud-sync.md`).
+3. **Local-only vault operation** — vault operations have no network access, accounts, remote authentication, telemetry, or cloud dependency. The in-app beta updater is an explicit network feature on Android (beta 3+), Windows (0.1.10+) and macOS (0.1.14+): Settings → Updates; manifest fetch from `pixlguard.infinitepixelworks.workers.dev`, artifact download from the official GitHub release, size + SHA-256 verification before install (see §11 and `updates.md`; macOS re-verifies in Swift and swaps the app bundle only in a writable non-translocated folder). Optional cloud accounts and Dropbox live folder sync are the other user-configured network uses; future license activation is planned. Vault contents, file names, folder names and keys are never sent in any request (live folder sync uploads plaintext by explicit user choice — see `cloud-sync.md`).
 4. **Key isolation** — plaintext master passwords and unwrapped key material are never written to SQLite, logs, or files; unwrapped keys stay in Rust memory and are zeroized when a vault locks.
 5. **Safe failure** — cancelled/failed operations do not leave plaintext temporary files, corrupt the committed vault state, or silently overwrite existing data.
 
@@ -16,7 +16,7 @@ PixlGuard is an encrypted vault manager for Windows, Android and macOS (beta) wh
 
 - Vault file contents, file/folder names, directory tree, and metadata (timestamps, sizes).
 - Vault master key and derived subkeys.
-- User password (during entry/unlock/change). On Android, when biometric unlock is enabled for a vault, that vault's password is also kept encrypted under a biometric-bound Android Keystore key (§12).
+- User password (during entry/unlock/change). When quick unlock is enabled for a vault: on Android the password is kept encrypted under a biometric-bound Android Keystore key; on macOS it is stored in a login Keychain item protected by Touch ID (`biometryCurrentSet`); on Windows it is stored in a current-user DPAPI-protected file gated by a Windows Hello prompt (§12).
 - Integrity/authenticity of vault data.
 - Local registry/settings database (non-secret metadata: aliases, paths/storage keys, timestamps, theme, lock timeout).
 - On Android, the app-private sandbox and Keystore-backed OS protections.
@@ -82,7 +82,7 @@ PixlGuard is an encrypted vault manager for Windows, Android and macOS (beta) wh
 - Secure deletion on SSDs/flash or guarantees about filesystem journaling/TRIM.
 - Leakage through file sizes/counts, modification times, power analysis, or electromagnetic emissions.
 - Safety of decrypted files after export (the user is responsible for exported copies).
-- Rooted/compromised Android devices or a broken Android Keystore defeating biometric-gated password storage (§12). Windows has no biometric unlock.
+- Rooted/compromised Android devices or a broken Android Keystore defeating biometric-gated password storage (§12); macOS malware/process with access to the user's login Keychain or a compromised Touch ID/LocalAuthentication; on Windows, malware running as the same user can call DPAPI directly because the password blob is gated by the Hello prompt rather than hardware-bound to Hello (§12).
 - Backup of the local SQLite registry: backups store only encrypted vault structure; importing on another device requires re-adding the vault alias.
 
 ## 6. Platform-specific assumptions and limitations
