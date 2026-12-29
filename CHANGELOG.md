@@ -2,6 +2,40 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.9 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.9 beta (build 13)** makes the keyhole (“lock”) in the PixlGuard logo a **true transparent cut-out** everywhere. Delivered in-app to testers on 0.1.8 beta.
+
+### What's new in 0.1.9
+
+- **Transparent keyhole:** the keyhole in the “P” was previously painted white on the primary wordmark (which showed as a white lock on the website header's paper background), ink on the reversed cut and teal on the icon tile. The P outline already contains the keyhole as an open subpath, so the overlay paths were removed; the keyhole now takes on whatever background it sits on (paper on the website, ink on dark surfaces, tile teal in the icon).
+- **All brand assets regenerated** from the same vector: primary and reversed wordmark SVGs + PNGs, app icon PNG, `pixlguard-mark.svg` / `pixlguard-p.svg` / `favicon.svg`, Android launcher icons (mdpi–xxxhdpi), Windows `app_icon.ico`, website `favicon.ico` / `favicon-64.png` / `apple-touch-icon.png`, and the social card `og.png` (keyhole now paper instead of white).
+- **Visual-only change:** no Rust, vault-format, crypto, cloud, network, database or updater changes. 0.1.8's Dropbox live folder sync and all earlier features are unchanged.
+- Build metadata: `0.1.9+13`, Android `versionCode` 13 / `versionName` 0.1.9, same permanent release key. Windows `FileVersion` 0.1.9+13.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.9-windows-x64.zip` | 16.2 MB | `611443d6bc96b1133cdde9582dac98bf8c093743af402e255a0e0a1aaa4a8a6e` |
+| Android 8.0+ | `PixlGuard-0.1.9-android.apk` | 74.2 MB | `88027fb709da7e7cc677e8c818940a070cab837fe3d11755d7cabae19ea29723` |
+
+A `SHA256SUMS.txt` file is attached to the release as well (`5776bf24a0015d4e39e70deeb8e36d00419d6754ae394ad4790b163637a515db`). Earlier builds remain available under their own tags (`v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; 52 Rust tests, 64 Flutter tests and 16 licensing-worker tests passed. Logo verification: no white/ink/teal overlay in the SVGs, rendered wordmark keyhole alpha = 0, previews checked on paper/white/ink and small icon sizes, live website header screenshot confirms the keyhole matches the paper background. No emulator/device click-through of the regenerated assets in this pass.
+- **0.1.9 uses the same `versionCode` scheme** (13), so it installs in place over beta 1–0.1.8 when signed with the permanent release key.
+- **Encrypted cloud accounts** remain manual/single-writer and encrypted-only; Dropbox live folder sync (0.1.8) is foreground-only, Dropbox-only, uploads plaintext to the paired Dropbox folder, and is still awaiting live verification against a real Dropbox account.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.8 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

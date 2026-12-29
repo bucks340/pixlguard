@@ -711,3 +711,43 @@ User request: live sync between a Dropbox folder and a folder in a PixlGuard vau
 - The paired Dropbox folder is **plaintext**; Dropbox and anyone with access to that folder can read the synced files. Encrypted vault mirroring remains separate and manual/single-writer.
 - No live Dropbox account verification yet; Full Dropbox developer apps are required to browse the whole Dropbox; Dropbox access type cannot be changed after app creation.
 - Encrypted vault snapshots are still not merged across devices; Windows beta build unsigned; no independent audit; sales closed; beta ends 5 February 2027 23:59:59 UTC (then read/export-only).
+
+## 22. Transparent logo keyhole / 0.1.9 beta pass (2026-12-29)
+
+### Problem reported
+
+Website header showed the keyhole (“lock”) in the PixlGuard wordmark as **white** on the paper background. In the 0.1.7 artwork the supplied vector overlaid an opaque `#FFFFFF` keyhole path on the P (and the reversed cut used `#16191D`, the icon tile `#005B7F`).
+
+### Fix
+
+- The P outline in the supplied vector already has the keyhole as an open subpath (winding hole), so the separate overlay `<path>` elements were removed from `pixlguard-wordmark.svg` (white overlay), `pixlguard-wordmark-reversed.svg` (ink overlay) and `pixlguard-mark.svg` (teal overlay). `pixlguard-p.svg` was already a single open-subpath P. The keyhole in every asset is now truly transparent and reveals whatever background it sits on (paper on the website header/OG card, ink on dark surfaces, teal tile in the app icon/favicons).
+- Regenerated all derived assets from the updated SVGs with `resvg_py` + Pillow: app `pixlguard-wordmark.png` and `pixlguard-wordmark-reversed.png` (1830×336, same aspect), `pixlguard-app-icon.png` (512), Android launcher `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png`, Windows `app_icon.ico`, website `pixlguard-wordmark.svg`, `pixlguard-wordmark-reversed.svg`, `pixlguard-mark.svg`, `favicon.svg`, `favicon.ico`, `favicon-64.png`, `apple-touch-icon.png` and 1200×630 `og.png` (same layout as 0.1.7; keyhole now shows the paper card background). Comments in `lib/core/widgets/brand_mark.dart` updated. No code/crypto/cloud/vault changes; no new dependencies.
+
+### Verification
+
+- SVG checks: primary wordmark has no `#FFFFFF`; reversed has no `#16191D`; mark has no `#005B7F` path (tile rect still teal). Rendered PNG alpha probe at keyhole centre = `[0,0,0,0]`; preview renders reviewed on paper (`#F5EFE3`), white and ink (`#16191D`) backgrounds and icons at 24/32/40/64/96/180 px. The rebuilt OG card matched the 0.1.7 template pixel-for-pixel before the change (zero diff), so the only OG change is the transparent keyhole.
+- `flutter analyze`: **No issues found**; `flutter test`: **64 passed** (fake next build in `test/update_test.dart` bumped to 14). `npm test` in `website/`: **16 passed**. Rust tests unchanged (52).
+- Live check: headless Chrome screenshot of `https://pixlguard.infinitepixelworks.workers.dev/` after deploy; zoomed header shows the keyhole in the paper background colour (no white); served `pixlguard-wordmark.svg` contains no `#FFFFFF`, served `pixlguard-wordmark-reversed.svg` no `#16191D`, served `pixlguard-mark.svg` no teal keyhole path.
+- **Not executed:** fresh emulator/physical-device click-through of the app with regenerated assets (assets verified by rendering + app build/tests + live website screenshot). Live Dropbox live-folder-sync/OAuth verification still pending from §21.
+
+### Artifacts (0.1.9 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.9-android.apk` | 74,188,974 | `88027fb709da7e7cc677e8c818940a070cab837fe3d11755d7cabae19ea29723` |
+| `PixlGuard-0.1.9-windows-x64.zip` | 16,152,915 | `611443d6bc96b1133cdde9582dac98bf8c093743af402e255a0e0a1aaa4a8a6e` |
+| `SHA256SUMS.txt` | 192 | `5776bf24a0015d4e39e70deeb8e36d00419d6754ae394ad4790b163637a515db` |
+
+- Android: `versionCode='13'`, `versionName='0.1.9'`; `apksigner` verifies with permanent certificate `349303c4…8f21`; permissions unchanged. Windows: `FileVersion = ProductVersion = 0.1.9+13`.
+- GitHub prerelease **v0.1.9** — “PixlGuard 0.1.9 beta — transparent logo keyhole” — published; release API digests match the local hashes.
+- Test fake next build bumped to 14 (`0.1.0 beta 14`) while `AppInfo.buildNumber` is 13.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 13`, `version_name: "0.1.9"`, `build_label: "0.1.9 beta"`, `apk_url` = 0.1.9 APK, `sha256: 88027fb7…`, `size_bytes: 74188974`.
+- Worker deployed twice: `b0a1a4d2-d7d3-4194-97e0-60d2e4bf7f05` then `b5cb1ff6-0042-4ebf-8416-5ac9375a1813`. Live checks: manifest serves build 13 / 0.1.9 beta / `88027fb7…` / 74188974; homepage has 0.1.9, new ZIP/APK names/hashes and the transparent-keyhole note, with no 0.1.8 download links/hashes; `/security` and `/license` show 0.1.9; served SVGs/favicons/`og.png` are the transparent-keyhole versions.
+- Docs updated: `README.md`, `docs/development.md` (0.1.9+13, brand asset notes), `docs/security-review.md` (F16), `docs/updates.md` (0.1.9 record), `docs/verification.md` this section; public repo README/CHANGELOG/docs/website synced.
+
+### Limitations
+
+- Visual-only release: no new features or fixes beyond the transparent keyhole; 0.1.8 live folder sync remains foreground-only, Dropbox-only and not live-verified against a real Dropbox account; no OS virtual drive yet; Windows beta unsigned; no independent audit; sales closed; beta ends 5 February 2027 23:59:59 UTC.
