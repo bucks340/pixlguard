@@ -187,6 +187,8 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 
 ## 10. Security expectations
 
+**UI note (0.1.16+):** the Windows and macOS apps no longer draw the four small decorative L-shaped corner crop marks around pages; the paper/midnight backdrop, fibres, grid, ledger rule and layout are otherwise unchanged. Android keeps the corner marks on wide layouts. The macOS installer DMG from 0.1.15 is unchanged.
+
 PixlGuard protects vault data at rest. It does not protect against malware, keyloggers, a compromised operating system, memory forensics, or someone using your already-unlocked device. Keep your operating system updated, use full-disk encryption and a screen lock, and lock vaults when you step away. See `docs/threat-model.md`.
 
 PixlGuard calls its encryption suite **QuillSeal** — the name shown in the app (vault cards, Create vault, Security & integrity, Settings → About). It is a name for a construction built from standard primitives — Argon2id (password key derivation), HKDF-SHA256 (subkeys) and XChaCha20-Poly1305 (authenticated encryption) — not a new cipher, and it has not been independently audited yet. See `docs/quillseal.md`.
@@ -211,6 +213,7 @@ Beta 3 is the first build that contains the updater, so installing beta 3 is a o
 4. If you were running the portable ZIP, the updater installs the per-user copy under `%LOCALAPPDATA%\Programs\PixlGuard` and launches that copy; the old portable folder is no longer used and can be deleted.
 5. A corrupted or tampered download fails the SHA-256 check, is discarded, and the card offers **Try again**. The Windows app and installer are **unsigned during the beta** — Windows cannot verify the publisher, so the SHA-256 check plus HTTPS is the only integrity gate; see `docs/updates.md` for the trust discussion.
 6. The in-app updater first ships in **0.1.10 (build 14)**: older Windows builds/portable ZIPs need a one-time manual update to 0.1.10 (installer or ZIP from the website/GitHub). Later Windows releases are delivered in-app.
+7. **Old-build cleanup (0.1.16+):** installing a Windows update now clears the previous build's `pixlguard.exe`, DLLs and `data\` folder from the install directory before copying the new one, silently uninstalls any old registered PixlGuard copies in other folders, removes stale downloaded update files from `%TEMP%\updates`, and deletes the just-run update installer from that cache after Setup exits. Manual installers you downloaded to Downloads are not touched. Vaults, settings and cloud tokens live outside the app folder and are never removed.
 
 
 ### macOS (in-app updates, 0.1.14 and later)
