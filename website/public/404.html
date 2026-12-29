@@ -20,7 +20,12 @@
         <a class="brand" href="/" aria-label="PixlGuard home">
           <img class="brand-wordmark" src="/pixlguard-wordmark.svg" width="153" height="30" alt="PixlGuard">
         </a>
-        <div class="nav-links">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+          <span class="sr-only">Toggle navigation</span>
+          <svg class="icon-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+          <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="nav-links" id="primary-nav">
           <a href="/#features">Features</a>
           <a href="/security">Security</a>
           <a class="btn btn--primary btn--small" href="/">Back to home</a>

@@ -8,22 +8,33 @@ document.addEventListener('DOMContentLoaded', function () {
   var nav = document.querySelector('[data-nav]');
   var toggle = document.querySelector('[data-nav-toggle]');
 
+  var toggleLabel = toggle ? toggle.querySelector('.sr-only') : null;
+
   function closeNav() {
     if (!nav || !toggle) return;
     nav.classList.remove('is-open');
     toggle.setAttribute('aria-expanded', 'false');
+    if (toggleLabel) toggleLabel.textContent = 'Open navigation';
   }
 
   if (nav && toggle) {
     toggle.addEventListener('click', function () {
       var open = nav.classList.toggle('is-open');
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (toggleLabel) toggleLabel.textContent = open ? 'Close navigation' : 'Open navigation';
     });
-    nav.querySelectorAll('a').forEach(function (link) {
+    nav.querySelectorAll('.nav-links a').forEach(function (link) {
       link.addEventListener('click', closeNav);
     });
     document.addEventListener('keydown', function (event) {
       if (event.key === 'Escape') closeNav();
+    });
+    document.addEventListener('click', function (event) {
+      if (!nav.classList.contains('is-open')) return;
+      if (event.target instanceof Node && !nav.contains(event.target)) closeNav();
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 940) closeNav();
     });
   }
 
@@ -113,13 +124,22 @@ document.addEventListener('DOMContentLoaded', function () {
     document.body.removeChild(area);
   }
 
+  var copyStatus = document.createElement('span');
+  copyStatus.className = 'sr-only';
+  copyStatus.setAttribute('role', 'status');
+  copyStatus.setAttribute('aria-live', 'polite');
+  document.body.appendChild(copyStatus);
+
   document.querySelectorAll('[data-copy]').forEach(function (button) {
+    var resetTimer = null;
     button.addEventListener('click', function () {
       var text = button.getAttribute('data-copy') || '';
       var label = button.textContent;
       var done = function () {
         button.textContent = 'Copied';
-        window.setTimeout(function () {
+        copyStatus.textContent = 'Copied to clipboard';
+        window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(function () {
           button.textContent = label;
         }, 1600);
       };
