@@ -2674,6 +2674,14 @@ em {
   background: var(--paper-3);
   border: 1px solid var(--rule);
 }
+.download-hashes {
+  display: grid;
+  gap: 8px;
+  margin-top: auto;
+}
+.download-hashes .hash-box {
+  margin-top: 0;
+}
 .hash-label {
   grid-column: 1 / -1;
   font-family: var(--mono);

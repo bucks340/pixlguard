@@ -17,20 +17,22 @@ This repository is the public home of the PixlGuard beta: release downloads, rel
 
 ## Download the free beta (v0.1.9)
 
-**0.1.9 beta** (build 13) makes the keyhole (“lock”) in the PixlGuard logo a true **transparent cut-out** in the wordmark (primary and reversed), icon tile, launcher icons, Windows icon, favicons and social card — the keyhole now shows the background instead of a white/ink/teal fill, so the website header no longer shows a white keyhole. Visual-only change; all logo assets were regenerated from the same vector. Delivered in-app to 0.1.8 testers (**Settings → Updates**).
+**0.1.9 beta** (build 13) makes the keyhole (“lock”) in the PixlGuard logo a true **transparent cut-out** in the wordmark (primary and reversed), icon tile, launcher icons, Windows icon, favicons and social card — the keyhole now shows the background instead of a white/ink/teal fill, so the website header no longer shows a white keyhole. Visual-only app change; all logo assets were regenerated from the same vector. The same v0.1.9 release adds a **Windows EXE installer** (Inno Setup, per-user, no admin rights, Start Menu + optional Desktop shortcut, uninstaller; leaves vaults and settings untouched) alongside the portable ZIP. Delivered in-app to 0.1.8 testers (**Settings → Updates**).
 
 **0.1.8 beta** (build 12) added **Dropbox live folder sync**: open a vault → **Security & integrity → Cloud & backup (Android) / Cloud sync (Windows) → Live folder sync with Dropbox…**, pick a Dropbox folder and a vault folder, and keep them in two-way sync while PixlGuard is open and the vault is unlocked (about every 15 seconds, on app resume/unlock, and **Sync now**). Conflicts keep both copies (`<name> (PixlGuard conflict YYYYMMDD-HHMMSS).<ext>`), deletes propagate, and a file-vs-folder name clash stops the pass with a message. **The chosen Dropbox folder holds ordinary, unencrypted Dropbox files** — files from the vault folder are uploaded there as plaintext; Dropbox files are imported and encrypted into the vault. To browse all of your Dropbox, create the Dropbox developer app with **Full Dropbox** access (App folder apps only see `Apps › PixlGuard`; Dropbox cannot change access type later — create a new app). Foreground-only, Dropbox-only, no OS virtual drive yet. Android’s SAF mirror card is relabelled **Android encrypted backup folder (SAF)** with **Choose encrypted backup folder…** to make clear it is a backup mirror, not an import. Delivered in-app to 0.1.7 testers (**Settings → Updates**). Earlier history: 0.1.7 replaced the logo with the final artwork; 0.1.6 fixed Dropbox sync (OAuth requests the required `files.metadata.read` and Upload verifies the remote file list + `state/root.pxr` — enable the permission in the Dropbox App Console and tap Reconnect if you connected on 0.1.5 or earlier); 0.1.5 put built-in cloud accounts inside Cloud & backup (04); 0.1.4 added the setup guide; 0.1.3 added built-in Dropbox/Google Drive/OneDrive accounts.
 
 | Platform | File | Size | SHA-256 |
 |---|---|---|---|
-| Windows 10/11 x64 | [`PixlGuard-0.1.9-windows-x64.zip`](https://github.com/bucks340/pixlguard/releases/download/v0.1.9/PixlGuard-0.1.9-windows-x64.zip) | 16.2 MB | `611443d6bc96b1133cdde9582dac98bf8c093743af402e255a0e0a1aaa4a8a6e` |
+| Windows 10/11 x64 — installer | [`PixlGuard-0.1.9-windows-x64-setup.exe`](https://github.com/bucks340/pixlguard/releases/download/v0.1.9/PixlGuard-0.1.9-windows-x64-setup.exe) | 13.5 MB | `8305be76ea7cb5a3ff244abdad8d8b4d0e12d616d7a33f606fc75eda18eaabd9` |
+| Windows 10/11 x64 — portable ZIP | [`PixlGuard-0.1.9-windows-x64.zip`](https://github.com/bucks340/pixlguard/releases/download/v0.1.9/PixlGuard-0.1.9-windows-x64.zip) | 16.2 MB | `611443d6bc96b1133cdde9582dac98bf8c093743af402e255a0e0a1aaa4a8a6e` |
 | Android 8.0+ (API 26+) | [`PixlGuard-0.1.9-android.apk`](https://github.com/bucks340/pixlguard/releases/download/v0.1.9/PixlGuard-0.1.9-android.apk) | 74.2 MB | `88027fb709da7e7cc677e8c818940a070cab837fe3d11755d7cabae19ea29723` |
 
-Reference checksums: [`SHA256SUMS.txt`](https://github.com/bucks340/pixlguard/releases/download/v0.1.9/SHA256SUMS.txt)
+Reference checksums: [`SHA256SUMS.txt`](https://github.com/bucks340/pixlguard/releases/download/v0.1.9/SHA256SUMS.txt) (SHA-256 `853822f5478330fe1f57275616e928cf112399f95955f162c90e1f517cad2d29`)
 
-Verify the Windows download before running it:
+Verify the Windows downloads before running them:
 
 ```powershell
+certutil -hashfile PixlGuard-0.1.9-windows-x64-setup.exe SHA256
 certutil -hashfile PixlGuard-0.1.9-windows-x64.zip SHA256
 ```
 
@@ -38,8 +40,9 @@ or on Linux/macOS with the checksum file: `sha256sum -c SHA256SUMS.txt`.
 
 ### Windows notes
 
-- Portable ZIP: unzip anywhere and run `pixlguard.exe`. No installer and no admin rights. Vaults are stored in folders you choose (default `Documents\PixlGuard`).
-- **Not code-signed yet:** SmartScreen may warn because there is no paid Windows code-signing certificate. Verify the SHA-256 above, then choose **More info → Run anyway**.
+- **EXE installer:** run `PixlGuard-0.1.9-windows-x64-setup.exe`. It installs per user into `%LOCALAPPDATA%\Programs\PixlGuard` (no admin/UAC prompt), creates a Start Menu shortcut, optional Desktop shortcut and an uninstaller (Settings → Apps), and offers **Launch PixlGuard**. Uninstalling removes only the app files and shortcuts — vaults, settings and cloud tokens are untouched.
+- **Portable ZIP:** unzip anywhere and run `pixlguard.exe`. No installation and no admin rights. Vaults are stored in folders you choose (default `Documents\PixlGuard`).
+- **Not code-signed yet:** neither the installer nor the app is signed because there is no trusted Windows code-signing certificate (self-signing would not stop SmartScreen warnings). SmartScreen may warn; verify the SHA-256 above, then choose **More info → Run anyway**.
 
 ### Android notes
 

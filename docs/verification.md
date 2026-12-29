@@ -730,24 +730,35 @@ Website header showed the keyhole (“lock”) in the PixlGuard wordmark as **wh
 - Live check: headless Chrome screenshot of `https://pixlguard.infinitepixelworks.workers.dev/` after deploy; zoomed header shows the keyhole in the paper background colour (no white); served `pixlguard-wordmark.svg` contains no `#FFFFFF`, served `pixlguard-wordmark-reversed.svg` no `#16191D`, served `pixlguard-mark.svg` no teal keyhole path.
 - **Not executed:** fresh emulator/physical-device click-through of the app with regenerated assets (assets verified by rendering + app build/tests + live website screenshot). Live Dropbox live-folder-sync/OAuth verification still pending from §21.
 
+### Windows EXE installer (added to the same v0.1.9 release; app binaries unchanged)
+
+- Requested follow-up: a Windows `.exe` installer and code signing. Inno Setup 6.7.3 was installed per user (`winget install JRSoftware.InnoSetup --scope user`); the script lives at `apps/pixlguard_flutter/windows/installer/pixlguard.iss` (`WizardStyle=modern`, LZMA2/solid, `PrivilegesRequired=lowest`, per-user install into `%LOCALAPPDATA%\Programs\PixlGuard`, Start Menu shortcut + Uninstall shortcut, optional Desktop shortcut task checked once, `CloseApplications=yes`, Launch PixlGuard post-install checkbox, SetupIconFile from `app_icon.ico`, VersionInfo `0.1.9.13` / `0.1.9 beta`).
+- **Signing:** no trusted Windows code-signing certificate exists in this workspace (`Cert:\CurrentUser\My` / `LocalMachine\My` have no CodeSigning cert; `pixlguard-keys` holds only the Android JKS and license-signing key; no `signtool.exe` installed). The installer is therefore **unsigned**; `Get-AuthenticodeSignature` returns `NotSigned`. A real signature requires a certificate issued to the publisher (OV/EV CA or Azure Trusted Signing) — documented in `docs/development.md` with the `signtool` command; self-signing would not remove SmartScreen warnings. No certificate or password was created or stored.
+- **Build:** compiling straight into the release folder hit `EndUpdateResource failed (110)` (antivirus/resource lock); compiling to `%TEMP%\pxg-installer-out` and copying the EXE into the release folder succeeded. Result: 13,522,303 bytes (LZMA2 compresses the 16 MB Release folder).
+- **Install/uninstall test (silent):** run 1 with `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /DIR=<temp>`: exit 0, all Release files + `unins000.exe` present, installed `pixlguard.exe` FileVersion `0.1.9+13`; `unins000.exe /VERYSILENT` exit 0, folder removed. Run 2 without `/NOICONS`: exit 0, Start Menu `PixlGuard.lnk` and Desktop `PixlGuard.lnk` created; uninstall exit 0, folder and both shortcuts removed. Vaults/settings/tokens are never touched by the script.
+- **GitHub release update:** uploaded `PixlGuard-0.1.9-windows-x64-setup.exe` and replaced `SHA256SUMS.txt` (now 3 entries, 296 bytes) on `v0.1.9`; release notes edited to include the installer and unsigned warning. GitHub asset digests match local hashes.
+- **Website update:** Windows download card now offers **Download installer (.exe)** (primary) and **Portable ZIP (.zip)**, shows both hashes in a `.download-hashes` stack (`website/public/styles.css`), and warns both are unsigned; download-sub/platform-foot/feature bullet mention installer; Android note mentions the installer. `/security` builds bullet and "not included" list now mention the unsigned EXE installer and missing code-signing certificate. Worker deploys `780a459a-d3c2-41bb-9557-96f928a65078` (download card/CSS) and `0415c983-4cf1-461c-bf37-c90ce7d879d0` (security page); live checks: page contains setup.exe link/hash, both button labels, `.download-hashes` CSS; all four v0.1.9 asset URLs return 200; Playwright screenshot of the live download grid reviewed (both Windows buttons and hash boxes render cleanly).
+- **Not done:** no trusted code signature; no MSIX/AAB; Windows still has no in-app updater; installer not run through a GUI click-through on a physical machine (silent install/uninstall tested).
+
 ### Artifacts (0.1.9 beta) & release
 
 | Asset | Size (bytes) | SHA-256 |
 |---|---|---|
 | `PixlGuard-0.1.9-android.apk` | 74,188,974 | `88027fb709da7e7cc677e8c818940a070cab837fe3d11755d7cabae19ea29723` |
+| `PixlGuard-0.1.9-windows-x64-setup.exe` | 13,522,303 | `8305be76ea7cb5a3ff244abdad8d8b4d0e12d616d7a33f606fc75eda18eaabd9` |
 | `PixlGuard-0.1.9-windows-x64.zip` | 16,152,915 | `611443d6bc96b1133cdde9582dac98bf8c093743af402e255a0e0a1aaa4a8a6e` |
-| `SHA256SUMS.txt` | 192 | `5776bf24a0015d4e39e70deeb8e36d00419d6754ae394ad4790b163637a515db` |
+| `SHA256SUMS.txt` | 296 | `853822f5478330fe1f57275616e928cf112399f95955f162c90e1f517cad2d29` |
 
-- Android: `versionCode='13'`, `versionName='0.1.9'`; `apksigner` verifies with permanent certificate `349303c4…8f21`; permissions unchanged. Windows: `FileVersion = ProductVersion = 0.1.9+13`.
-- GitHub prerelease **v0.1.9** — “PixlGuard 0.1.9 beta — transparent logo keyhole” — published; release API digests match the local hashes.
+- Android: `versionCode='13'`, `versionName='0.1.9'`; `apksigner` verifies with permanent certificate `349303c4…8f21`; permissions unchanged. Windows: `FileVersion = ProductVersion = 0.1.9+13`; setup EXE `FileVersion 0.1.9.13` / `0.1.9 beta`, unsigned.
+- GitHub prerelease **v0.1.9** — “PixlGuard 0.1.9 beta — transparent logo keyhole” — published; release notes updated with the installer; release API digests match the local hashes.
 - Test fake next build bumped to 14 (`0.1.0 beta 14`) while `AppInfo.buildNumber` is 13.
 
 ### Manifest, website & docs
 
 - `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 13`, `version_name: "0.1.9"`, `build_label: "0.1.9 beta"`, `apk_url` = 0.1.9 APK, `sha256: 88027fb7…`, `size_bytes: 74188974`.
-- Worker deployed twice: `b0a1a4d2-d7d3-4194-97e0-60d2e4bf7f05` then `b5cb1ff6-0042-4ebf-8416-5ac9375a1813`. Live checks: manifest serves build 13 / 0.1.9 beta / `88027fb7…` / 74188974; homepage has 0.1.9, new ZIP/APK names/hashes and the transparent-keyhole note, with no 0.1.8 download links/hashes; `/security` and `/license` show 0.1.9; served SVGs/favicons/`og.png` are the transparent-keyhole versions.
-- Docs updated: `README.md`, `docs/development.md` (0.1.9+13, brand asset notes), `docs/security-review.md` (F16), `docs/updates.md` (0.1.9 record), `docs/verification.md` this section; public repo README/CHANGELOG/docs/website synced.
+- Worker deployed twice for the logo (`b0a1a4d2-d7d3-4194-97e0-60d2e4bf7f05` then `b5cb1ff6-0042-4ebf-8416-5ac9375a1813`) and once for the installer card/CSS (`780a459a-d3c2-41bb-9557-96f928a65078`; manifest unchanged at build 13). Live checks: manifest serves build 13 / 0.1.9 beta / `88027fb7…` / 74188974; homepage has 0.1.9, new setup.exe/ZIP/APK names/hashes and the transparent-keyhole + installer notes, with no 0.1.8 download links/hashes; `/security` and `/license` show 0.1.9; served SVGs/favicons/`og.png` are the transparent-keyhole versions.
+- Docs updated: `README.md`, `docs/development.md` (0.1.9+13, brand assets, Inno Setup + signing steps), `docs/user-guide.md`, `docs/security-review.md` (F16/F17), `docs/updates.md` (0.1.9 record), `docs/verification.md` this section; public repo README/CHANGELOG/docs/website synced.
 
 ### Limitations
 
-- Visual-only release: no new features or fixes beyond the transparent keyhole; 0.1.8 live folder sync remains foreground-only, Dropbox-only and not live-verified against a real Dropbox account; no OS virtual drive yet; Windows beta unsigned; no independent audit; sales closed; beta ends 5 February 2027 23:59:59 UTC.
+- Visual-only app release plus a new unsigned per-user Windows EXE installer; no trusted code signature yet, so SmartScreen warns for both installer and ZIP. 0.1.8 live folder sync remains foreground-only, Dropbox-only and not live-verified against a real Dropbox account; no OS virtual drive yet; no independent audit; sales closed; beta ends 5 February 2027 23:59:59 UTC.

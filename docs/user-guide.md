@@ -17,6 +17,8 @@ PixlGuard 0.1.0 is a **free public beta**, available from the [GitHub releases p
 
 ## 1. First launch
 
+- **Windows:** install PixlGuard with the EXE installer (per-user, no admin rights; Start Menu, optional Desktop shortcut, uninstall via Settings → Apps) or unzip the portable ZIP anywhere and run `pixlguard.exe`. Neither removes your vaults, settings or cloud tokens on uninstall. Both Windows downloads are unsigned during the beta, so SmartScreen may warn — verify the published SHA-256 first.
+
 On first launch you see the Welcome screen. Choose:
 
 - **Create a new vault** to make a new encrypted vault.

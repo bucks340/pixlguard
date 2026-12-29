@@ -150,6 +150,13 @@ Launching Android's system document/tree picker pauses `MainActivity`. The lifec
 - **Verification:** SVG inspection (no `#FFFFFF` in primary, no `#16191D` keyhole in reversed, no `#005B7F` path in mark), RGBA alpha probe at the keyhole centre = 0 in the rendered wordmark PNG, previews reviewed on paper/white/ink backgrounds and icons at 24–180 px; `og.png` regenerated with the same 1200×630 layout. `flutter analyze` clean; 64 Flutter tests pass; Rust/worker tests unchanged.
 - **Residual risks:** none security-relevant; transparency depends on the P path winding rule (rendered correctly by resvg and browsers; tested SVG/PNG assets only, no runtime SVG parsing in the app).
 
+### F17 - Windows EXE installer (0.1.9)
+
+- **Scope:** `apps/pixlguard_flutter/windows/installer/pixlguard.iss` (Inno Setup 6), installer artifact `PixlGuard-0.1.9-windows-x64-setup.exe`; no changes to app code, Rust core, vault format, cloud sync or the Android build.
+- **Behavior:** wraps the same 0.1.9 Release folder. `PrivilegesRequired=lowest` → per-user install into `%LOCALAPPDATA%\Programs\PixlGuard` with no UAC/admin elevation; Start Menu shortcut, Uninstall shortcut, optional Desktop shortcut task; `CloseApplications=yes`; uninstaller removes only installed files/shortcuts (no `[UninstallDelete]` of user data). It never reads or writes vaults, `%APPDATA%` app settings or cloud tokens; the app's own DPAPI token store and Keystore equivalent are untouched.
+- **Verification:** silent install/uninstall tested twice (with and without icons) — exit 0, files + shortcuts created/removed, installed `pixlguard.exe` FileVersion `0.1.9+13`; setup EXE VersionInfo `0.1.9.13` / `0.1.9 beta`, `CompanyName=Infinitepixelworks`. Built with LZMA2.
+- **Signing status & residual risk:** **unsigned** (`Get-AuthenticodeSignature` → `NotSigned`); no code-signing certificate exists in the project. SmartScreen will warn ("Unknown publisher"); users should verify the published SHA-256. A trusted signature needs an OV/EV code-signing certificate or Azure Trusted Signing with verified publisher identity — documented `signtool` steps in `docs/development.md`; a self-signed cert would not help other users. Installer integrity therefore relies on HTTPS to GitHub + published SHA-256 until a real certificate is provisioned. No in-app Windows updater; no MSIX. The installer script is source-controlled but not yet wired into a reproducible CI pipeline.
+
 ## 4. Open items and limitations before commercial release
 
 1. **Independent security audit** of crypto usage, file format, tree commit algorithm, FFI boundary, Kotlin bridge, and Windows/Android lifecycle code. Required before commercial claims.
