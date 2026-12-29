@@ -2,6 +2,49 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.20 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.20 beta (build 24)** adds **Live-sync safety, activity and retries** for Dropbox, Google Drive and OneDrive live folder sync. The 0.1.19 provider support, 0.1.18 Android landscape/corner-mark fixes, 0.1.17 delete-vault keyboard fix, 0.1.16 clean Windows updates and styled macOS `.dmg` installer are retained.
+
+### What's new in 0.1.20
+
+- **Plan-then-apply sync:** every pass snapshots both sides and computes the full plan (uploads, downloads, conflicts, deletions, folder creates/deletes, native skips) without changing vault or cloud files; only an accepted plan is applied.
+- **Mass-deletion review guard:** a pass that would delete **more than 10 items** or **delete a folder** pauses instead of deleting. The pair card shows “N deletions pending — Review” with a bounded preview of affected paths; **Review & sync** re-plans against current files before applying, **Cancel** leaves the pair paused and **Remove** forgets it. Manual **Sync now** prompts the same way when its plan is destructive; smaller non-folder passes continue automatically.
+- **Per-pair Activity log:** each pair has an Activity expander with the newest pass first and up to **50** remembered passes in SQLite `live_sync_events` (DB v6): result type, uploaded/downloaded/conflict/deleted/unsupported counts, short error/review message and timestamp; zero-change passes included. No file contents, keys, tokens or full provider responses are stored; events are deleted with the pair/vault.
+- **Retry backoff:** HTTP 429, provider 5xx and network/socket failures retry automatically after **30 s → 1 min → 5 min** (then every 5 min), with a “Retry in …” countdown and **Retry now**; a successful pass clears the backoff. Sign-in/reconnect errors are not auto-retried and keep their reconnect guidance.
+- **Database v6 and UI:** `live_sync_pairs` gains pending-review fields (`pending_deletions`, bounded `pending_delete_paths`, `pending_has_folder_tree`) and retry state (`consecutive_failures`, `next_retry_ms`); `live_sync_events` stores the bounded history; existing 0.1.19 pairs migrate with safe defaults. Pair cards show Review/Retrying/Error status, banners, countdown and Activity. Provider chips, folder picker and plaintext warnings are unchanged.
+- **Build metadata:** `0.1.20+24`; Android `versionCode` 24 / `versionName` 0.1.20; Windows `FileVersion` 0.1.20+24; setup EXE `FileVersion` 0.1.20 beta / `ProductVersion` 0.1.20.24. No Rust core, vault format, crypto, OAuth-scope or updater changes; test fake next build bumped to 25.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Android 8.0+ | `PixlGuard-0.1.20-android.apk` | 74,861,042 bytes | `dc2e6ec91961a2a4e4adb08a7c1f9ce5a8750dd470fbbae5304cfe63dacaba1c` |
+| macOS 12+ — installer disk image (.dmg), universal x86_64 + arm64, ad-hoc signed | `PixlGuard-0.1.20-macos-universal.dmg` | 28,258,304 bytes | `3178a73c3628d10549209e750c8d67afdbe77f004b103b4e2d60bd4e239f2a7c` |
+| macOS 12+ — portable/updater ZIP, universal, unsigned/ad-hoc | `PixlGuard-0.1.20-macos-universal-unsigned.zip` | 27,541,835 bytes | `3cd6c4fb7a2cbdf1bfed46d90a2e261543fd428543911184458478dcc3ffdc1a` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.20-windows-x64-setup.exe` | 13,642,812 bytes | `86e6d5cc5d95ecea172d4c315a7282b067e136cc1697aa10be8e684f82095427` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.20-windows-x64.zip` | 16,315,488 bytes | `f2cd908df76431e7d0d847c07d35c03fdb7b05ede75d6dd18dfba7cd598bc5c1` |
+
+A `SHA256SUMS.txt` file (5 entries, 514 bytes) is attached to the release as well (`5b7974dec4fad3a09d313e1a0b5e2a0b72434161f725fe318aac242f7ace7ea8`). Earlier builds remain available under their own tags (`v0.1.19`, `v0.1.18`, `v0.1.17`, `v0.1.16`, `v0.1.15`, `v0.1.14`, `v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 106 Flutter tests and 18 licensing-worker tests** passed (new tests: plan without mutation, >10-deletion and folder-tree review guards, confirmed apply, conflict apply, native-item skip retention, 30 s/1 min/5 min backoff timing and classification, DB v6 pair round-trip, 55→50 activity pruning, pair-delete cascade and v5→v6 migration; fake next build 25 while `AppInfo.buildNumber` is 24).
+- **Windows upgrade:** final 0.1.20 setup installed silently over the installed 0.1.19 with exit 0; installed payload matches the 0.1.20 portable ZIP, one `PixlGuard 0.1.20 beta` uninstall entry, updated shortcuts.
+- **macOS CI build:** GitHub Actions `macos-15` (run `52558370124`) passed Rust tests, Flutter analyze/tests, `flutter build macos --release`, ZIP + `dmgbuild` DMG, `hdiutil verify`, DMG content checks and upload. `PixlGuard.app` universal **x86_64 arm64**, bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`); DMG keeps the 0.1.15 layout/background/volume icon.
+- **Android emulator limitation:** the local emulator rendered a black app surface with both host-GPU and software modes (same black surface with 0.1.19; launcher rendered normally), so 0.1.20 pair-card/review/Activity UI was not clicked through on the emulator; the APK installed/launched with no Flutter errors and the new logic is covered by runner/model/DB tests.
+- **Not exercised:** live Google Drive/OneDrive/Dropbox sync and retry/review behavior against real provider accounts (provider logic is mock-tested only), Google OAuth app verification for broadly shared client IDs using the restricted `drive` scope, physical Android devices/third-party keyboards, physical Mac UI/DMG/Touch ID/updater swap, Windows Hello prompts, Windows SmartScreen.
+- **OAuth scopes:** unchanged from 0.1.19 — Google Drive full `drive`, OneDrive `Files.ReadWrite`; existing accounts reconnect once. The broader scopes let a connected token access files outside the PixlGuard mirror while connected; disconnect/reconnect and provider-side revocation remain available.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS DMG/ZIP are ad-hoc signed only** (no Developer ID/notarization) — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Deletion guard scope:** the threshold is fixed at >10 deletions or any folder delete in 0.1.20 (no per-pair setting); it is a review gate, not a replacement for cloud trash/backups, and the bounded relative-path preview is stored only while a deletion review is pending.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.19 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

@@ -154,6 +154,8 @@ settings ( key TEXT PRIMARY KEY, value TEXT NOT NULL )
 
 Settings keys: `theme_mode` (`system|dark|light`), `auto_lock_seconds` (60/300/900/1800/3600, default 300), `lock_on_background` (`true|false`, default true). No password, key, token, or file content is stored in SQLite.
 
+Database v6 also holds `live_sync_pairs` (provider/account/folder binding, per-path provider fingerprints, pending deletion review metadata and retry state) and `live_sync_events` (newest 50 content-free pass summaries per pair). These tables support optional cloud features only; vault contents, file keys, cloud tokens and file contents never enter SQLite.
+
 Vault alias rename changes only the registry display name; it does not rename the vault folder.
 
 ## 9. Error model
