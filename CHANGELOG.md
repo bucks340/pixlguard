@@ -2,6 +2,40 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.5 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.5 beta (build 9)** removes the duplicate Android **Cloud sync** card from Security & integrity; built-in cloud accounts now live inside **Cloud & backup** (section 04). Delivered in-app to testers on 0.1.4 beta.
+
+### What's new in 0.1.5
+
+- **Android — one cloud section:** the separate **Cloud sync** card (old section 05) is gone. **Cloud & backup** (section 04) now starts with a **Built-in cloud accounts · Dropbox / Google Drive / OneDrive** block (linked account or **Choose cloud account…**, with **Upload to account**, **Restore from account**, **Unlink**, **Cloud accounts**), followed by the existing **Android folder link (SAF)** options and the **single-file encrypted backup (.pxbackup)** buttons.
+- **Clearer buttons:** built-in account actions are **Upload to account** / **Restore from account**, distinct from the folder-link **Upload encrypted copy** / **Restore from cloud** buttons in the same card.
+- **Section numbering:** Android is 01 Information, 02 Password, 03 Biometric unlock, 04 Cloud & backup, 05 Integrity. Windows keeps 01 Information, 02 Password, 03 synced-folder info (when present), 04 Cloud sync, 05 Integrity (Windows has no Android folder-link block).
+- **Unchanged:** OAuth setup/scopes, token storage, upload/restore logic, the 0.1.4 cloud setup guide, vault format and Rust core. Still requires your own free developer-app client ID once per provider; sync is manual and single-writer.
+- Build metadata: `0.1.5+9`, Android `versionCode` 9 / `versionName` 0.1.5, same permanent release key.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.5-windows-x64.zip` | 16.1 MB | `a4ac816e9cca0597aff478ecc68cac197a7de0d4e98aa843238c94eaee55f5cc` |
+| Android 8.0+ | `PixlGuard-0.1.5-android.apk` | 73.7 MB | `3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47` |
+
+A `SHA256SUMS.txt` file is attached to the release as well. Earlier builds remain available under their own tags (`v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes (unchanged)
+
+- **Live sign-in and transfers against real Dropbox / Google Drive / OneDrive accounts have still not been exercised** (no OAuth client IDs/accounts configured during development). Try a throwaway vault and your own test apps first.
+- **Manual, single-writer sync:** upload and restore are explicit; no background auto-sync or merge yet. pCloud, WebDAV and S3 are not implemented.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review, 52 Rust tests, 60 Flutter tests and the licensing Worker tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.4 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

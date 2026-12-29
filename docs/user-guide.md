@@ -111,7 +111,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 - **Change password** asks for your current password and a new password. Only the key envelope is rewritten atomically; encrypted files are not rewritten.
 - **Verify integrity** authenticates every folder node and encrypted file on disk, checks metadata sizes, and reports missing or unreferenced objects. Verification is read-only and can be cancelled.
 - **Clean up unused data** appears when unreferenced encrypted leftovers are found (for example after an interrupted operation). Cleanup refuses to run if the committed vault tree is damaged.
-- **Cloud sync** links this vault to a connected Dropbox, Google Drive or OneDrive account and lets you upload/restore its encrypted mirror — see section 8 and `docs/cloud-accounts.md`. In-app setup steps are in **Settings → Cloud accounts**.
+- **Cloud & backup** (Android) / **Cloud sync** (Windows) links this vault to a connected Dropbox, Google Drive or OneDrive account and lets you upload/restore its encrypted mirror — see section 8 and `docs/cloud-accounts.md`. In-app setup steps are in **Settings → Cloud accounts**.
 - **Delete vault…** permanently deletes the encrypted vault folder and removes it from your library. You must type the vault name to confirm.
 
 ## 6. Settings
@@ -149,8 +149,8 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 
 ### Built-in cloud accounts (Dropbox, Google Drive, OneDrive — 0.1.3+)
 
-- Connect an account in **Settings → Cloud accounts** (or from a vault’s **Security & integrity → Cloud sync → Choose cloud account…**). You need your own OAuth client ID per provider once — see `docs/cloud-accounts.md` for the exact steps and redirect URI (`http://localhost:53682/oauth/callback`). Sign-in opens your system browser; tokens are stored in Android Keystore / Windows DPAPI, never in the vault database.
-- For a vault, open **Security & integrity → Cloud sync**, tap **Choose cloud account…**, connect (if needed) and tap **Link this vault**. When you connect from a vault, PixlGuard links and uploads automatically.
+- Connect an account in **Settings → Cloud accounts** (or from a vault: **Security & integrity → Cloud & backup → Choose cloud account…** on Android, **Security & integrity → Cloud sync → Choose cloud account…** on Windows). You need your own OAuth client ID per provider once — see `docs/cloud-accounts.md` for the exact steps and redirect URI (`http://localhost:53682/oauth/callback`). Sign-in opens your system browser; tokens are stored in Android Keystore / Windows DPAPI, never in the vault database.
+- For a vault on Android, open **Security & integrity → Cloud & backup** (the built-in accounts block is in section 04); on Windows open **Security & integrity → Cloud sync**. Tap **Choose cloud account…**, connect (if needed) and tap **Link this vault**. When you connect from a vault, PixlGuard links and uploads automatically.
 - **Upload encrypted copy** locks the vault first and replaces the cloud mirror in a crash-safe order. **Restore from cloud** locks the vault, downloads the encrypted mirror, validates it with the Rust core, and replaces this device’s encrypted copy — upload local changes first. **Unlink** stops tracking the vault without deleting cloud files.
 - The working vault always stays local; only encrypted vault files go to the PixlGuard folder in your account. Sync is manual and single-writer (no background auto-sync or conflict merge yet).
 

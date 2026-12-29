@@ -526,3 +526,43 @@ No physical Android device or real Dropbox/Drive install was available; a local 
 - Cloud setup still requires your own OAuth developer app client ID per provider in this beta; the built-in one-tap client IDs are not included. **Live** OAuth sign-in/transfers against real Dropbox, Google Drive and OneDrive accounts remain unverified (see §16).
 - No emulator or physical-device click-through was run for the new setup-guide UI in this pass; `flutter analyze` and the 60-test suite pass, including the narrow Android Settings render test, and the website section was checked in headless Chrome.
 - No independent audit yet; sales remain closed; Windows build remains unsigned.
+
+## 18. Android Security & integrity cleanup / 0.1.5 beta pass (2026-12-29)
+
+### Changes
+
+- **Removed the duplicate Android Cloud sync card (old section 05).** `vault_details_screen.dart` no longer renders `_CloudAccountSyncCard` in the Android branch. Built-in cloud accounts now live inside **Cloud & backup (section 04)** via a new `_CloudAccountSyncContent` block at the top of `_BackupCard`, followed by the existing **Android folder link (SAF)** block (`Link cloud folder…`, Upload/Restore/Unlink) and the **single-file encrypted backup (.pxbackup)** block. Android section numbering is now 01 Information, 02 Password, 03 Biometric unlock, 04 Cloud & backup, 05 Integrity (Integrity index back from 06 to 05).
+- **Clearer account buttons:** inside the built-in-accounts block the actions are labelled **Upload to account** / **Restore from account** to distinguish them from the folder-link **Upload encrypted copy** / **Restore from cloud** buttons in the same card. Unlink and Cloud accounts remain; the linked-account panel and mismatch warning are unchanged in content.
+- **Windows unchanged:** `_CloudAccountSyncCard` still wraps `_CloudAccountSyncContent` as section 04 **Cloud sync** (Windows has no Android folder-link block); `_IntegrityCard` index is 05 on both platforms.
+- Copy updates: `_BackupCard` description and read-only banner now mention cloud accounts and folder links together; setup guidance from 0.1.4 is unchanged. No OAuth, token, sync engine, Rust or vault-format changes.
+- **Tests:** `test/update_test.dart` fake “next build” bumped from 9 to 10 (version_code, label and expected text) so update-card tests still represent an offered update after `AppInfo.buildNumber` became 9. Version `0.1.5+9`, Android `versionCode` 9.
+
+### Tests
+
+- `flutter analyze`: **No issues found**.
+- `flutter test`: **60 passed**.
+- Worker: `npm test` → **16 passed** (unchanged).
+
+### Artifacts (0.1.5 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.5-android.apk` | 73,665,046 | `3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47` |
+| `PixlGuard-0.1.5-windows-x64.zip` | 16,052,334 | `a4ac816e9cca0597aff478ecc68cac197a7de0d4e98aa843238c94eaee55f5cc` |
+| `SHA256SUMS.txt` | 192 | `2f2249a2ca3ff0663ad284f0a208675b2566142f63477676c87a760a2a51c909` |
+
+- Android: `versionCode='9'`, `versionName='0.1.5'`; `apksigner` verifies with the permanent certificate `349303c4…8f21`; permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`, `USE_FINGERPRINT`).
+- Windows: `pixlguard.exe` `FileVersion = ProductVersion = 0.1.5+9`.
+- GitHub prerelease **v0.1.5** — “PixlGuard 0.1.5 beta — Android Security & integrity cleanup” — published with the three assets.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 9`, `version_name: "0.1.5"`, `build_label: "0.1.5 beta"`, `apk_url` = 0.1.5 APK, `sha256: 3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47`, `size_bytes: 73,665,046`.
+- Website deployed as version **`25a67a7b-1aaf-40af-a6d6-292e722ea10b`**: 0.1.5 wording/download cards/hashes/links, download-note entry for 0.1.5 (Android Cloud sync merged into Cloud & backup, section 05 removed, Integrity back to 05), security dossier updated to v0.1.5 / build 9 / versionCode 9 with the merge note, Cloud setup section and FAQ now name **Cloud & backup (Android) / Cloud sync (Windows)**, license footer 0.1.5.
+- Live checks: manifest → `version_code: 9`, `build_label: "0.1.5 beta"`, `sha256: 3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47`, `size_bytes: 73,665,046`; 0.1.5 APK/ZIP/SHA256SUMS URLs → `200` with matching sizes; homepage contains `0.1.5 beta`, both new hashes, no placeholders; `/security` shows `0.1.5 beta`, `build 9`, `versionCode` 9; `/license` footer shows 0.1.5.
+- Docs updated: README, `docs/user-guide.md` (section 5 bullet + section 8 routes per platform), `docs/cloud-accounts.md` (Quick start routes + code-map note), `docs/development.md` (0.1.5+9 and shared-widget note), `docs/updates.md` (0.1.5 record), `docs/verification.md` this section; public repo README, CHANGELOG, docs and website synced.
+
+### Limitations
+
+- No emulator or physical-device click-through of the reworked Android Cloud & backup card was run in this pass; `flutter analyze` and the 60-test suite pass (including narrow Android Settings render test), and the code paths are shared with the previously tested account/folder sync functions.
+- Live OAuth/transfers against real Dropbox/Google Drive/OneDrive accounts remain unverified (§16); no independent audit yet; sales closed; Windows build unsigned.

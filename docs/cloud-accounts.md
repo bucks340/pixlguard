@@ -10,10 +10,10 @@ PixlGuard 0.1.3 adds built-in cloud accounts: sign in to your own **Dropbox**, *
 
 ## Quick start (0.1.4+)
 
-1. In the app open **Settings → Cloud accounts** (or a vault → **Security & integrity → Cloud sync → Choose cloud account…**). The screen starts with **“How to connect — 3 steps”**.
+1. In the app open **Settings → Cloud accounts**. From a vault, Android users reach the same place via **Security & integrity → Cloud & backup → Choose cloud account…** (built-in accounts live inside the Cloud & backup section, 04); Windows users via **Security & integrity → Cloud sync → Choose cloud account…**. The Cloud accounts screen starts with **“How to connect — 3 steps”**.
 2. On the provider card tap **Setup steps for Dropbox / Google Drive / OneDrive** — it lists exactly where to click, which permissions to enable, the redirect URI with a copy button, and an **Open console** button that launches the provider's developer page in your browser.
 3. Paste your developer app's client ID into the provider card and tap **Connect**. Sign in through the browser with your normal provider account (2FA works as usual); PixlGuard never sees that password.
-4. Open the vault’s **Security & integrity → Cloud sync**, tap **Link this vault**, then **Upload encrypted copy** or **Restore from cloud**.
+4. Open the vault’s **Security & integrity → Cloud & backup** (Android, section 04) or **Cloud sync** (Windows, section 04), tap **Link this vault**, then **Upload to account** or **Restore from account**.
 
 The same walkthrough is on the website under **How to connect your cloud** (section `#cloud-setup` on the home page and in the FAQ). Setup steps are also shown by default on any provider card that has no client ID yet.
 
@@ -122,7 +122,7 @@ Large uploads use provider-native resumable/chunked sessions (Dropbox upload ses
 | Accounts state, token refresh/retry, connect/disconnect | `lib/core/cloud/cloud_accounts.dart` |
 | Link / upload / restore / unlink engine | `lib/features/vaults/cloud_account_sync.dart` |
 | Cloud accounts screen | `lib/features/cloud/cloud_accounts_screen.dart` (route `/settings/cloud`) |
-| Settings + vault card entries | `lib/features/settings/settings_screen.dart`, `lib/features/vaults/vault_details_screen.dart` |
+| Settings + vault card entries | `lib/features/settings/settings_screen.dart`, `lib/features/vaults/vault_details_screen.dart`. Android: built-in accounts are inside the Cloud & backup card (section 04). Windows: Cloud sync card (section 04). Integrity is section 05 on both platforms. |
 | Native Android bridge | `MainActivity.kt` channel `com.infinitepixelworks.pixlguard/cloud` (`openUrl`, `storeSecret`, `loadSecret`, `deleteSecret`) |
 | Database migration | `lib/data/database/app_database.dart` (v3: `cloud_provider`, `cloud_account_id`, `cloud_remote_folder`) |
 | Tests | `apps/pixlguard_flutter/test/cloud_test.dart` (9 tests) |

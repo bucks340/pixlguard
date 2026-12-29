@@ -584,7 +584,7 @@
             <div class="audit-box">
               <span class="stamp"><strong>Audit pending</strong><span>Be honest about it</span></span>
               <h3>Tested, reviewed — and not yet audited.</h3>
-              <p>PixlGuard 0.1.4 beta (build 8, <strong>QuillSeal</strong>) has passed an internal security review, 52 Rust tests, 60 Flutter tests and 16 licensing-worker tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock, read-only behaviour after beta expiry and the in-app update check. 0.1.3 adds opt-in cloud accounts for Dropbox, Google Drive and OneDrive (OAuth PKCE sign-in, tokens in Android Keystore / Windows DPAPI, encrypted-only mirror); live sign-in against real provider accounts has not been exercised yet. QuillSeal is our name for the standard Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction — not a new cipher.</p>
+              <p>PixlGuard 0.1.5 beta (build 9, <strong>QuillSeal</strong>) has passed an internal security review, 52 Rust tests, 60 Flutter tests and 16 licensing-worker tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock, read-only behaviour after beta expiry and the in-app update check. 0.1.3 adds opt-in cloud accounts for Dropbox, Google Drive and OneDrive (OAuth PKCE sign-in, tokens in Android Keystore / Windows DPAPI, encrypted-only mirror); live sign-in against real provider accounts has not been exercised yet. QuillSeal is our name for the standard Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction — not a new cipher.</p>
               <p>It has <strong>not</strong> had an independent third-party security audit yet. That is why the public beta is <strong>free until 5 February 2027</strong> and then becomes read-and-export only; the paid release (€5 one-time, up to 10 devices) is planned only after the audit is complete. The Android beta APK is signed with our permanent release key, but Windows builds are not code-signed yet. We would rather say that plainly than pretend otherwise.</p>
               <a class="text-link text-link--light" href="/security">Read the full security model
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -621,7 +621,7 @@
               <li><span class="px px--blue px--sm"></span> Ctrl+F search, Ctrl+Shift+N new folder, Ctrl+L lock instantly</li>
               <li><span class="px px--blue px--sm"></span> Light paper theme and dark archive theme, saved locally</li>
             </ul>
-            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.4</span></div>
+            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.5</span></div>
           </article>
 
           <article class="platform sheet reveal">
@@ -642,7 +642,7 @@
               <li><span class="px px--blue px--sm"></span> Locks when backgrounded; release builds block screenshots and recents previews</li>
               <li><span class="px px--blue px--sm"></span> Optional fingerprint / face unlock backed by Android Keystore (beta 4+)</li>
             </ul>
-            <div class="platform-foot"><span>APK · in-app updates from beta 3</span><span>v0.1.4 · Android 8+</span></div>
+            <div class="platform-foot"><span>APK · in-app updates from beta 3</span><span>v0.1.5 · Android 8+</span></div>
           </article>
         </div>
 
@@ -662,7 +662,7 @@
             <div>
               <span class="cloud-step-tag">IN THE APP</span>
               <h3>Settings → Cloud accounts</h3>
-              <p>Or from a vault: <strong>Security &amp; integrity → Cloud sync → Choose cloud account…</strong>. On each provider card tap <strong>Setup steps</strong> to see the same instructions below, then <strong>Connect</strong> and sign in through your browser. No password is ever entered into PixlGuard.</p>
+              <p>Or from a vault: <strong>Security &amp; integrity → Cloud &amp; backup (Android) / Cloud sync (Windows) → Choose cloud account…</strong>. On each provider card tap <strong>Setup steps</strong> to see the same instructions below, then <strong>Connect</strong> and sign in through your browser. No password is ever entered into PixlGuard.</p>
             </div>
             <div class="cloud-uri">
               <span class="hash-label">Redirect URI — the same for all three providers</span>
@@ -670,7 +670,7 @@
                 <code>http://localhost:53682/oauth/callback</code>
                 <button class="hash-copy" type="button" data-copy="http://localhost:53682/oauth/callback">Copy</button>
               </div>
-              <p class="cloud-uri-note">After connecting, open the vault → <strong>Security &amp; integrity → Cloud sync</strong> → <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. Upload and restore are manual in this beta; no background sync or merge.</p>
+              <p class="cloud-uri-note">After connecting, open the vault → <strong>Security &amp; integrity → Cloud &amp; backup (Android) or Cloud sync (Windows)</strong> → <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. Upload and restore are manual in this beta; no background sync or merge.</p>
             </div>
           </div>
 
@@ -716,7 +716,7 @@
         <div class="section-head section-head--center reveal">
           <p class="kicker"><span class="px"></span> Public beta <span class="px px--blue"></span> Free for everyone</p>
           <h2>Download the <em>free</em> beta.</h2>
-          <p>PixlGuard 0.1.4 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No PixlGuard account, no license key, no email. After that moment, beta builds become read-and-export only. From beta 3 onward, Android beta updates install from inside the app (Settings → Updates) — 0.1.4 makes cloud-account setup easy to find with an in-app “How to connect — 3 steps” guide, per-provider setup steps, a copyable redirect URI and the section above; 0.1.3 added the built-in Dropbox, Google Drive and OneDrive cloud accounts themselves, after QuillSeal naming and mobile vault-deletion shortcuts in 0.1.2, the new pixel wordmark in 0.1.1 and optional fingerprint / face unlock in beta 4.</p>
+          <p>PixlGuard 0.1.5 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No PixlGuard account, no license key, no email. After that moment, beta builds become read-and-export only. From beta 3 onward, Android beta updates install from inside the app (Settings → Updates) — 0.1.5 merges the duplicate Cloud sync card into Cloud &amp; backup on Android (section 04) and shares Integrity section 05; 0.1.4 made cloud-account setup easy to find with an in-app “How to connect — 3 steps” guide, per-provider setup steps, a copyable redirect URI and the section above; 0.1.3 added the built-in Dropbox, Google Drive and OneDrive cloud accounts themselves, after QuillSeal naming and mobile vault-deletion shortcuts in 0.1.2, the new pixel wordmark in 0.1.1 and optional fingerprint / face unlock in beta 4.</p>
         </div>
 
         <div class="beta-closed reveal" data-beta-closed hidden>
@@ -743,19 +743,19 @@
               </div>
               <p>Unzip the folder anywhere and run <code>pixlguard.exe</code>. Nothing is installed, no admin rights are needed, and your vaults stay in folders you choose.</p>
               <dl class="download-meta">
-                <div><dt>File</dt><dd>PixlGuard-0.1.4-windows-x64.zip</dd></div>
+                <div><dt>File</dt><dd>PixlGuard-0.1.5-windows-x64.zip</dd></div>
                 <div><dt>Size</dt><dd>16.1 MB</dd></div>
-                <div><dt>Version</dt><dd>0.1.4 beta · 29 December 2026</dd></div>
+                <div><dt>Version</dt><dd>0.1.5 beta · 29 December 2026</dd></div>
               </dl>
-              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.4/PixlGuard-0.1.4-windows-x64.zip">
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.5/PixlGuard-0.1.5-windows-x64.zip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                 Download for Windows (.zip)
               </a>
               <p class="download-note"><strong>Unsigned build:</strong> Windows SmartScreen may warn because this beta has no paid code-signing certificate yet. Verify the SHA-256 below, then choose <em>More info → Run anyway</em>.</p>
               <div class="hash-box">
                 <span class="hash-label">SHA-256</span>
-                <code>a504fa1697273913b21dd4af91039a1086abebc65a32a7e148c6df555a1f3d58</code>
-                <button class="hash-copy" type="button" data-copy="a504fa1697273913b21dd4af91039a1086abebc65a32a7e148c6df555a1f3d58">Copy</button>
+                <code>a4ac816e9cca0597aff478ecc68cac197a7de0d4e98aa843238c94eaee55f5cc</code>
+                <button class="hash-copy" type="button" data-copy="a4ac816e9cca0597aff478ecc68cac197a7de0d4e98aa843238c94eaee55f5cc">Copy</button>
               </div>
             </article>
 
@@ -771,19 +771,19 @@
               </div>
               <p>Download the APK and open it on your device. Android will ask you to allow installs from your browser or file manager for this one file. PixlGuard requests no broad storage permissions.</p>
               <dl class="download-meta">
-                <div><dt>File</dt><dd>PixlGuard-0.1.4-android.apk</dd></div>
+                <div><dt>File</dt><dd>PixlGuard-0.1.5-android.apk</dd></div>
                 <div><dt>Size</dt><dd>73.7 MB</dd></div>
-                <div><dt>Version</dt><dd>0.1.4 beta · 29 December 2026</dd></div>
+                <div><dt>Version</dt><dd>0.1.5 beta · 29 December 2026</dd></div>
               </dl>
-              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.4/PixlGuard-0.1.4-android.apk">
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.5/PixlGuard-0.1.5-android.apk">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                 Download for Android (.apk)
               </a>
-              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play. <strong>In-app updates:</strong> from beta 3 onward, new beta builds install from inside the app (Settings → Updates) after a SHA-256 check. <strong>0.1.4:</strong> clearer cloud-account setup — in-app “How to connect — 3 steps”, per-provider Setup steps, copyable redirect URI, browser shortcuts to each provider console, and a “How to connect your cloud” section on this page. <strong>0.1.3:</strong> built-in cloud accounts — sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files (OAuth PKCE, tokens in Android Keystore / Windows DPAPI). <strong>0.1.2:</strong> QuillSeal naming, Security &amp; integrity button in the vault and a Delete vault… shortcut in the vault menu. <strong>0.1.1:</strong> new pixel PixlGuard wordmark and keyhole-P icon. <strong>Beta 4:</strong> optional fingerprint / face unlock (Android Keystore–protected).</p>
+              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play. <strong>In-app updates:</strong> from beta 3 onward, new beta builds install from inside the app (Settings → Updates) after a SHA-256 check. <strong>0.1.5:</strong> on Android, the separate Cloud sync card is merged into Security &amp; integrity ? Cloud &amp; backup (section 04) ? its duplicate section 05 is gone; Integrity is section 05 on both platforms (Windows keeps Cloud sync at section 04). <strong>0.1.4:</strong> clearer cloud-account setup — in-app “How to connect — 3 steps”, per-provider Setup steps, copyable redirect URI, browser shortcuts to each provider console, and a “How to connect your cloud” section on this page. <strong>0.1.3:</strong> built-in cloud accounts — sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files (OAuth PKCE, tokens in Android Keystore / Windows DPAPI). <strong>0.1.2:</strong> QuillSeal naming, Security &amp; integrity button in the vault and a Delete vault… shortcut in the vault menu. <strong>0.1.1:</strong> new pixel PixlGuard wordmark and keyhole-P icon. <strong>Beta 4:</strong> optional fingerprint / face unlock (Android Keystore–protected).</p>
               <div class="hash-box">
                 <span class="hash-label">SHA-256</span>
-                <code>dedef6dd6560b4fd0f03a320090c5f485fd0a3969f35441dc7d4c7f287ff36e5</code>
-                <button class="hash-copy" type="button" data-copy="dedef6dd6560b4fd0f03a320090c5f485fd0a3969f35441dc7d4c7f287ff36e5">Copy</button>
+                <code>3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47</code>
+                <button class="hash-copy" type="button" data-copy="3eee6001fa86f372ae23e62aa4802a31a1461131d200cb4d6e40cadac665ff47">Copy</button>
               </div>
             </article>
           </div>
@@ -808,11 +808,11 @@
           </div>
 
           <div class="beta-fineprint reveal">
-            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.4 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
+            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.5 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
             <p class="beta-links">
               <a class="text-link" href="/license">Paid release &amp; device management</a>
-              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.4">Release notes</a>
-              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.4/SHA256SUMS.txt">SHA256SUMS.txt</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.5">Release notes</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.5/SHA256SUMS.txt">SHA256SUMS.txt</a>
               <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">Report a bug or request a feature</a>
               <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Report a security issue privately</a>
             </p>
@@ -839,7 +839,7 @@
           <details>
             <summary>Can I keep the vault in Dropbox or OneDrive? <span class="plus" aria-hidden="true">+</span></summary>
             <div class="answer">
-              <p>Yes. From 0.1.3, open <strong>Security &amp; integrity → Cloud sync → Choose cloud account…</strong>, connect your own Dropbox, Google Drive or OneDrive account (one-time: paste your own free developer-app client ID — full steps are in <a class="text-link" href="#cloud-setup">How to connect your cloud</a> above and in-app under <strong>Settings → Cloud accounts → Setup steps</strong>), tap <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. The vault stays local; only encrypted vault files go to a PixlGuard folder in your account, and your password never leaves the device. Sign-in tokens are kept in Android Keystore / Windows DPAPI. &nbsp;On Windows you can still put the <code>.pixlguard</code> folder directly inside a synced cloud folder (keep it <strong>Available offline</strong>, one writer at a time). PixlGuard warns about conflicted copies and never merges them automatically.</p>
+              <p>Yes. From 0.1.3, open <strong>Security &amp; integrity → Cloud &amp; backup (Android) / Cloud sync (Windows) → Choose cloud account…</strong>, connect your own Dropbox, Google Drive or OneDrive account (one-time: paste your own free developer-app client ID — full steps are in <a class="text-link" href="#cloud-setup">How to connect your cloud</a> above and in-app under <strong>Settings → Cloud accounts → Setup steps</strong>), tap <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. The vault stays local; only encrypted vault files go to a PixlGuard folder in your account, and your password never leaves the device. Sign-in tokens are kept in Android Keystore / Windows DPAPI. &nbsp;On Windows you can still put the <code>.pixlguard</code> folder directly inside a synced cloud folder (keep it <strong>Available offline</strong>, one writer at a time). PixlGuard warns about conflicted copies and never merges them automatically.</p>
               <p>On Android you can also link a SAF folder that appears in the system folder picker (for example a local folder or Google Drive) to mirror an encrypted copy, or use the built-in cloud accounts above without visiting the file picker. For any provider, PixlGuard also creates a single-file encrypted <code>.pxbackup</code> archive that you can save or share (for example to Dropbox) and import later via <em>Open existing vault → Backup file</em>.</p>
             </div>
           </details>
@@ -976,7 +976,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.4 beta</span>
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.5 beta</span>
         <span>No cookies · no analytics · no third-party scripts</span>
       </div>
     </div>

@@ -54,7 +54,7 @@
         <p>A plain-language tour of the keys, the file format, the folder tree and the platform boundaries — followed by the parts of your threat model that PixlGuard does not solve.</p>
         <div class="dossier-meta">
           <span class="stamp stamp--plain"><strong>Format v1</strong><span>pixlguard-vault</span></span>
-          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.4</strong><span>Free public beta</span></span>
+          <span class="stamp stamp--plain stamp--brass"><strong>v0.1.5</strong><span>Free public beta</span></span>
           <span class="stamp stamp--plain"><strong>Audit pending</strong><span>Independent review not yet done</span></span>
         </div>
       </div>
@@ -177,13 +177,13 @@
               <li><strong>Loss of device or vault folder.</strong> No backup means no recovery. Exported decrypted files are plaintext and outside PixlGuard's protection.</li>
               <li><strong>Metadata at the storage layer.</strong> An observer of the vault folder can see that a vault exists, roughly how many encrypted objects it holds and how large they are, and when they changed — not their names or contents.</li>
               <li><strong>Operating-system threats.</strong> Compromise of the OS, firmware, hypervisor, memory dumps, screenshots on debug builds, shoulder surfing and physical coercion are out of scope.</li>
-              <li><strong>Not independently audited yet.</strong> The design has had an internal review and automated testing, not a third-party audit. Treat the 0.1.4 beta accordingly for high-risk work.</li>
+              <li><strong>Not independently audited yet.</strong> The design has had an internal review and automated testing, not a third-party audit. Treat the 0.1.5 beta accordingly for high-risk work.</li>
             </ul>
           </section>
 
           <section id="status">
             <h2><span class="sec-num">08</span> Release status and verification</h2>
-            <p>Version 0.1.4 beta (build 8, QuillSeal) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
+            <p>Version 0.1.5 beta (build 9, QuillSeal) is a <strong>free public beta</strong> from 28 December 2026 until <strong>5 February 2027, 23:59:59 UTC</strong>. Here is exactly what has been checked and what is still outstanding.</p>
             <div class="status-grid">
               <div class="status-card status-card--ok">
                 <small>Automated checks</small>
@@ -192,8 +192,8 @@
               </div>
               <div class="status-card status-card--ok">
                 <small>Builds</small>
-                <strong>Windows + Android 0.1.4 beta</strong>
-                <p>Windows portable release build launched and used. The Android release APK (<code>versionCode</code> 8) is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>). It declares <code>INTERNET</code> and <code>REQUEST_INSTALL_PACKAGES</code> for the in-app updater and <code>USE_BIOMETRIC</code> for optional biometric unlock. 0.1.1 shipped the new pixel wordmark and keyhole-P icon, all built from one vector source used by the app, launcher icons and website. 0.1.2 shortened the encryption-suite display name to QuillSeal and made vault deletion reachable from the mobile vault screen and the vault card menu. 0.1.3 added built-in cloud accounts for Dropbox, Google Drive and OneDrive (OAuth PKCE sign-in, Android Keystore / Windows DPAPI token storage, encrypted-only mirror upload and validated restore); live OAuth sign-in against real provider accounts has not been exercised because no client IDs are configured yet. 0.1.4 adds the in-app setup guide, copyable redirect URI and browser shortcuts to each provider console (no logic changes).</p>
+                <strong>Windows + Android 0.1.5 beta</strong>
+                <p>Windows portable release build launched and used. The Android release APK (<code>versionCode</code> 9) is built with Rust libraries for arm64-v8a, armeabi-v7a and x86_64 and signed with PixlGuard's permanent release key (certificate SHA-256 <code>349303c4…8f21</code>, verified with <code>apksigner</code>). It declares <code>INTERNET</code> and <code>REQUEST_INSTALL_PACKAGES</code> for the in-app updater and <code>USE_BIOMETRIC</code> for optional biometric unlock. 0.1.1 shipped the new pixel wordmark and keyhole-P icon, all built from one vector source used by the app, launcher icons and website. 0.1.2 shortened the encryption-suite display name to QuillSeal and made vault deletion reachable from the mobile vault screen and the vault card menu. 0.1.3 added built-in cloud accounts for Dropbox, Google Drive and OneDrive (OAuth PKCE sign-in, Android Keystore / Windows DPAPI token storage, encrypted-only mirror upload and validated restore); live OAuth sign-in against real provider accounts has not been exercised because no client IDs are configured yet. 0.1.4 adds the in-app setup guide, copyable redirect URI and browser shortcuts to each provider console (no logic changes). 0.1.5 removes the duplicate Cloud sync card on Android: built-in cloud accounts now sit inside Security &amp; integrity → Cloud &amp; backup (section 04), the old section 05 is gone, and Integrity is section 05 on both platforms; Windows keeps its Cloud sync section 04.</p>
               </div>
               <div class="status-card status-card--ok">
                 <small>Runtime checks</small>
@@ -208,7 +208,7 @@
             </div>
             <h3>Beta expiry</h3>
             <p>After 5 February 2027, 23:59:59 UTC the beta builds switch to read-and-export only: existing vaults can still be unlocked, browsed, searched, verified, exported and backed up, but creating or importing vaults and every vault-mutating action is disabled in the UI and blocked by the engine write guard. Expiry is a local clock check, not tamper-proof DRM. There are no free keys for beta testers.</p>
-            <h3>Not included in 0.1.4 beta</h3>
+            <h3>Not included in 0.1.5 beta</h3>
             <ul>
               <li>Independent third-party security audit and a Windows code-signing certificate</li>
               <li>License keys, activation backend and the paid release (planned after the audit: €5 one-time, up to 10 devices, Litecoin payment)</li>
@@ -266,7 +266,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.4 beta</span>
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.5 beta</span>
         <span>No cookies · no analytics · no third-party scripts</span>
       </div>
     </div>
