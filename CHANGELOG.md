@@ -2,6 +2,40 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.12 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.12 beta (build 16)** fixes the **maximized / full-screen Windows backdrop** where the bottom of the window had no paper texture and looked out of proportion. Delivered in-app to Android testers on 0.1.11 and Windows 0.1.11 testers via the Settings → Updates in-app updater.
+
+### What's fixed in 0.1.12
+
+- **Flat band / missing texture at the bottom of tall or maximized windows:** the Welcome/onboarding screen and the shared `AppPage` scaffold (Dashboard, Settings, Create/Unlock vault, vault details, cloud screens) placed `PaperBackdrop` and `CropMarks` in a `Stack` with the default loose fit inside a `Scaffold` body. `Scaffold` gives its body loose constraints, so the Stack shrink-wrapped to the short page content (~774 px) instead of the viewport; the paper gradient, fibres, pixel grid, double ledger rule and crop marks stopped there while the rest of the window showed flat `Scaffold` colour. The Explorer scaffolds had the same latent pattern.
+- **Fix:** those Stacks now use `fit: StackFit.expand`, so the backdrop, fibres/grid texture, ledger rule and all four crop marks fill the entire window at any size. A 1920×1080 maximized window now has texture to the bottom edge and bottom crop marks in the real corners, with normal proportions.
+- **Visual-only layout fix:** no Rust, vault-format, crypto, cloud, updater or data changes. 0.1.11's seamless title bar, custom pixel window controls, Settings placement, Windows in-app updates and all earlier features are unchanged.
+- Build metadata: `0.1.12+16`, Android `versionCode` 16 / `versionName` 0.1.12, same permanent Android release key; Windows `FileVersion` 0.1.12+16; setup EXE `FileVersion` 0.1.12.16 / `0.1.12 beta`.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.12-windows-x64-setup.exe` | 13,547,307 bytes | `a8d2c724e33c491268583c0e3f05330b41353367a8f3fe366d08e19540d5cd3e` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.12-windows-x64.zip` | 16,189,223 bytes | `c5d11033a4e4c488df4cd10c77f27bbfa460c54c8d27f9229181435dc491ee27` |
+| Android 8.0+ | `PixlGuard-0.1.12-android.apk` | 74,189,090 bytes | `418ef8f982aebe84a9fbe97be6c372581a4becd642e5569f8b090d64741a4c81` |
+
+A `SHA256SUMS.txt` file (3 entries, 299 bytes) is attached to the release as well (`91a2db1ee7b4b58b94790c89ca7b6a11f6c7a6875b5393da26f146faf2104c01`). Earlier builds remain available under their own tags (`v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; 52 Rust tests, **74 Flutter tests** and 17 licensing-worker tests passed. New `test/backdrop_layout_test.dart` pumps `WelcomeScreen` and `AppPage` at 1264×1080 with short content and asserts `PaperBackdrop`/`CropMarks` fill the full viewport. Test fake next build bumped to 17 while `AppInfo.buildNumber` is 16.
+- **Runtime check:** Windows release build launched and maximized to 1920×1080; `PrintWindow` capture + pixel scan confirmed the old flat band from y≈774 is gone and texture/fibres/ledger rule reach the bottom edge, bottom crop marks at the real corners. Light-theme maximized capture was not separately taken (fix is theme-independent and widget-tested); diagnostics were removed before release.
+- **Windows installer and build are unsigned.** No trusted code-signing certificate is configured, so SmartScreen may warn for the EXE installer and portable ZIP; verify the SHA-256 above. Windows in-app updates cannot verify a publisher signature yet — see `docs/updates.md`.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.11 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

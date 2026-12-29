@@ -854,3 +854,32 @@ User request: "Also automatic updates on Android for Windows" — clarified as "
 ### Limitations
 
 - Visual/chrome change only (plus live verification of the existing Windows updater path); Windows installer/app remain unsigned during beta; live Dropbox live-folder-sync verification, Android live provider flows, OS virtual drive phases, independent audit and paid launch remain pending; Windows build unsigned; sales closed; beta ends 5 February 2027 23:59:59 UTC.
+
+## 25. Maximized/full-screen backdrop fix / 0.1.12 beta pass (2026-12-29)
+
+### Problem reported
+
+"When the Windows app is full screen, it looks kinda weird, like... The proportions are not right and there is no texture. At the bottom of the screen if you can see."
+
+### Diagnosis
+
+- Reproduced with `ShowWindow(SW_MAXIMIZE)` on the 1920×1080 display and captured the real window: the textured backdrop stopped at y≈774 px and everything below was flat `#0E1319` (`AppColors.dark.background` = Scaffold colour), with bottom crop marks at y≈760 instead of the window bottom. The same flat band existed at the normal 1280×820 size (content height ~774) and on the previous v0.1.10 build, so it was not introduced by the 0.1.11 title bar.
+- Temporary runtime instrumentation confirmed Flutter's MediaQuery and `WelcomeScreen` render object were 1920×1080, but `PaperBackdrop` rendered only 1264×774 at normal size (and stayed ~774 px tall after maximize), matching the short Welcome content height; `WelcomeScreen` itself was 1264×812 / 1920×1080. Root cause: `Scaffold` hands its body **loose** constraints; `Stack` defaults to `StackFit.loose` and sizes itself to its non-positioned child (`SafeArea` + `SingleChildScrollView` content ≈ 774 px), so `Positioned.fill(PaperBackdrop)` and `CropMarks` filled only that shrink-wrapped Stack, while the Scaffold background painted the remaining viewport flat. The same latent pattern existed in `AppPage` (saved in practice by its `Expanded` scroll area but still fixed defensively) and Explorer scaffolds.
+
+### Fix
+
+- Added `fit: StackFit.expand` to the body `Stack`s in `WelcomeScreen`, `AppPage`, `ExplorerScreen` and `_ExplorerMessageScaffold` (`explorer_widgets.dart`), so backdrop/crop marks always fill the viewport regardless of content height.
+- Temporary diagnosis instrumentation (`pxg_dbg.log` writes in `PixlGuardApp`/`WelcomeScreen`/`PaperBackdrop`, `layout_probe_test.dart`) was removed; `paper.dart` no longer imports `dart:io`.
+- Added regression test `test/backdrop_layout_test.dart`: pumps `WelcomeScreen` and `AppPage` at 1264×1080 with short content and asserts `PaperBackdrop`/`CropMarks` height = 1080.
+
+### Verification
+
+- `flutter analyze`: **No issues found**; `flutter test`: **74 passed** (2 new backdrop tests + update_test fake next build 17 while `AppInfo.buildNumber` is 16). Rust 52 / worker 17 unchanged.
+- **Runtime visual check:** rebuilt Windows release, launched, maximized (window 1936×1096, client 1920×1080), captured with `PrintWindow`; pixel scan reports **no fully flat background row** from y=774 onward and bottom rows show gradient/fibre variation (`#0D1218`/`#0E1319`/`#0A0E13` across width); viewed image confirms paper grid/fibres/ledger rule reach the bottom edge, bottom crop marks sit in the real corners, content proportions normal. Maximize/restore caption glyph also switched to the restore icon when maximized.
+- **Builds/assets:** APK `versionCode 16` / `0.1.12` — 74,189,090 bytes, SHA-256 `418ef8f982aebe84a9fbe97be6c372581a4becd642e5569f8b090d64741a4c81`; setup EXE — 13,547,307 bytes, `a8d2c724e33c491268583c0e3f05330b41353367a8f3fe366d08e19540d5cd3e`; ZIP — 16,189,223 bytes, `c5d11033a4e4c488df4cd10c77f27bbfa460c54c8d27f9229181435dc491ee27`; SHA256SUMS (299 bytes) `91a2db1ee7b4b58b94790c89ca7b6a11f6c7a6875b5393da26f146faf2104c01`. Windows app `FileVersion 0.1.12+16`; setup EXE `0.1.12.16` / `0.1.12 beta`; Android cert `349303c4…8f21`.
+- **Live:** both update manifests serve build 16 / `0.1.12` (deploys `732ee8df-5581-4cb2-b19b-9c8c1a239cc5`, then `adbe7783-5941-4299-9ebc-590dcec02beb`); homepage/security/license updated; all v0.1.12 assets return 200.
+- **Not executed:** light-theme maximized capture (fix theme-independent), clicking through an in-app update to 0.1.12 on a physical device (service path verified live in §24). Diagnostics removed before release.
+
+### Limitations
+
+- Visual layout fix only; Windows installer/app remain unsigned; live Dropbox live-folder-sync verification, Android live provider flows, OS virtual drive phases, independent audit and paid launch remain pending; Windows build unsigned; sales closed; beta ends 5 February 2027 23:59:59 UTC.
