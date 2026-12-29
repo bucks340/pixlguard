@@ -1,6 +1,6 @@
 # Cloud Folders & Dropbox
 
-PixlGuard stays local-first: it never talks to a network, has no account, and contains no Dropbox/Google Drive API code. Cloud folders work by handing **only encrypted vault files** to the cloud provider's own sync or file-picker workflow.
+PixlGuard stays local-first: vault operations never need the network, there is no PixlGuard account, and the cloud-mirror workflows described here hand **only encrypted vault files** to the cloud provider's own sync or file-picker workflow. (Optional built-in cloud accounts and Dropbox live folder sync are separate opt-in features covered in `docs/cloud-accounts.md`; live folder sync uploads plaintext copies to the chosen Dropbox folder.)
 
 Quick answers:
 
@@ -53,15 +53,15 @@ Changing a vault password re-wraps the same master key; it does not re-encrypt f
 
 Android cannot use a desktop-style synced folder directly: the Rust core needs a real random-access filesystem, and managed vaults live in PixlGuard's private app storage. Android therefore provides two encrypted cloud workflows:
 
-### A. Linked cloud folder (SAF folder mirror)
+### A. Encrypted backup folder (SAF folder mirror)
 
-Use this for cloud providers that expose **folder trees** in Android's Storage Access Framework picker (for example Google Drive or a local folder; provider support varies).
+Use this for cloud providers that expose **folder trees** in Android's Storage Access Framework picker (for example Google Drive or a local folder; provider support varies). This is an **encrypted backup mirror**, not an import: files that already exist in the chosen folder are ignored, and only this vault's encrypted files are uploaded there.
 
-1. Open **Security & integrity → Cloud & backup → Link cloud folder…**
+1. Open **Security & integrity → Cloud & backup → Choose encrypted backup folder…** (labelled **Link cloud folder…** in 0.1.7 and earlier)
 2. Pick a folder in the system picker and allow access. PixlGuard creates `<vault>.pixlguard` inside it and uploads the encrypted files.
 3. Continue working in the private local copy. Tap **Upload encrypted copy** to push changes. The vault is locked first for a consistent snapshot.
 4. On another Android device, choose **Open existing vault → Vault folder** and pick the `*.pixlguard` folder. PixlGuard imports the encrypted vault, validates it with Rust, and automatically links it to that cloud folder.
-5. On the other device, after editing, lock the vault, **Upload encrypted copy**, wait for the cloud provider to sync, then on this device use **Restore from cloud**. Restoring locks the vault, downloads the encrypted folder to staging, validates it (`inspectVault`), verifies it is the same vault ID, and swaps it in only after validation. Local changes not uploaded yet are replaced.
+5. On the other device, after editing, lock the vault, **Upload encrypted copy**, wait for the cloud provider to sync, then on this device use **Restore from backup folder**. Restoring locks the vault, downloads the encrypted folder to staging, validates it (`inspectVault`), verifies it is the same vault ID, and swaps it in only after validation. Local changes not uploaded yet are replaced.
 
 Uploads are crash-safe:
 
@@ -86,7 +86,7 @@ The official Dropbox Android app generally does **not** expose a Storage Access 
 ### Android caveats
 
 - **App-private working copy:** vaults on Android live in private storage, so uninstalling PixlGuard or clearing app data removes them. Keep an uploaded cloud copy or exported backup.
-- **Single-writer discipline:** upload and restore are explicit; there is no automatic merge. If two devices edit between syncs, one side's un-uploaded changes are lost on restore/overwrite.
+- **Single-writer discipline (encrypted mirror):** upload and restore are explicit; encrypted vault snapshots are never merged. If two devices edit between syncs, one side's un-uploaded changes are lost on restore/overwrite. (Since 0.1.8, **Dropbox live folder sync** is a separate feature that syncs one normal Dropbox folder with one vault folder two-way while PixlGuard is open — see `docs/cloud-accounts.md` → Live folder sync. It uploads plaintext files to Dropbox.)
 - **Provider dependence:** linked folders require a provider that supports SAF tree access and write/create operations. If a provider is missing from the folder picker or denies writes, use the `.pxbackup` workflow.
 - **Sharing on emulators:** an AOSP emulator image with no share-target apps shows "No apps can perform this action" in the Android share sheet; on a normal device with Dropbox installed, Dropbox appears as a share target.
 - **Old cloud versions:** the version-history caveat for password changes applies equally to cloud backups of `vault.pxl`.

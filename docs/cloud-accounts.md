@@ -6,6 +6,8 @@ PixlGuard 0.1.3 adds built-in cloud accounts: sign in to your own **Dropbox**, *
 - **Android:** the vault stays in PixlGuard's private app storage.
 - The cloud folder is an encrypted mirror created by PixlGuard; upload and restore are explicit actions, so two devices never overwrite each other silently.
 
+> **Two different cloud features:** the built-in account mirror described below uploads **only encrypted vault files**. Since **0.1.8**, Dropbox accounts can also use **Live folder sync** (see [Live folder sync](#live-folder-sync-dropbox-018)): a two-way sync between a Dropbox folder and a vault folder that runs while PixlGuard is open. Live folder sync uploads files from the vault to Dropbox as **normal, unencrypted Dropbox files**, and imports Dropbox files into the vault encrypted. Do not enable it for a Dropbox folder whose contents you would not store unencrypted in Dropbox.
+
 `docs/cloud-sync.md` covers the older desktop sync-folder / Android SAF folder workflows; this file covers the built-in account providers.
 
 ## Quick start (0.1.4+)
@@ -34,11 +36,11 @@ Only the same whitelisted encrypted files the vault format already uses:
 
 | Provider | App root | OAuth scope(s) |
 |---|---|---|
-| Dropbox | `Dropbox → Apps › PixlGuard` (app folder; created automatically) | `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write` with `token_access_type=offline` |
+| Dropbox | **App folder** apps: `Dropbox → Apps › PixlGuard` (created automatically). **Full Dropbox** apps: the app's API root is your whole Dropbox, so the mirror folder is created at the Dropbox root. | `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write` with `token_access_type=offline` |
 | Google Drive | `My Drive › PixlGuard` (created by PixlGuard; only app-created files are visible) | `drive.file`, `openid`, `email`, `profile` with `access_type=offline`, `prompt=consent` |
 | OneDrive | `OneDrive → Apps › PixlGuard` (app folder; created automatically) | `Files.ReadWrite.AppFolder`, `User.Read`, `offline_access` |
 
-Each vault gets a folder inside the app root: `<vault alias>.pixlguard` (ASCII-safe, e.g. `Personal.pixlguard`).
+Each vault gets a folder inside the app root: `<vault alias>.pixlguard` (ASCII-safe, e.g. `Personal.pixlguard`). With a **Full Dropbox** app the encrypted mirror folder therefore appears at your Dropbox root as `<alias>.pixlguard`; this is unrelated to the plaintext folder chosen for Live folder sync.
 
 ## One-time setup: your own OAuth client ID
 
@@ -50,10 +52,12 @@ The sign-in flow starts a tiny HTTP listener on `127.0.0.1` / `::1` port 53682, 
 
 ### Dropbox
 
-1. <https://www.dropbox.com/developers/apps> → **Create app** → **Scoped access** → **App folder** → name it (for example `PixlGuard`).
-2. Permissions: enable `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write`.
+1. <https://www.dropbox.com/developers/apps> → **Create app** → **Scoped access** → choose **Full Dropbox** if you want Live folder sync with any Dropbox folder, or **App folder** if you only want encrypted vault backups. Name it (for example `PixlGuard`). **Dropbox cannot change an app's access type after creation** — to switch, create a new app and use its App key.
+2. Permissions: enable `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write`, then **Save changes**.
 3. **OAuth 2 → Redirect URIs:** add `http://localhost:53682/oauth/callback`.
-4. Copy the **App key** → paste as the Dropbox OAuth client ID in PixlGuard.
+4. Copy the **App key** → paste as the Dropbox OAuth client ID in PixlGuard and tap **Connect**.
+
+With an **App folder** app, PixlGuard only sees `Apps › PixlGuard` (the encrypted vault mirror still works; Live folder sync can only browse that folder). With a **Full Dropbox** app, the folder browser in Live folder sync can list and pick any folder in your Dropbox.
 
 ### Google Drive
 
@@ -92,6 +96,48 @@ Open **Security & integrity → Cloud sync** for a vault → **Choose cloud acco
 
 Large uploads use provider-native resumable/chunked sessions (Dropbox upload sessions above 64 MiB, OneDrive upload sessions above 100 MiB, Google Drive resumable uploads for every file). Downloads stream to `.part` files and are renamed only when complete.
 
+## Live folder sync (Dropbox, 0.1.8+)
+
+> **Plaintext warning:** Live folder sync is **not** encrypted vault mirroring. The selected Dropbox folder holds ordinary Dropbox files. Files and folders from the vault folder are exported temporarily from the encrypted vault (in app-private temp storage, deleted after each pass) and uploaded to Dropbox **as plaintext** under your Dropbox account. Files from Dropbox are downloaded to temp storage and imported/encrypted into the vault. Use it only for folders you are comfortable storing unencrypted in Dropbox. The vault's own working copy on the device stays encrypted at rest.
+
+**What it does:** keeps one Dropbox folder and one folder inside a vault in two-way sync, recursively, while PixlGuard is open and that vault is unlocked:
+
+- Runs on a foreground timer about every **15 seconds**, when you return to the app, when a vault is unlocked, and when a pair is created.
+- **Sync now** runs a pass immediately; **Pause / Resume** stops or restarts automatic passes for a pair; **Remove** deletes only the sync pair (files on both sides stay).
+- There is no background service: on Android, sync stops when the app is backgrounded/locked; nothing runs while PixlGuard is closed.
+
+**Where:** open a vault → **Security & integrity** → **Cloud & backup** (Android, section 04) or **Cloud sync** (Windows, section 04) → **Live folder sync with Dropbox…** (route `/vault/:vaultId/live-sync`).
+
+**Start a pair:**
+
+1. Connect Dropbox in **Settings → Cloud accounts** (Full Dropbox access required to browse your whole Dropbox; see the Dropbox setup above). If you already connected an App folder app, create a new **Full Dropbox** app in the App Console, paste its App key in Cloud accounts and connect it.
+2. Unlock the vault (the screen has an **Unlock vault** button that returns to Live folder sync afterwards).
+3. **Browse Dropbox…** to pick any folder (the root `/` is selectable); **New folder** can create one. Only folders are listed.
+4. **Choose vault folder…** to pick the vault root or any existing folder inside the vault.
+5. **Start live sync**, confirm the plaintext warning, and the first pass runs immediately.
+
+**Merge rules per path** (state is stored on the pair after every successful pass):
+
+| Situation | Result |
+|---|---|
+| New on one side | Uploaded to Dropbox / imported into the vault (folders included, even empty ones). |
+| Changed on one side only | That version replaces the other side (Dropbox `content_hash` for remote change detection; vault entry id/size/mtime for local change detection). |
+| New on both sides with identical bytes | Adopted silently. |
+| Changed on both sides, or new on both sides with different bytes | **Both copies kept**: the Dropbox version stays at the original name in the vault; the local vault version is saved as `<name> (PixlGuard conflict YYYYMMDD-HHMMSS).<ext>` in the vault **and** uploaded to Dropbox next to the original. |
+| Deleted on one side, unchanged on the other | Delete propagates to the other side. A folder delete propagates recursively once it has no changed/new descendants left. |
+| Deleted on one side, changed on the other | The changed version wins and is restored to the side that deleted it. |
+| File on one side vs folder with the same name on the other | The pass stops before changing anything with a clear message; rename one of them and tap Sync now. |
+
+Rename/move is treated as delete + new file (a conflict copy may be kept if the other side also changed). A failed pass stores `last_error` on the pair and is shown in the UI; the next pass retries from the previous successful state. Deletions on Dropbox go to the Dropbox deleted-files area as usual (Dropbox handles retention).
+
+**Requirements & scope:**
+
+- Currently **Dropbox only** (Google Drive and OneDrive remain encrypted-mirror only). Uses the same four Dropbox scopes, `ensureFolder`, recursive `list_folder`, upload (simple/chunked), download and `delete_v2`.
+- App folder Dropbox apps can only see `Apps › PixlGuard`; the folder browser and sync still work there, but not for the rest of your Dropbox.
+- Sync state is in SQLite table `live_sync_pairs` (database v4): provider, account id, remote folder path, vault folder id/path, enabled, last sync time, last error, and `state_json` (per-path Dropbox content hash + vault entry id/size/mtime). No file contents, names from inside encrypted vault metadata beyond the synced paths the user chose, or key material are added beyond what this table needs; Dropbox sees the synced relative paths in its own account.
+
+**Limitations:** foreground only; one Dropbox account per pair (the currently connected one); no OS virtual drive (the Dropbox folder is not mounted as a drive letter / Android DocumentsProvider yet — Phase 1 is in-app sync); very large files are exported/imported through app-private temp storage during a pass; a pair whose vault account connection was replaced shows an error until the Dropbox account is reconnected or the pair is removed.
+
 ## Token and client-ID storage
 
 - **Android:** tokens are encrypted with AES-256-GCM under a non-biometric key in **Android Keystore** (alias `pixlguard_cloud_v1`) and stored in app-private SharedPreferences `pixlguard_cloud_secrets`. Client IDs are stored in the local SQLite settings table.
@@ -103,17 +149,21 @@ Large uploads use provider-native resumable/chunked sessions (Dropbox upload ses
 
 Dropbox requires all four of these app permissions for sync: `account_info.read`, **`files.metadata.read`** (needed to list folders and read metadata), `files.content.read` and `files.content.write`. If you connected Dropbox on 0.1.5 or earlier, the token lacks `files.metadata.read`: open the Dropbox App Console → your app → **Permissions**, enable `files.metadata.read`, save, then tap **Reconnect** in **Settings → Cloud accounts**. Uploads after that are verified remotely before PixlGuard reports success.
 
-Dropping a normal file into the PixlGuard folder in the Dropbox app or website does **not** put it into the vault — the mirror only holds encrypted vault files (`vault.pxl`, `state/root.pxr`, `nodes/*.pxd`, `objects/*.pxf`), and restore ignores anything else by design. Add files inside the vault, then use **Upload to account**.
+Dropping a normal file into the PixlGuard mirror folder in the Dropbox app or website does **not** put it into the vault — the encrypted mirror only holds encrypted vault files (`vault.pxl`, `state/root.pxr`, `nodes/*.pxd`, `objects/*.pxf`), and restore ignores anything else by design. Add files inside the vault, then use **Upload to account**. To bring ordinary files from Dropbox into a vault, use **Live folder sync** (above) or **Explorer → Import**. Similarly, Android's **Choose encrypted backup folder…** (formerly “Link cloud folder…”) only mirrors the encrypted vault to a SAF folder; it does not import files that already live in that folder.
+
+Only `Apps › PixlGuard` is visible? Your Dropbox developer app was created with **App folder** access. Dropbox fixes the access type at creation: create a new app with **Full Dropbox**, enable the four permissions, add the same redirect URI, paste its App key in **Settings → Cloud accounts**, connect it, then open **Live folder sync** and reconnect if needed.
+
+Live folder sync fails with a 403 `missing_scope` / “Dropbox sign-in expired or permissions changed”? The Dropbox app is missing `files.metadata.read` (or another scope), or the token predates a scope change. Enable all four permissions, save, and tap **Reconnect** in Cloud accounts. A `TYPE_CONFLICT` error means a file on one side has the same name as a folder on the other — rename one and tap **Sync now**.
 
 ## Security notes and limitations
 
-- **Manual sync:** upload and restore are explicit actions; there is no background auto-upload or merge yet. Treat the cloud mirror as single-writer: upload on one device, wait for the provider to finish syncing, then restore on another. Two devices editing the same vault independently will overwrite each other on restore/upload.
-- **Network surface:** `INTERNET` is used for OAuth sign-in, profile lookup, token refresh and encrypted-file upload/download against Dropbox (`*.dropboxapi.com`, `www.dropbox.com`), Google (`accounts.google.com`, `oauth2.googleapis.com`, `openidconnect.googleapis.com`, `www.googleapis.com`) and Microsoft (`login.microsoftonline.com`, `graph.microsoft.com`). No cloud endpoint is contacted unless you connect an account or upload/restore.
-- **Provider trust:** the provider sees only encrypted vault files, random object IDs, file sizes and access times (plus your account identity via OAuth). A compromised provider account can delete or roll back the mirror; restore is validated with Rust and the vault ID, but full-vault rollback detection is out of scope (same as other cloud-folder workflows).
+- **Manual encrypted mirror:** upload and restore are explicit actions; there is no background auto-upload or merge for the encrypted mirror. Treat the cloud mirror as single-writer: upload on one device, wait for the provider to finish syncing, then restore on another. Two devices editing the same vault independently will overwrite each other on restore/upload. **Live folder sync** is separate: it runs automatically while PixlGuard is open and a vault is unlocked, but only for the Dropbox folder pair you configure, and it copies **plaintext** files to Dropbox (see the warning in that section).
+- **Network surface:** `INTERNET` is used for OAuth sign-in, profile lookup, token refresh and encrypted-file upload/download against Dropbox (`*.dropboxapi.com`, `www.dropbox.com`), Google (`accounts.google.com`, `oauth2.googleapis.com`, `openidconnect.googleapis.com`, `www.googleapis.com`) and Microsoft (`login.microsoftonline.com`, `graph.microsoft.com`). Live folder sync adds Dropbox file listing/upload/download/delete calls (same hosts) while a pair is enabled and PixlGuard is open. No cloud endpoint is contacted unless you connect an account, upload/restore, or enable live sync.
+- **Provider trust:** for the encrypted mirror the provider sees only encrypted vault files, random object IDs, file sizes and access times (plus your account identity via OAuth). A compromised provider account can delete or roll back the mirror; restore is validated with Rust and the vault ID, but full-vault rollback detection is out of scope (same as other cloud-folder workflows). For **Live folder sync**, Dropbox necessarily sees the plaintext synced files, their names and sizes; anyone with access to that Dropbox folder can read them. Vault-side encryption protects data at rest in the vault only.
 - **Not independently audited:** the cloud account code is covered by the tests listed below, not a third-party audit. 0.1.6 fixes Dropbox sync: the OAuth request now includes `files.metadata.read` (required by Dropbox to list the mirror) and uploads are verified against the remote file list and `state/root.pxr` bytes. A local end-to-end probe with the real Rust engine and a simulated remote confirmed upload → add file → upload → restore brings back both files. Live upload/restore against a real Dropbox account after enabling `files.metadata.read` and reconnecting is still to be confirmed by the reporter; Google Drive and OneDrive live flows remain unverified. Test with a throwaway vault first.
 - **No client secret / no embedded credentials:** you bring your own client ID; revoke access anytime in the provider's account security page (PixlGuard then shows Reconnect needed).
 - **Beta expiry:** after 5 February 2027, 23:59:59 UTC, linking, uploading, restoring and connecting are disabled in the read-only beta build; **Disconnect** remains available.
-- **Not yet supported:** pCloud, WebDAV, S3 and other providers; background/automatic sync; multiple accounts per provider; folder selection (each provider uses its dedicated PixlGuard app folder / `My Drive/PixlGuard`).
+- **Not yet supported:** pCloud, WebDAV, S3 and other providers; multiple accounts per provider; live folder sync for Google Drive/OneDrive; background sync while PixlGuard is closed; an OS virtual drive (Windows drive letter / Android DocumentsProvider — Phase 2/3, not in 0.1.8). The encrypted account mirror still uses each provider's dedicated PixlGuard root (`Apps › PixlGuard` for App folder Dropbox/OneDrive, `My Drive/PixlGuard` for Google Drive, or the Dropbox root for Full Dropbox apps).
 - **Platform quirks:** on phones the browser sign-in backgrounds PixlGuard, which may auto-lock open vaults (harmless — upload locks anyway). Port 53682 must be free. Google apps still in testing require your account as a test user.
 
 ## Code map
@@ -130,10 +180,14 @@ Dropping a normal file into the PixlGuard folder in the Dropbox app or website d
 | Cloud accounts screen | `lib/features/cloud/cloud_accounts_screen.dart` (route `/settings/cloud`) |
 | Settings + vault card entries | `lib/features/settings/settings_screen.dart`, `lib/features/vaults/vault_details_screen.dart`. Android: built-in accounts are inside the Cloud & backup card (section 04). Windows: Cloud sync card (section 04). Integrity is section 05 on both platforms. |
 | Native Android bridge | `MainActivity.kt` channel `com.infinitepixelworks.pixlguard/cloud` (`openUrl`, `storeSecret`, `loadSecret`, `deleteSecret`) |
-| Database migration | `lib/data/database/app_database.dart` (v3: `cloud_provider`, `cloud_account_id`, `cloud_remote_folder`) |
-| Tests | `apps/pixlguard_flutter/test/cloud_test.dart` (9 tests) |
+| Database migration | `lib/data/database/app_database.dart` (v3: `cloud_provider`, `cloud_account_id`, `cloud_remote_folder`; v4: `live_sync_pairs`) |
+| Live folder sync engine / runner / remote interface | `lib/core/live_sync/live_sync_engine.dart`, `lib/core/live_sync/live_sync_remote.dart`, `lib/domain/models/live_sync_pair.dart`, `lib/data/repositories/live_sync_repository.dart` |
+| Live folder sync UI and route | `lib/features/cloud/live_sync_screen.dart` (`/vault/:vaultId/live-sync`); timer/lifecycle hooks in `lib/app/pixlguard_app.dart`; entry button in `lib/features/vaults/vault_details_screen.dart` |
+| Tests | `apps/pixlguard_flutter/test/cloud_test.dart` (9 tests), `test/live_sync_test.dart` (4 tests) |
 
 ## Testing record (0.1.3)
 
-- `flutter analyze` clean; `flutter test` → **60 passed**, including 9 new tests in `test/cloud_test.dart`: PKCE S256 derivation, authorize URLs/scopes for all three providers (including Dropbox `files.metadata.read`), token response parsing/refresh fallback/errors, loopback callback server (code/state), safe folder-name/path validation, encrypted-file whitelist, account JSON round-trip/client-ID lookup, and a Windows DPAPI write/read/delete round-trip (verifies the protected file does not contain the token and that deletion works). 0.1.6 additionally ran a temporary local probe with the real Rust engine + simulated remote (create → import file → upload → import second file → upload → restore → both files present) and added post-upload remote verification; probe files were removed.
-- Not executed in this pass: live OAuth sign-in with real provider accounts (no client IDs configured), real upload/download/restore against Dropbox/Google Drive/OneDrive, and mobile browser-loopback sign-in on a physical Android device. See `docs/verification.md` §16.
+- `flutter analyze` clean; `flutter test` → **64 passed** (0.1.8), including 9 tests in `test/cloud_test.dart` (PKCE S256 derivation, authorize URLs/scopes for all three providers including Dropbox `files.metadata.read`, token parsing/refresh, loopback callback server, safe folder/path validation, encrypted-file whitelist, account JSON round-trip/client-ID lookup, Windows DPAPI write/read/delete) and 4 new tests in `test/live_sync_test.dart` (Dropbox content hash for small/empty and multi-block files, sync-pair database map round-trip including per-path state, root-path display).
+- **0.1.8 local end-to-end probe** (temporary, real Rust vault via `EngineService` + in-memory Dropbox stand-in implementing `LiveSyncRemote`; probe removed afterwards): 14 scenarios passed — initial pull of nested files, idle pass, local add/modify upload, remote modify download, both-sides conflict keeps both copies on both sides, local→remote delete, remote→local delete, new empty remote folder, new local folder, remote folder delete with unchanged content deletes locally, remote folder delete with a locally modified file recreates the folder remotely, local folder delete propagates recursively, and identical first-seen files are adopted silently. This also caught and fixed two real bugs before release: imports must use the target basename (temp files now live in a per-file temp folder named like the entry), and remote change detection cannot compare the vault entry's mtime with Dropbox's server mtime (uses Dropbox `content_hash`, falling back to size).
+- 0.1.6 also ran a temporary local probe with the real Rust engine + simulated remote (create → import file → upload → import second file → upload → restore → both files present) and added post-upload remote verification; probe files were removed.
+- Not executed in this pass: live OAuth sign-in with real provider accounts (no client IDs configured), real upload/download/restore or live folder sync against Dropbox/Google Drive/OneDrive, and mobile browser-loopback sign-in on a physical Android device. See `docs/verification.md` §16 and §21.

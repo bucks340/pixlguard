@@ -653,3 +653,61 @@ Same-device Android flow: add a file to a vault → **Upload to account** to Dro
 
 - No emulator/device click-through of the rebranded app was run this pass; rendered asset previews, tests, builds and the live website screenshot were checked.
 - Cloud sync caveats unchanged: live Dropbox/Google Drive/OneDrive verification pending, manual/single-writer sync, no pCloud/WebDAV/S3, no independent audit, sales closed, Windows build unsigned.
+
+## 21. Dropbox live folder sync / 0.1.8 beta pass (2026-12-29)
+
+### Goal and scope (Phase 1 of the virtual-drive plan)
+
+User request: live sync between a Dropbox folder and a folder in a PixlGuard vault, with Cryptomator-style virtual-drive end state, sync while PixlGuard is open + Sync now, any Dropbox folder via full Dropbox access, conflict copies keeping both versions, and delete propagation. Agreed phasing: **Phase 1** (this release) = full-Dropbox folder browser + live two-way folder-pair sync inside the app; Phase 2 = Android DocumentsProvider virtual folder; Phase 3 = Windows virtual drive (WinFsp/Dokany or Cloud Files API). 0.1.8 ships Phase 1 only; there is no OS virtual drive yet.
+
+### What was implemented
+
+- **Dropbox folder browsing:** `DropboxProvider.listTree` (recursive or direct children, folder entries included, `contentHash`/`id` carried on `RemoteEntry`), using the existing PKCE OAuth connection and existing four scopes. Dropbox developer apps created as **App folder** only see `Apps › PixlGuard`; **Full Dropbox** apps see the whole account. Dropbox cannot change an app's access type after creation, so setup guidance (in-app `cloud_models.dart` steps/hints, Cloud accounts banner, live-sync screen and pixel folder-picker note, website `#cloud-setup`, `docs/cloud-accounts.md`) now says to create a **Full Dropbox** app for live sync (App folder still works for encrypted mirrors). With a Full Dropbox app the encrypted vault mirror `<alias>.pixlguard` is created at the Dropbox root (not `Apps › PixlGuard`); documented in the location table.
+- **Live sync storage (DB v4):** `live_sync_pairs` table + `LiveSyncRepository` + `LiveSyncPair`/`LiveSyncRecord` model. Stores pair id, vault id, provider, account id, Dropbox folder path, vault folder id/path, enabled flag, last synced time, last error and `state_json` per path (Dropbox `content_hash`, vault entry id, size, mtime). `deleteVault` also deletes that vault's pairs.
+- **Sync engine:** `lib/core/live_sync/live_sync_engine.dart` + `live_sync_remote.dart`.
+  - `LiveSyncEngine.syncAllEnabled()` iterates enabled pairs whose vault is unlocked; `syncPair` validates beta expiry, unlocked session, Dropbox account match/reauth, and runs `LiveSyncPairRunner` via `cloudAccountsProvider.withAccount` (token refresh/retry) with a single-flight `_busy` guard, temp directory `<supportDir>/live_sync_tmp/<pairId>` cleared before and after each pass, state persisted only after a complete pass, errors stored on the pair and returned to UI.
+  - `LiveSyncPairRunner.run` snapshots the Dropbox folder recursively and the vault folder tree, rejects file-vs-folder name collisions before modifying anything (`TYPE_CONFLICT`), syncs files then directories. Dropbox `content_hash` is computed locally for uploads (`dropboxContentHash`: SHA-256 of concatenated 4 MiB block SHA-256s, empty file = SHA-256 of empty string, verified against Dropbox docs) and stored so idle passes do no transfers.
+  - Local change detection = vault entry id/size/mtime vs stored record; remote change detection = Dropbox `content_hash` vs stored hash (fallback size only, since stored mtime belongs to the vault entry). New on one side → upload/download; changed on one side → overwrite other; new on both with identical bytes → adopt silently; changed on both (or differing first-seen) → keep both: local version saved as `<name> (PixlGuard conflict YYYYMMDD-HHMMSS).<ext>` in vault and uploaded to Dropbox, Dropbox version replaces original path in vault; deleted on one side unchanged on other → delete propagates (files, then folders recursively once no changed/new descendants remain); deleted on one side but changed on the other → changed version wins; unvisited state entries are dropped.
+  - Vault imports/exports use the existing Rust engine (`importFile` with overwrite, `exportFile`, `createFolder`, `deleteEntry` recursive for folders, `listDir`). Temp files are one-at-a-time under per-file temp subfolders named exactly like the target entry because vault imports keep the source basename (this was a real bug caught by the probe).
+  - Foreground triggers in `lib/app/pixlguard_app.dart`: 15 s periodic timer while resumed, app-resume kick, vault-unlock kick (`ref.listen(unlockedSessionsProvider)`), no kick when no vault is unlocked or app closing/backgrounded.
+- **UI:** `/vault/:vaultId/live-sync` (`LiveSyncScreen`): account panel, active pair cards (status Active/Paused/Locked/Error, last synced, error banner, Sync now, Pause/Resume, Remove), add-pair panel with Dropbox folder browser dialog (navigate, Up, New folder, Use this folder; lists folders only) and vault folder picker dialog (`listFolders`), Unlock vault button returning to live sync, explicit plaintext/conflict/delete confirmation before start. Entry buttons inside the existing Cloud & backup (Android 04) / Cloud sync (Windows 04) card: **Live folder sync with Dropbox…**. Removal deletes only the pair. Beta expiry disables creating pairs, Sync now, Pause/Resume and Remove, and blocks passes.
+- **Android SAF clarity:** card title **Android encrypted backup folder (SAF)**, button **Choose encrypted backup folder…**, **Restore from backup folder**, link banner **ENCRYPTED BACKUP FOLDER**, and copy stating explicitly it is an encrypted backup mirror, not an import; `android_cloud_sync.dart` messages/titles updated to “backup folder”. Cloud accounts How-to-connect step 3 mentions Live folder sync; info banner distinguishes encrypted mirror from plaintext live sync.
+
+### Bugs found during verification (fixed before release)
+
+1. **Vault entry names used temp basenames:** `importFile` names the new entry after the source file, so downloads/conflict copies initially imported as `down_<random>` and overwrites never matched. Fixed by creating a fresh temp subdirectory per download/conflict file and writing the file under the exact target basename before import; probe then showed correct names and overwrite replacement.
+2. **Spurious re-downloads on every pass when remote hashes were absent:** fallback compared stored vault-entry mtime with remote server mtime. Fixed to compare `content_hash` when available and size only as fallback; the probe stand-in now supplies Dropbox content hashes like the real API.
+3. **Analysis follow-ups:** removed an unnecessary type check, added ignored private-type annotations on the test-visible runner maps, and kept `syncPair` error persistence from throwing.
+
+### Verification
+
+- `flutter analyze`: **No issues found**.
+- `flutter test`: **64 passed** (60 prior + 4 new in `test/live_sync_test.dart`: Dropbox content hash for small/empty files and 4 MiB+ multi-block files; pair map round-trip with state and `copyWith`; root-path display).
+- **Local end-to-end probe (temporary, removed afterwards):** real Rust vault via `EngineService.createVault`/`unlockVault` + in-memory `LiveSyncRemote` storing bytes/dirs and throwing if an upload's parent folder is missing, with Dropbox content hashes. **14 scenario groups passed:** initial pull of nested remote files, idle pass (0/0/0/0), local add upload, local modify upload, remote modify download, both-sides conflict (original path in vault and Dropbox = remote version; one `(PixlGuard conflict …)` copy with local version on both sides), local delete → remote delete, remote delete → vault delete, new empty remote folder → vault, new local folder → Dropbox, remote folder delete with unchanged content deletes local folder/file, remote folder delete with locally modified file recreates folder remotely and keeps modified file, local folder delete propagates recursively, identical first-seen files adopted with no conflict. Ran with the release DLL directory on `PATH`; probe file deleted before the normal suite.
+- `npm test` in `website/`: **16 passed** (worker unchanged).
+- **Not executed in this pass:** live Dropbox API calls (folder listing with Full Dropbox, upload/download/delete, satisfying upload verification with real `content_hash`), live folder sync against a real Dropbox account, live Google Drive/OneDrive flows, mobile browser-loopback OAuth, physical Android device click-through of the new Live folder sync screen. Windows build was compiled and FileVersion checked; no Windows runtime click-through was run.
+
+### Artifacts (0.1.8 beta) & release
+
+| Asset | Size (bytes) | SHA-256 |
+|---|---|---|
+| `PixlGuard-0.1.8-android.apk` | 74,191,962 | `ee47ac00b97adba1c79fc01cba66bf09af6e445ac7458a0ebc0bc1170cde7c45` |
+| `PixlGuard-0.1.8-windows-x64.zip` | 16,155,232 | `28a060cad5f9f0c016e69201d7a89cbf7b73258a46f896ae3dea5313bc432b36` |
+| `SHA256SUMS.txt` | 192 | `dae87cff6af8fb13df05953fa30cf3fe27f38f797d73358f4994a951a673f36b` |
+
+- Android: `versionCode='12'`, `versionName='0.1.8'`; `apksigner` verifies with permanent certificate `349303c4…8f21`; permissions unchanged (`INTERNET`, `REQUEST_INSTALL_PACKAGES`, `USE_BIOMETRIC`). Windows: `FileVersion = ProductVersion = 0.1.8+12`.
+- GitHub prerelease **v0.1.8** — “PixlGuard 0.1.8 beta — Dropbox live folder sync” — published; three assets uploaded separately (one asset per `gh release upload`), release API digests match the local hashes above.
+- Test fake “next build” in `test/update_test.dart` bumped to 13 (manifest uniform 13 / `0.1.0 beta 13`) so update-card tests still represent an offered update while `AppInfo.buildNumber` is 12.
+
+### Manifest, website & docs
+
+- `website/wrangler.jsonc` → `ANDROID_UPDATE_MANIFEST`: `version_code: 12`, `version_name: "0.1.8"`, `build_label: "0.1.8 beta"`, `apk_url` = 0.1.8 APK, `sha256: ee47ac00…`, `size_bytes: 74191962`.
+- Worker deployed; the manifest env var again needed a **second deploy**: first `aadf93ab-a031-4637-8f6d-6e26cde70001` (site updated, manifest still served build 11), second `ea35d6b1-21d4-44cc-ab3e-133add3797fb`. Live checks after the second deploy: `/api/updates/android` → `version_code: 12`, `version_name: "0.1.8"`, `build_label: "0.1.8 beta"`, `sha256: ee47ac00…`, `size_bytes: 74191962`, `apk_url` = v0.1.8 asset; homepage contains 0.1.8, new ZIP/APK names and hashes, live-sync copy, Full Dropbox setup steps, no old 0.1.7 ZIP/hash; `/security` shows v0.1.8 / build 12 / versionCode 12 / 64 Flutter tests / live-sync details; `/license` footer 0.1.8; `/api/status` `sales_open: false`.
+- Docs updated: `README.md`, `docs/cloud-accounts.md` (live sync section, Full Dropbox, conflict/delete table, code map, testing record), `docs/user-guide.md`, `docs/cloud-sync.md` (SAF relabel + live sync pointer), `docs/development.md` (0.1.8+12, live sync architecture), `docs/security-review.md` (F15 + open item 4), `docs/updates.md` (0.1.8 record), `docs/verification.md` this section; public repo README/CHANGELOG/docs/website synced.
+
+### Limitations
+
+- Live folder sync is foreground-only (runs while PixlGuard is open and the vault is unlocked), Dropbox-only, and one account per pair; it is **not** an OS virtual drive (Phase 2 Android DocumentsProvider and Phase 3 Windows WinFsp/Dokany/Cloud Files API remain).
+- The paired Dropbox folder is **plaintext**; Dropbox and anyone with access to that folder can read the synced files. Encrypted vault mirroring remains separate and manual/single-writer.
+- No live Dropbox account verification yet; Full Dropbox developer apps are required to browse the whole Dropbox; Dropbox access type cannot be changed after app creation.
+- Encrypted vault snapshots are still not merged across devices; Windows beta build unsigned; no independent audit; sales closed; beta ends 5 February 2027 23:59:59 UTC (then read/export-only).

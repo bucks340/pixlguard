@@ -2,6 +2,45 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.8 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.8 beta (build 12)** adds **Dropbox live folder sync** (Phase 1 of the virtual-drive plan) and clarifies the Android encrypted backup-folder workflow. Delivered in-app to testers on 0.1.7 beta.
+
+### What's new in 0.1.8
+
+- **Live folder sync with Dropbox:** open a vault → **Security & integrity → Cloud & backup** (Android, section 04) or **Cloud sync** (Windows, section 04) → **Live folder sync with Dropbox…**. Connect Dropbox in **Settings → Cloud accounts**, unlock the vault, **Browse Dropbox…** to pick any folder, **Choose vault folder…**, then **Start live sync**.
+- **Runs while PixlGuard is open and the vault is unlocked:** about every 15 seconds, on app resume, on vault unlock, and whenever you tap **Sync now**; **Pause / Resume / Remove** on each pair card. No background service; nothing runs while the app is closed.
+- **Two-way per-file sync:** new or changed files and folders upload/download; empty folders sync; deletions propagate to the other side; if the other side changed since the last sync, the changed version is kept. Rename/move is treated as delete + new file.
+- **Conflicts keep both copies:** if a file changed on both sides (or first appears on both with different contents), the Dropbox version stays at the original name in the vault and the local version is saved as `<name> (PixlGuard conflict YYYYMMDD-HHMMSS).<ext>` in the vault and uploaded to Dropbox next to the original. A file on one side vs a folder of the same name on the other stops the pass with a clear message before changing anything.
+- **Plaintext warning:** the chosen Dropbox folder holds ordinary Dropbox files — files from the vault folder are uploaded to Dropbox as plaintext; Dropbox files are imported and encrypted into the vault. The vault stays encrypted at rest on the device.
+- **Full Dropbox access for browsing all folders:** create the Dropbox developer app as **Full Dropbox** (same four permissions: `account_info.read`, `files.metadata.read`, `files.content.read`, `files.content.write`). App folder apps still work but only see `Apps › PixlGuard`. Dropbox cannot change an existing app's access type — create a new app, paste its App key in Cloud accounts and connect it. With a Full Dropbox app the encrypted vault mirror `<alias>.pixlguard` is created at the Dropbox root.
+- **State:** SQLite database v4 adds `live_sync_pairs` (Dropbox `content_hash` + vault entry id/size/mtime per path; no file contents or keys). Dropbox `content_hash` is computed locally for uploads so unchanged files are not re-transferred.
+- **Android SAF mirror clarity:** card renamed **Android encrypted backup folder (SAF)** with **Choose encrypted backup folder…**, **Restore from backup folder** and **Unlink**; copy now states it is an encrypted backup mirror, not an import (existing files in that folder are not pulled into the vault). Use **Explorer → Import** or **Live folder sync** for ordinary files.
+- **Limitations:** foreground-only; Dropbox-only; no OS virtual drive yet (Android DocumentsProvider and Windows WinFsp/Dokany/Cloud Files API are future phases); live Dropbox flow not yet verified against a real account in this build — try a throwaway vault and a non-sensitive folder first.
+- Build metadata: `0.1.8+12`, Android `versionCode` 12 / `versionName` 0.1.8, same permanent release key. Windows `FileVersion` 0.1.8+12.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Windows 10/11 x64 | `PixlGuard-0.1.8-windows-x64.zip` | 16.2 MB | `28a060cad5f9f0c016e69201d7a89cbf7b73258a46f896ae3dea5313bc432b36` |
+| Android 8.0+ | `PixlGuard-0.1.8-android.apk` | 74.2 MB | `ee47ac00b97adba1c79fc01cba66bf09af6e445ac7458a0ebc0bc1170cde7c45` |
+
+A `SHA256SUMS.txt` file is attached to the release as well (`dae87cff6af8fb13df05953fa30cf3fe27f38f797d73358f4994a951a673f36b`). Earlier builds remain available under their own tags (`v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; 52 Rust tests, 64 Flutter tests (4 new live-sync tests) and 16 licensing-worker tests passed. A temporary local end-to-end probe against the real Rust vault with an in-memory Dropbox stand-in passed 14 live-sync scenarios (probe removed). Live Dropbox/Google Drive/OneDrive sign-in and transfers, and live folder sync against a real Dropbox account, are still pending — see `docs/verification.md` §21 and `docs/cloud-accounts.md`.
+- **Encrypted cloud accounts** remain manual/single-writer and encrypted-only; live folder sync is the separate automatic Dropbox option and uploads plaintext to the paired Dropbox folder.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Windows build is unsigned.** SmartScreen may warn; verify the SHA-256 above before running. In-app updates and biometric unlock are Android-only.
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.7 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

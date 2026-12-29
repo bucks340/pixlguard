@@ -258,7 +258,7 @@
         <div class="reveal">
           <p class="kicker"><span class="px"></span> Why another vault?</p>
           <h2>“Private” usually means <em>somebody else's</em> computer.</h2>
-          <p class="big">Cloud drives are convenient. They are also an account, a server, a privacy policy and a subscription standing between you and your own files. PixlGuard takes all of that out of the equation — and if you want your own Dropbox, Google Drive or OneDrive in the loop, 0.1.3 can mirror only encrypted files there, under your account and your control.</p>
+          <p class="big">Cloud drives are convenient. They are also an account, a server, a privacy policy and a subscription standing between you and your own files. PixlGuard takes all of that out of the equation — and if you want your own Dropbox, Google Drive or OneDrive in the loop, 0.1.3 can mirror only encrypted files there, under your account and your control. Since 0.1.8, Dropbox accounts can also use <strong>live folder sync</strong>: two-way sync between a Dropbox folder and a vault folder while PixlGuard is open — note that this uploads the synced files to Dropbox as normal, unencrypted Dropbox files.</p>
           <p class="big">Your vault is a folder on your device. The names inside it are encrypted. The files inside it are encrypted in authenticated chunks. The key comes from a password only you know — and nothing in the app talks to the network.</p>
           <div class="manifesto-stamp">
             <span class="stamp"><strong>Your cloud, not ours</strong><span>No PixlGuard account · no telemetry</span></span>
@@ -284,7 +284,7 @@
             <div class="principle-num">03</div>
             <div>
               <h3>Nothing phones home</h3>
-              <p>No PixlGuard account, no mandatory cloud, no analytics, no ads, no remote unlock. The app works on a plane, in a basement, or with Wi-Fi switched off. Optional built-in cloud sync (Dropbox, Google Drive, OneDrive) is opt-in and only ever uploads encrypted vault files.</p>
+              <p>No PixlGuard account, no mandatory cloud, no analytics, no ads, no remote unlock. The app works on a plane, in a basement, or with Wi-Fi switched off. Optional built-in cloud sync (Dropbox, Google Drive, OneDrive) is opt-in: the encrypted vault mirror uploads only encrypted vault files, and Dropbox live folder sync (0.1.8+) copies the synced folder to Dropbox as ordinary plaintext files while PixlGuard is open.</p>
             </div>
           </div>
         </div>
@@ -576,7 +576,7 @@
             </div>
             <div class="spec-row">
               <dt>Network</dt>
-              <dd>Vault operations never need the network: there is no PixlGuard account system, analytics, telemetry or remote authentication. Internet access is used only for in-app beta update checks/downloads (Settings → Updates), future licence activation, and the optional cloud accounts you connect (Dropbox, Google Drive, OneDrive — OAuth sign-in and encrypted mirror sync). Only encrypted vault files are ever uploaded; plaintext contents, names and keys never leave the device.</dd>
+              <dd>Vault operations never need the network: there is no PixlGuard account system, analytics, telemetry or remote authentication. Internet access is used only for in-app beta update checks/downloads (Settings → Updates), future licence activation, and the optional cloud accounts you connect (Dropbox, Google Drive, OneDrive — OAuth sign-in and encrypted mirror sync). The encrypted mirror uploads only encrypted vault files and your vault password never leaves the device. The separate Dropbox <strong>live folder sync</strong> (0.1.8+) uploads the files in the Dropbox folder you pair to your vault as normal plaintext Dropbox files, and runs only while PixlGuard is open.</dd>
             </div>
           </dl>
 
@@ -584,7 +584,7 @@
             <div class="audit-box">
               <span class="stamp"><strong>Audit pending</strong><span>Be honest about it</span></span>
               <h3>Tested, reviewed — and not yet audited.</h3>
-              <p>PixlGuard 0.1.7 beta (build 11, <strong>QuillSeal</strong>) has passed an internal security review, 52 Rust tests, 60 Flutter tests and 16 licensing-worker tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock, read-only behaviour after beta expiry and the in-app update check. 0.1.3 adds opt-in cloud accounts for Dropbox, Google Drive and OneDrive (OAuth PKCE sign-in, tokens in Android Keystore / Windows DPAPI, encrypted-only mirror); live sign-in against real provider accounts has not been exercised yet. QuillSeal is our name for the standard Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction — not a new cipher.</p>
+              <p>PixlGuard 0.1.8 beta (build 12, <strong>QuillSeal</strong>) has passed an internal security review, 52 Rust tests, 64 Flutter tests and 16 licensing-worker tests, plus runtime checks on Windows and an Android 15 emulator covering SAF import/export, cloud-folder upload/restore, single-file encrypted backups, auto-lock, read-only behaviour after beta expiry and the in-app update check. 0.1.3 adds opt-in cloud accounts for Dropbox, Google Drive and OneDrive (OAuth PKCE sign-in, tokens in Android Keystore / Windows DPAPI, encrypted-only mirror); 0.1.8 adds Dropbox <strong>live folder sync</strong> (two-way sync of a Dropbox folder with a vault folder while the app is open; files are uploaded to Dropbox as plaintext, conflicts keep both copies, deletes propagate). The sync engine was exercised against the real Rust vault with an in-memory Dropbox stand-in; live sign-in and transfers against real provider accounts have not been exercised yet. QuillSeal is our name for the standard Argon2id + HKDF-SHA256 + XChaCha20-Poly1305 construction — not a new cipher.</p>
               <p>It has <strong>not</strong> had an independent third-party security audit yet. That is why the public beta is <strong>free until 5 February 2027</strong> and then becomes read-and-export only; the paid release (€5 one-time, up to 10 devices) is planned only after the audit is complete. The Android beta APK is signed with our permanent release key, but Windows builds are not code-signed yet. We would rather say that plainly than pretend otherwise.</p>
               <a class="text-link text-link--light" href="/security">Read the full security model
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -621,7 +621,7 @@
               <li><span class="px px--blue px--sm"></span> Ctrl+F search, Ctrl+Shift+N new folder, Ctrl+L lock instantly</li>
               <li><span class="px px--blue px--sm"></span> Light paper theme and dark archive theme, saved locally</li>
             </ul>
-            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.7</span></div>
+            <div class="platform-foot"><span>Portable ZIP · unsigned beta</span><span>v0.1.8</span></div>
           </article>
 
           <article class="platform sheet reveal">
@@ -638,11 +638,11 @@
             <ul>
               <li><span class="px px--blue px--sm"></span> Vaults live in PixlGuard's private app storage, protected by the app sandbox</li>
               <li><span class="px px--blue px--sm"></span> Import and export files or whole folders via the Storage Access Framework</li>
-              <li><span class="px px--blue px--sm"></span><span>Built-in Cloud accounts: sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files — plus SAF cloud folders and single-file <code>.pxbackup</code> sharing</span></li>
+              <li><span class="px px--blue px--sm"></span><span>Built-in Cloud accounts: sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files — plus Dropbox live folder sync (plaintext two-way folder sync while the app is open), SAF encrypted backup folders and single-file <code>.pxbackup</code> sharing</span></li>
               <li><span class="px px--blue px--sm"></span> Locks when backgrounded; release builds block screenshots and recents previews</li>
               <li><span class="px px--blue px--sm"></span> Optional fingerprint / face unlock backed by Android Keystore (beta 4+)</li>
             </ul>
-            <div class="platform-foot"><span>APK · in-app updates from beta 3</span><span>v0.1.7 · Android 8+</span></div>
+            <div class="platform-foot"><span>APK · in-app updates from beta 3</span><span>v0.1.8 · Android 8+</span></div>
           </article>
         </div>
 
@@ -654,7 +654,7 @@
         <div class="section-head section-head--center reveal">
           <p class="kicker"><span class="px px--blue"></span> Cloud accounts <span class="px"></span> Dropbox · Google Drive · OneDrive</p>
           <h2>Bring your own cloud. <em>One-time</em> setup.</h2>
-          <p>PixlGuard 0.1.3+ can sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files to your own account. In this beta you bring your own free developer-app client ID once per provider — there is no client secret, and once it is set, connecting is just your normal provider login in the browser.</p>
+          <p>PixlGuard 0.1.3+ can sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files to your own account. 0.1.8 adds Dropbox <strong>live folder sync</strong>: pick a Dropbox folder and a folder inside a vault, and PixlGuard keeps them in two-way sync while the app is open and the vault is unlocked — conflicts keep both copies, deletes propagate. In this beta you bring your own free developer-app client ID once per provider — there is no client secret, and once it is set, connecting is just your normal provider login in the browser.</p>
         </div>
 
         <div class="sheet cloud-guide reveal">
@@ -670,7 +670,7 @@
                 <code>http://localhost:53682/oauth/callback</code>
                 <button class="hash-copy" type="button" data-copy="http://localhost:53682/oauth/callback">Copy</button>
               </div>
-              <p class="cloud-uri-note">After connecting, open the vault → <strong>Security &amp; integrity → Cloud &amp; backup (Android) or Cloud sync (Windows)</strong> → <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. Upload and restore are manual in this beta; no background sync or merge.</p>
+              <p class="cloud-uri-note">After connecting, open the vault → <strong>Security &amp; integrity → Cloud &amp; backup (Android) or Cloud sync (Windows)</strong> → <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. The encrypted mirror is manual and single-writer. For automatic per-file sync, open <strong>Live folder sync with Dropbox…</strong> in the same card.</p>
             </div>
           </div>
 
@@ -678,8 +678,8 @@
             <article class="cloud-step-card">
               <div class="cloud-step-title"><span class="px px--blue px--sm"></span><h3>Dropbox</h3></div>
               <ol>
-                <li>Open the <a class="text-link" href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">Dropbox App Console</a> → <strong>Create app</strong> → <strong>Scoped access</strong> → <strong>App folder</strong> → name it (e.g. PixlGuard).</li>
-                <li><strong>Permissions:</strong> enable <code>account_info.read</code>, <code>files.metadata.read</code>, <code>files.content.read</code>, <code>files.content.write</code>.</li>
+                <li>Open the <a class="text-link" href="https://www.dropbox.com/developers/apps" target="_blank" rel="noopener">Dropbox App Console</a> → <strong>Create app</strong> → <strong>Scoped access</strong> → choose <strong>Full Dropbox</strong> to browse and live-sync any Dropbox folder, or <strong>App folder</strong> for encrypted vault backups only → name it (e.g. PixlGuard). <strong>Dropbox cannot change an app’s access type later</strong> — to switch, create a new app.</li>
+                <li><strong>Permissions:</strong> enable <code>account_info.read</code>, <code>files.metadata.read</code>, <code>files.content.read</code>, <code>files.content.write</code>, then save.</li>
                 <li><strong>Already connected on 0.1.5 or earlier?</strong> Enable <code>files.metadata.read</code> in the App Console, then tap <strong>Reconnect</strong> in PixlGuard.</li>
                 <li><strong>Settings → OAuth 2:</strong> add the redirect URI above.</li>
                 <li>Copy the <strong>App key</strong> → paste into PixlGuard’s Dropbox client ID field → <strong>Connect</strong>.</li>
@@ -707,7 +707,7 @@
             </article>
           </div>
 
-          <p class="cloud-setup-foot">Where files go: <strong>Dropbox → Apps › PixlGuard</strong> (app folder), <strong>Google Drive → My Drive › PixlGuard</strong> (only files PixlGuard created), <strong>OneDrive → Apps › PixlGuard</strong> (app folder). Only encrypted vault files are uploaded; tokens are stored in Android Keystore / Windows DPAPI. <strong>Live sign-in and transfers against real provider accounts have not been exercised in this build</strong> — try a throwaway vault first. Full guide: <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/docs/cloud-accounts.md" target="_blank" rel="noopener">docs/cloud-accounts.md</a>.</p>
+          <p class="cloud-setup-foot"><strong>Encrypted mirror:</strong> Dropbox App folder apps use <strong>Apps › PixlGuard</strong>; Full Dropbox apps create <strong>&lt;vault&gt;.pixlguard</strong> at your Dropbox root. Google Drive uses <strong>My Drive › PixlGuard</strong> (only files PixlGuard created); OneDrive uses <strong>Apps › PixlGuard</strong>. The encrypted mirror uploads only encrypted vault files, and tokens are stored in Android Keystore / Windows DPAPI. <strong>Live folder sync (Dropbox, 0.1.8+):</strong> plaintext warning — the chosen Dropbox folder holds ordinary Dropbox files; files from the vault folder are uploaded there as plaintext while PixlGuard is open and the vault is unlocked. Sync runs on a foreground timer (~15 s), on app resume, on vault unlock and via <strong>Sync now</strong>; conflicts keep both copies and deletes propagate. <strong>Live sign-in, transfers and live folder sync against real provider accounts have not been exercised in this build</strong> — try a throwaway vault and a non-sensitive test folder first. Full guide: <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/docs/cloud-accounts.md" target="_blank" rel="noopener">docs/cloud-accounts.md</a>.</p>
         </div>
       </div>
     </section>
@@ -717,7 +717,7 @@
         <div class="section-head section-head--center reveal">
           <p class="kicker"><span class="px"></span> Public beta <span class="px px--blue"></span> Free for everyone</p>
           <h2>Download the <em>free</em> beta.</h2>
-          <p>PixlGuard 0.1.7 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No PixlGuard account, no license key, no email. After that moment, beta builds become read-and-export only. From beta 3 onward, Android beta updates install from inside the app (Settings → Updates) — 0.1.5 merges the duplicate Cloud sync card into Cloud &amp; backup on Android (section 04) and shares Integrity section 05; 0.1.4 made cloud-account setup easy to find with an in-app “How to connect — 3 steps” guide, per-provider setup steps, a copyable redirect URI and the section above; 0.1.3 added the built-in Dropbox, Google Drive and OneDrive cloud accounts themselves, after QuillSeal naming and mobile vault-deletion shortcuts in 0.1.2, the new pixel wordmark in 0.1.1 and optional fingerprint / face unlock in beta 4.</p>
+          <p>PixlGuard 0.1.8 beta is free for anyone to download until <strong>5 February 2027, 23:59 UTC</strong>. No PixlGuard account, no license key, no email. After that moment, beta builds become read-and-export only. From beta 3 onward, Android beta updates install from inside the app (Settings → Updates) — 0.1.8 adds Dropbox live folder sync (full-Dropbox folder browser, two-way sync while the app is open, conflict copies that keep both versions, delete propagation) and relabels the Android SAF mirror button to “Choose encrypted backup folder…”; 0.1.7 replaced the logo with the final artwork; 0.1.6 fixed Dropbox sync; 0.1.5 merged the duplicate Cloud sync card into Cloud &amp; backup on Android (section 04) and shares Integrity section 05; 0.1.4 made cloud-account setup easy to find with an in-app “How to connect — 3 steps” guide, per-provider setup steps, a copyable redirect URI and the section above; 0.1.3 added the built-in Dropbox, Google Drive and OneDrive cloud accounts themselves, after QuillSeal naming and mobile vault-deletion shortcuts in 0.1.2, the new pixel wordmark in 0.1.1 and optional fingerprint / face unlock in beta 4.</p>
         </div>
 
         <div class="beta-closed reveal" data-beta-closed hidden>
@@ -744,19 +744,19 @@
               </div>
               <p>Unzip the folder anywhere and run <code>pixlguard.exe</code>. Nothing is installed, no admin rights are needed, and your vaults stay in folders you choose.</p>
               <dl class="download-meta">
-                <div><dt>File</dt><dd>PixlGuard-0.1.7-windows-x64.zip</dd></div>
-                <div><dt>Size</dt><dd>16.1 MB</dd></div>
-                <div><dt>Version</dt><dd>0.1.7 beta · 29 December 2026</dd></div>
+                <div><dt>File</dt><dd>PixlGuard-0.1.8-windows-x64.zip</dd></div>
+                <div><dt>Size</dt><dd>16.2 MB</dd></div>
+                <div><dt>Version</dt><dd>0.1.8 beta · 29 December 2026</dd></div>
               </dl>
-              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.7/PixlGuard-0.1.7-windows-x64.zip">
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.8/PixlGuard-0.1.8-windows-x64.zip">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                 Download for Windows (.zip)
               </a>
               <p class="download-note"><strong>Unsigned build:</strong> Windows SmartScreen may warn because this beta has no paid code-signing certificate yet. Verify the SHA-256 below, then choose <em>More info → Run anyway</em>.</p>
               <div class="hash-box">
                 <span class="hash-label">SHA-256</span>
-                <code>7120ad024bb33f964c80d7d2d58f9c4820236453fdc936daa4770c2c5ebdf390</code>
-                <button class="hash-copy" type="button" data-copy="7120ad024bb33f964c80d7d2d58f9c4820236453fdc936daa4770c2c5ebdf390">Copy</button>
+                <code>28a060cad5f9f0c016e69201d7a89cbf7b73258a46f896ae3dea5313bc432b36</code>
+                <button class="hash-copy" type="button" data-copy="28a060cad5f9f0c016e69201d7a89cbf7b73258a46f896ae3dea5313bc432b36">Copy</button>
               </div>
             </article>
 
@@ -772,19 +772,19 @@
               </div>
               <p>Download the APK and open it on your device. Android will ask you to allow installs from your browser or file manager for this one file. PixlGuard requests no broad storage permissions.</p>
               <dl class="download-meta">
-                <div><dt>File</dt><dd>PixlGuard-0.1.7-android.apk</dd></div>
-                <div><dt>Size</dt><dd>73.7 MB</dd></div>
-                <div><dt>Version</dt><dd>0.1.7 beta · 29 December 2026</dd></div>
+                <div><dt>File</dt><dd>PixlGuard-0.1.8-android.apk</dd></div>
+                <div><dt>Size</dt><dd>74.2 MB</dd></div>
+                <div><dt>Version</dt><dd>0.1.8 beta · 29 December 2026</dd></div>
               </dl>
-              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.7/PixlGuard-0.1.7-android.apk">
+              <a class="btn btn--primary download-btn" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.8/PixlGuard-0.1.8-android.apk">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
                 Download for Android (.apk)
               </a>
-              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play. <strong>In-app updates:</strong> from beta 3 onward, new beta builds install from inside the app (Settings → Updates) after a SHA-256 check. <strong>0.1.7:</strong> new final PixlGuard logo — black pixel-slab “Pixl” with a white keyhole and teal-blue (#005B7F) italic “Guard”, plus a matching teal keyhole-P app icon and favicon — across the app, icons, website and social card. <strong>0.1.6:</strong> Dropbox sync fix — the app now requests the <code>files.metadata.read</code> permission needed to list your mirror (enable it in the Dropbox App Console and tap Reconnect if you connected on 0.1.5 or earlier), and Upload now verifies that the provider stored every uploaded file and the latest <code>state/root.pxr</code> before reporting success. <strong>0.1.5:</strong> on Android, the separate Cloud sync card is merged into Security &amp; integrity ? Cloud &amp; backup (section 04) ? its duplicate section 05 is gone; Integrity is section 05 on both platforms (Windows keeps Cloud sync at section 04). <strong>0.1.4:</strong> clearer cloud-account setup — in-app “How to connect — 3 steps”, per-provider Setup steps, copyable redirect URI, browser shortcuts to each provider console, and a “How to connect your cloud” section on this page. <strong>0.1.3:</strong> built-in cloud accounts — sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files (OAuth PKCE, tokens in Android Keystore / Windows DPAPI). <strong>0.1.2:</strong> QuillSeal naming, Security &amp; integrity button in the vault and a Delete vault… shortcut in the vault menu. <strong>0.1.1:</strong> new pixel PixlGuard wordmark and keyhole-P icon. <strong>Beta 4:</strong> optional fingerprint / face unlock (Android Keystore–protected).</p>
+              <p class="download-note"><strong>Signed with the permanent release key</strong> (certificate SHA-256 starts <code>349303c4</code>), so future versions can update in place. Android will still warn that this app comes from outside Google Play. <strong>In-app updates:</strong> from beta 3 onward, new beta builds install from inside the app (Settings → Updates) after a SHA-256 check. <strong>0.1.8:</strong> Dropbox live folder sync — browse any Dropbox folder with a Full Dropbox developer app, pair it with a folder in a vault, and keep them in two-way sync while PixlGuard is open and the vault is unlocked (about every 15 s, on resume/unlock, and via Sync now). Conflicts keep both copies as “(PixlGuard conflict …)” files, deletes propagate, and a file-vs-folder name clash stops the pass with a message. <strong>The chosen Dropbox folder holds ordinary, unencrypted Dropbox files</strong> (vault files are uploaded there as plaintext; Dropbox files are imported and encrypted into the vault). Foreground-only, Dropbox-only, no OS virtual drive yet. Android’s SAF mirror button is now “Choose encrypted backup folder…” to keep it distinct from live sync and import. <strong>0.1.7:</strong> new final PixlGuard logo — black pixel-slab “Pixl” with a white keyhole and teal-blue (#005B7F) italic “Guard”, plus a matching teal keyhole-P app icon and favicon — across the app, icons, website and social card. <strong>0.1.6:</strong> Dropbox sync fix — the app now requests the <code>files.metadata.read</code> permission needed to list your mirror (enable it in the Dropbox App Console and tap Reconnect if you connected on 0.1.5 or earlier), and Upload now verifies that the provider stored every uploaded file and the latest <code>state/root.pxr</code> before reporting success. <strong>0.1.5:</strong> on Android, the separate Cloud sync card is merged into Security &amp; integrity ? Cloud &amp; backup (section 04) ? its duplicate section 05 is gone; Integrity is section 05 on both platforms (Windows keeps Cloud sync at section 04). <strong>0.1.4:</strong> clearer cloud-account setup — in-app “How to connect — 3 steps”, per-provider Setup steps, copyable redirect URI, browser shortcuts to each provider console, and a “How to connect your cloud” section on this page. <strong>0.1.3:</strong> built-in cloud accounts — sign in to Dropbox, Google Drive or OneDrive and mirror only encrypted vault files (OAuth PKCE, tokens in Android Keystore / Windows DPAPI). <strong>0.1.2:</strong> QuillSeal naming, Security &amp; integrity button in the vault and a Delete vault… shortcut in the vault menu. <strong>0.1.1:</strong> new pixel PixlGuard wordmark and keyhole-P icon. <strong>Beta 4:</strong> optional fingerprint / face unlock (Android Keystore–protected).</p>
               <div class="hash-box">
                 <span class="hash-label">SHA-256</span>
-                <code>21b84cd3f1cbb821a7016989c72b4522d51dd575f1ef2357796f59f98e7d7616</code>
-                <button class="hash-copy" type="button" data-copy="21b84cd3f1cbb821a7016989c72b4522d51dd575f1ef2357796f59f98e7d7616">Copy</button>
+                <code>ee47ac00b97adba1c79fc01cba66bf09af6e445ac7458a0ebc0bc1170cde7c45</code>
+                <button class="hash-copy" type="button" data-copy="ee47ac00b97adba1c79fc01cba66bf09af6e445ac7458a0ebc0bc1170cde7c45">Copy</button>
               </div>
             </article>
           </div>
@@ -809,11 +809,11 @@
           </div>
 
           <div class="beta-fineprint reveal">
-            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.7 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
+            <p><strong>Beta — not yet independently audited.</strong> PixlGuard 0.1.8 beta has an internal security review and passing automated tests, but no third-party audit yet. After 5 February 2027 this build becomes read-and-export only: existing vaults can still be unlocked, browsed, verified and exported. Beta expiry is a local clock check, not tamper-proof DRM.</p>
             <p class="beta-links">
               <a class="text-link" href="/license">Paid release &amp; device management</a>
-              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.7">Release notes</a>
-              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.7/SHA256SUMS.txt">SHA256SUMS.txt</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/tag/v0.1.8">Release notes</a>
+              <a class="text-link" href="https://github.com/bucks340/pixlguard/releases/download/v0.1.8/SHA256SUMS.txt">SHA256SUMS.txt</a>
               <a class="text-link" href="https://github.com/bucks340/pixlguard/issues">Report a bug or request a feature</a>
               <a class="text-link" href="https://github.com/bucks340/pixlguard/blob/main/SECURITY.md">Report a security issue privately</a>
             </p>
@@ -841,7 +841,8 @@
             <summary>Can I keep the vault in Dropbox or OneDrive? <span class="plus" aria-hidden="true">+</span></summary>
             <div class="answer">
               <p>Yes. From 0.1.3, open <strong>Security &amp; integrity → Cloud &amp; backup (Android) / Cloud sync (Windows) → Choose cloud account…</strong>, connect your own Dropbox, Google Drive or OneDrive account (one-time: paste your own free developer-app client ID — full steps are in <a class="text-link" href="#cloud-setup">How to connect your cloud</a> above and in-app under <strong>Settings → Cloud accounts → Setup steps</strong>), tap <strong>Link this vault</strong>, then <strong>Upload encrypted copy</strong> or <strong>Restore from cloud</strong>. The vault stays local; only encrypted vault files go to a PixlGuard folder in your account, and your password never leaves the device. Sign-in tokens are kept in Android Keystore / Windows DPAPI. &nbsp;On Windows you can still put the <code>.pixlguard</code> folder directly inside a synced cloud folder (keep it <strong>Available offline</strong>, one writer at a time). PixlGuard warns about conflicted copies and never merges them automatically.</p>
-              <p>On Android you can also link a SAF folder that appears in the system folder picker (for example a local folder or Google Drive) to mirror an encrypted copy, or use the built-in cloud accounts above without visiting the file picker. For any provider, PixlGuard also creates a single-file encrypted <code>.pxbackup</code> archive that you can save or share (for example to Dropbox) and import later via <em>Open existing vault → Backup file</em>.</p>
+              <p><strong>Dropbox live folder sync (0.1.8+):</strong> open a vault → <strong>Security &amp; integrity → Cloud &amp; backup (Android) / Cloud sync (Windows) → Live folder sync with Dropbox…</strong>, connect a Dropbox developer app created with <strong>Full Dropbox</strong> access, unlock the vault, pick a Dropbox folder and a vault folder, and tap <strong>Start live sync</strong>. PixlGuard then keeps them in two-way sync while the app is open and the vault is unlocked (about every 15 seconds, on resume/unlock, and via Sync now). <strong>Important:</strong> the chosen Dropbox folder holds ordinary, unencrypted Dropbox files — files from the vault folder are uploaded there as plaintext; Dropbox files are imported and encrypted into the vault. Conflicts keep both versions as “(PixlGuard conflict …)” copies and deletes propagate. It does not run while PixlGuard is closed, and it is not an OS virtual drive yet.</p>
+              <p>On Android, <strong>Choose encrypted backup folder…</strong> (formerly “Link cloud folder…”) links a SAF folder that appears in the system folder picker (for example a local folder or Google Drive) to mirror only an encrypted copy — it is a backup mirror, not an import. You can also use the built-in cloud accounts above without visiting the file picker. For any provider, PixlGuard creates a single-file encrypted <code>.pxbackup</code> archive that you can save or share (for example to Dropbox) and import later via <em>Open existing vault → Backup file</em>.</p>
             </div>
           </details>
           <details>
@@ -977,7 +978,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.7 beta</span>
+        <span>© 2026 Infinitepixelworks · PixlGuard 0.1.8 beta</span>
         <span>No cookies · no analytics · no third-party scripts</span>
       </div>
     </div>
