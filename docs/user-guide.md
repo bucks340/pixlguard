@@ -114,7 +114,7 @@ Open **Security & integrity** with the shield button in the Explorer top bar (ph
 - **Verify integrity** authenticates every folder node and encrypted file on disk, checks metadata sizes, and reports missing or unreferenced objects. Verification is read-only and can be cancelled.
 - **Clean up unused data** appears when unreferenced encrypted leftovers are found (for example after an interrupted operation). Cleanup refuses to run if the committed vault tree is damaged.
 - **Cloud & backup** (Android) / **Cloud sync** (Windows) links this vault to a connected Dropbox, Google Drive or OneDrive account and lets you upload/restore its encrypted mirror, or start **Live folder sync with Dropbox…** for two-way plaintext folder sync — see section 8 and `docs/cloud-accounts.md`. In-app setup steps are in **Settings → Cloud accounts**.
-- **Delete vault…** permanently deletes the encrypted vault folder and removes it from your library. You must type the vault name to confirm.
+- **Delete vault…** permanently deletes the encrypted vault folder and removes it from your library. You must type the vault name to confirm. On phones the typed-confirmation dialog keeps the input field and action buttons visible above the keyboard (0.1.17); if a small screen, landscape orientation or large system text needs more room, the dialog header and body scroll while the action row stays pinned.
 
 ## 6. Settings
 

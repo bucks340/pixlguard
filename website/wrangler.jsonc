@@ -45,14 +45,14 @@
     // Latest published Android build, served by GET /api/updates/android for
     // in-app updates. Update version_code/build_label/apk_url/sha256/size_bytes
     // (and release_notes_url/released_at) on every release.
-    "ANDROID_UPDATE_MANIFEST": "{\"version_code\":20,\"version_name\":\"0.1.16\",\"build_label\":\"0.1.16 beta\",\"channel\":\"beta\",\"apk_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.16/PixlGuard-0.1.16-android.apk\",\"sha256\":\"84db00b000bc1f7adf9ea195c7f6952d10a4c4cf450aaba27afe7734f1b88a2e\",\"size_bytes\":74205474,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.16\"}",
+    "ANDROID_UPDATE_MANIFEST": "{\"version_code\":21,\"version_name\":\"0.1.17\",\"build_label\":\"0.1.17 beta\",\"channel\":\"beta\",\"apk_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.17/PixlGuard-0.1.17-android.apk\",\"sha256\":\"5d1407ccfef47f9a65e88010d3fed6a67c4e3c72a1cc7753ae7301f50bf45140\",\"size_bytes\":74287398,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.17\"}",
     // Latest published Windows build, served by GET /api/updates/windows for
     // in-app updates. installer_url must be the GitHub release setup EXE.
-    "WINDOWS_UPDATE_MANIFEST": "{\"platform\":\"windows\",\"channel\":\"beta\",\"version_code\":20,\"version_name\":\"0.1.16\",\"build_label\":\"0.1.16 beta\",\"installer_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.16/PixlGuard-0.1.16-windows-x64-setup.exe\",\"sha256\":\"8a240d586859507024c0472b3ec42c91f88cdb9cd6d99c8f3d36807676e1eb3e\",\"size_bytes\":13597083,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.16\"}",
+    "WINDOWS_UPDATE_MANIFEST": "{\"platform\":\"windows\",\"channel\":\"beta\",\"version_code\":21,\"version_name\":\"0.1.17\",\"build_label\":\"0.1.17 beta\",\"installer_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.17/PixlGuard-0.1.17-windows-x64-setup.exe\",\"sha256\":\"d380d769d64e3d0a668000706852b7e901319a302bd94d649808b44c32523f6e\",\"size_bytes\":13599596,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.17\"}",
     // Latest published macOS build, served by GET /api/updates/macos for in-app
     // updates. zip_url must be the GitHub release universal ZIP (the .dmg is a
-    // manual installer asset and is not used by the in-app updater; 0.1.16
+    // manual installer asset and is not used by the in-app updater; 0.1.16+
     // keeps the styled DMG installer asset).
-    "MACOS_UPDATE_MANIFEST": "{\"platform\":\"macos\",\"channel\":\"beta\",\"version_code\":20,\"version_name\":\"0.1.16\",\"build_label\":\"0.1.16 beta\",\"zip_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.16/PixlGuard-0.1.16-macos-universal-unsigned.zip\",\"sha256\":\"f96d9382d3bfa575e6f3f96e570ca7f2b962c9f7bdecc7f50c3ebe8b355cb987\",\"size_bytes\":27404033,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.16\"}",
+    "MACOS_UPDATE_MANIFEST": "{\"platform\":\"macos\",\"channel\":\"beta\",\"version_code\":21,\"version_name\":\"0.1.17\",\"build_label\":\"0.1.17 beta\",\"zip_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.17/PixlGuard-0.1.17-macos-universal-unsigned.zip\",\"sha256\":\"feb2053e41f0c1be025837550d123b3469aef75c932ac529e267717656bc7668\",\"size_bytes\":27408938,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.17\"}",
   }
 }

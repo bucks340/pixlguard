@@ -2,6 +2,45 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.17 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.17 beta (build 21)** fixes the **Android delete-vault confirmation dialog when the keyboard opens** (and the same shared dialog shell on phones). The 0.1.16 Windows cleanup, desktop corner-mark removal and styled macOS `.dmg` installer are kept.
+
+### What's fixed in 0.1.17
+
+- **Delete-vault dialog keyboard layout:** on compact phone viewports the shared `AppDialog` uses compact spacing/type and puts its header + body in one scroll region above the pinned action row. When the keyboard opens or focus moves, it centers the focused field in the scroll area (immediately and after the inset animation), so the whole input field, warning banner and Cancel / Delete vault forever buttons stay visible above the keyboard without clipping or overlap. Rename, change-password and unlock-prompt dialogs benefit; desktop spacing/typography is unchanged.
+- **Verified on Android 15 emulator (release APK):** created a vault, unlocked, used vault menu → **Delete vault…**; dialog stayed fully visible above the keyboard, typing the alias enabled deletion, and confirming removed the vault.
+- **Retained from 0.1.16:** clean Windows updates (old payload wipe, silent removal of old registered copies in other folders, `%TEMP%\updates` cleanup and self-deleting update installer; vaults/settings untouched), no decorative corner crop marks on Windows/macOS, and the 0.1.15 styled macOS DMG installer.
+- **Build metadata:** `0.1.17+21`; Android `versionCode` 21 / `versionName` 0.1.17 signed with the permanent release key; Windows `FileVersion` 0.1.17+21; setup EXE `FileVersion` 0.1.17 beta / `ProductVersion` 0.1.17.21. No Rust core changes; test fake next build bumped to 22.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Android 8.0+ | `PixlGuard-0.1.17-android.apk` | 74,287,398 bytes | `5d1407ccfef47f9a65e88010d3fed6a67c4e3c72a1cc7753ae7301f50bf45140` |
+| macOS 12+ — installer disk image (.dmg), universal x86_64 + arm64, ad-hoc signed | `PixlGuard-0.1.17-macos-universal.dmg` | 28,125,696 bytes | `40c4bb76eec597de6fe04882da97e76c614163e283c695cf8f6c2959bcd63bad` |
+| macOS 12+ — portable/updater ZIP, universal, unsigned/ad-hoc | `PixlGuard-0.1.17-macos-universal-unsigned.zip` | 27,408,938 bytes | `feb2053e41f0c1be025837550d123b3469aef75c932ac529e267717656bc7668` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.17-windows-x64-setup.exe` | 13,599,596 bytes | `d380d769d64e3d0a668000706852b7e901319a302bd94d649808b44c32523f6e` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.17-windows-x64.zip` | 16,255,784 bytes | `6ce161299cd3315be51bde0a262c91668f410a3e193c8e4c50a167b3f37e7d68` |
+
+A `SHA256SUMS.txt` file (5 entries, 514 bytes) is attached to the release as well (`324c219d6aadcc3dc22ee207a6191dee4a8016a8272f6276094c60a4cca978c0`). Earlier builds remain available under their own tags (`v0.1.16`, `v0.1.15`, `v0.1.14`, `v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 93 Flutter tests and 18 licensing-worker tests** passed (4 new `dialog_keyboard_test.dart` cases with real fonts at 390×844, 360×640, 1.4× text scale and 844×390 landscape; fake next build 22 while `AppInfo.buildNumber` is 21).
+- **Android emulator QA:** Android 15, 1080×2400 at 420 dpi, release APK — the typed delete-vault dialog stayed visible above the shown keyboard (input y=991–1132 px, actions y=1174–1300 px, IME top y=1499 px); typing `TestVault` enabled deletion and confirming removed the vault. App uninstalled and emulator shut down afterwards.
+- **Windows upgrade:** final 0.1.17 setup installed silently over the installed 0.1.16 with exit 0; installed payload matches the 0.1.17 portable ZIP, one `PixlGuard 0.1.17 beta` uninstall entry, updated shortcuts.
+- **macOS CI build:** GitHub Actions `macos-15` (run `52537404944`) passed Rust tests, Flutter analyze/tests, `flutter build macos --release`, ZIP + `dmgbuild` DMG, `hdiutil verify`, DMG content checks and upload. `PixlGuard.app` universal **x86_64 arm64**, bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`); DMG keeps the 0.1.15 layout/background/volume icon.
+- **Not exercised on physical hardware by the maintainer:** physical Android devices / third-party keyboards, Finder UI/DMG presentation, Touch ID and the macOS update swap/relaunch on a physical Mac; Windows Hello prompts; Windows SmartScreen click-through.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS DMG/ZIP are ad-hoc signed only** (no Developer ID/notarization) — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.16 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
