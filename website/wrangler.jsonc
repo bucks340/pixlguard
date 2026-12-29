@@ -45,9 +45,9 @@
     // Latest published Android build, served by GET /api/updates/android for
     // in-app updates. Update version_code/build_label/apk_url/sha256/size_bytes
     // (and release_notes_url/released_at) on every release.
-    "ANDROID_UPDATE_MANIFEST": "{\"version_code\":16,\"version_name\":\"0.1.12\",\"build_label\":\"0.1.12 beta\",\"channel\":\"beta\",\"apk_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.12/PixlGuard-0.1.12-android.apk\",\"sha256\":\"418ef8f982aebe84a9fbe97be6c372581a4becd642e5569f8b090d64741a4c81\",\"size_bytes\":74189090,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.12\"}",
+    "ANDROID_UPDATE_MANIFEST": "{\"version_code\":17,\"version_name\":\"0.1.13\",\"build_label\":\"0.1.13 beta\",\"channel\":\"beta\",\"apk_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.13/PixlGuard-0.1.13-android.apk\",\"sha256\":\"bc2cfd9b3371cc1958dd0b7818534d649704fee6c7e13ea64a867d160d572217\",\"size_bytes\":74189094,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.13\"}",
     // Latest published Windows build, served by GET /api/updates/windows for
     // in-app updates. installer_url must be the GitHub release setup EXE.
-    "WINDOWS_UPDATE_MANIFEST": "{\"platform\":\"windows\",\"channel\":\"beta\",\"version_code\":16,\"version_name\":\"0.1.12\",\"build_label\":\"0.1.12 beta\",\"installer_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.12/PixlGuard-0.1.12-windows-x64-setup.exe\",\"sha256\":\"a8d2c724e33c491268583c0e3f05330b41353367a8f3fe366d08e19540d5cd3e\",\"size_bytes\":13547307,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.12\"}",
+    "WINDOWS_UPDATE_MANIFEST": "{\"platform\":\"windows\",\"channel\":\"beta\",\"version_code\":17,\"version_name\":\"0.1.13\",\"build_label\":\"0.1.13 beta\",\"installer_url\":\"https://github.com/bucks340/pixlguard/releases/download/v0.1.13/PixlGuard-0.1.13-windows-x64-setup.exe\",\"sha256\":\"fbd150a51668c8c2cbfb9c69d19920a5b515f8e2672f4a443c9ad796b9ca1b26\",\"size_bytes\":13548001,\"released_at\":\"2026-12-29\",\"release_notes_url\":\"https://github.com/bucks340/pixlguard/releases/tag/v0.1.13\"}",
   }
 }

@@ -27,7 +27,7 @@ All of this is implemented in the Rust core (`rust/crates/{crypto,metadata,file-
 
 ## Where the name appears
 
-**Apps (Windows & Android):**
+**Apps (Windows, Android & macOS):**
 - Dashboard vault cards: `QuillSeal · Argon2id`
 - Explorer status bar (wide layout): `ENCRYPTED IN MEMORY · QUILLSEAL`
 - Create vault footer: `Protected with QuillSeal · Argon2id + XChaCha20-Poly1305`

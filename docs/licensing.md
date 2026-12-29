@@ -163,7 +163,7 @@ node test/e2e.mjs        # 177 checks, see test/e2e.mjs
 
 ## Not yet implemented
 
-- **App-side license entry & offline certificate verification** (Windows + Android): reading the Ed25519 public key, storing the certificate, activating/validating via HTTPS, replacing the beta read-only cut-off with “beta active **or** valid license”, and license/device UI in Settings. Until this ships, a purchased key could not be used in the app — which is why sales stay closed.
+- **App-side license entry & offline certificate verification** (Windows + Android; macOS to follow): reading the Ed25519 public key, storing the certificate, activating/validating via HTTPS, replacing the beta read-only cut-off with “beta active **or** valid license”, and license/device UI in Settings. Until this ships, a purchased key could not be used in the app — which is why sales stay closed.
 - Automated cleanup of old orders and an operator admin view.
 - A second independent Litecoin explorer (optional hardening).
 - Real-money end-to-end test: the receiving wallet (`LTC_ADDRESS`) is configured to the owner's address `ltc1qz38zjywmxw8g5n89096dmjumsm38qg36l0emq0`, but sales are closed and no live LTC payment has been tested yet. Before opening sales, send a small real LTC amount to that address, create an order, submit its txid, and confirm 2 confirmations, key issuance and device activation end-to-end. (The bech32 validator accepts mainnet `ltc1…` addresses only.)

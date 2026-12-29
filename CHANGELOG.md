@@ -2,6 +2,42 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.1.13 — 29 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.1.13 beta (build 17)** adds **macOS support** — a universal (Apple silicon + Intel) unsigned beta app built and tested on GitHub Actions macOS runners — alongside the existing Windows and Android apps. Windows 0.1.10+ and Android beta 3+ receive 0.1.13 in-app via **Settings → Updates**; macOS is a manual download.
+
+### What's new in 0.1.13
+
+- **macOS beta (macOS 12+):** native macOS runner, Rust core built via Cargokit (`rust_lib_pixlguard.framework`, `x86_64` + `arm64`), SQLite FFI, `window_manager` lifecycle with close/minimise locking, native traffic-light title bar, `file_selector` pickers, drag-and-drop import, desktop conflict-copy scanning, native primary-modifier shortcuts (⌘F, ⇧⌘N, ⌘I, ⇧⌘I, ⌘L) with platform-aware tooltips, and “this Mac” wording.
+- **macOS Keychain cloud tokens:** cloud OAuth tokens are stored as generic passwords in the user's login Keychain through a native `FlutterMethodChannel` (`MainFlutterWindow.swift`, `MacOsKeychainStore`); tokens never enter SQLite. Cloud accounts (Dropbox, Google Drive, OneDrive), encrypted-only mirror upload/restore, Dropbox live folder sync and encrypted folder/`.pxbackup` backups work on macOS through the shared Rust core.
+- **macOS caveats:** **ad-hoc signed only** (no Apple Developer ID certificate or notarization yet — Gatekeeper warns; unzip, right-click `PixlGuard.app` → **Open**, or run `xattr -cr /Applications/PixlGuard.app` once). Not sandboxed (direct-download beta) so chosen vault folders remain accessible. **No in-app macOS updater** yet (Settings → Updates hidden; download future builds manually) and **no Touch ID**.
+- **Rust vault import fix:** imports recreate a missing `.tmp` directory before writing temp objects/stream imports, so vaults copied or synced without the empty `.tmp` folder (including the golden format-v1 fixture in a fresh CI checkout) import correctly. No vault-format or cryptography changes.
+- **Build metadata:** `0.1.13+17`; Android `versionCode` 17 / `versionName` 0.1.13 signed with the permanent release key; Windows `FileVersion` 0.1.13+17; setup EXE `FileVersion 0.1.13 beta` / `ProductVersion` 0.1.13.17.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| macOS 12+ — universal x86_64 + arm64, unsigned/ad-hoc | `PixlGuard-0.1.13-macos-universal-unsigned.zip` | 27,259,059 bytes | `afd008f8b568c14b35a2d89b77d38db3337db88c415de3bc8b355fc1324319f1` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.1.13-windows-x64-setup.exe` | 13,548,001 bytes | `fbd150a51668c8c2cbfb9c69d19920a5b515f8e2672f4a443c9ad796b9ca1b26` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.1.13-windows-x64.zip` | 16,189,093 bytes | `b6f5983d63c4f9bc201613c08b83dac77e08ea6cbe468231fbefe093f500417c` |
+| Android 8.0+ | `PixlGuard-0.1.13-android.apk` | 74,189,094 bytes | `bc2cfd9b3371cc1958dd0b7818534d649704fee6c7e13ea64a867d160d572217` |
+
+A `SHA256SUMS.txt` file (4 entries, 411 bytes) is attached to the release as well (`61b1552387921a86e4c7ab53d3c2161031feea37b3116d9c114142758904f677`). Earlier builds remain available under their own tags (`v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 76 Flutter tests and 17 licensing-worker tests** passed (new macOS Keychain bridge round-trip and failure-path tests; page transitions cover macOS; fake next build 18 while `AppInfo.buildNumber` is 17).
+- **macOS CI build:** GitHub Actions `macos-15` (run `52516415008`) ran Rust tests, Flutter analyze/tests, `flutter build macos --release`, `lipo`/`codesign` inspection and ZIP packaging. `PixlGuard.app` is Mach-O universal (**x86_64 arm64**), bundle ID `com.infinitepixelworks.pixlguard`, ad-hoc signed (`TeamIdentifier=not set`), with `rust_lib_pixlguard.framework` embedded. Interactive launch/UI on a physical Mac was not exercised by the maintainer.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS is ad-hoc signed only** (no Developer ID / notarization) — Gatekeeper warns on first launch.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.** Internal security review and automated tests passed (see `docs/security-review.md` and `docs/verification.md`).
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.1.12 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

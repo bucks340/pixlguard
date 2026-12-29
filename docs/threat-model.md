@@ -4,11 +4,11 @@ Version: 0.1.0 (vault format v1)
 
 ## 1. Scope and security objectives
 
-PixlGuard is an encrypted vault manager for Windows and Android whose vaults are local-only. Security objectives:
+PixlGuard is an encrypted vault manager for Windows, Android and macOS (beta) whose vaults are local-only. Security objectives:
 
 1. **Confidentiality at rest** — without the vault password, an attacker who obtains the vault directory cannot read file contents, file names, folder names, or the directory structure.
 2. **Integrity at rest** — modifications, reordering, duplication, removal, truncation, or appending of vault objects is detected (with the limited rollback caveat below).
-3. **Local-only vault operation** — vault operations have no network access, accounts, remote authentication, telemetry, or cloud dependency. Since beta 3 the Android app has one explicit network feature: the in-app beta updater (Settings → Updates; manifest fetch from `pixlguard.infinitepixelworks.workers.dev`, APK download from the official GitHub release, native SHA-256 + size verification before Android's installer opens — see §11 and `updates.md`). Future license activation will be the only other network use. Vault contents, file names, folder names and keys are never sent in any request.
+3. **Local-only vault operation** — vault operations have no network access, accounts, remote authentication, telemetry, or cloud dependency. The in-app beta updater is an explicit network feature on Android (beta 3+) and Windows (0.1.10+): Settings → Updates; manifest fetch from `pixlguard.infinitepixelworks.workers.dev`, artifact download from the official GitHub release, size + SHA-256 verification before install (see §11 and `updates.md`). macOS has no in-app updater. Optional cloud accounts and Dropbox live folder sync are the other user-configured network uses; future license activation is planned. Vault contents, file names, folder names and keys are never sent in any request (live folder sync uploads plaintext by explicit user choice — see `cloud-sync.md`).
 4. **Key isolation** — plaintext master passwords and unwrapped key material are never written to SQLite, logs, or files; unwrapped keys stay in Rust memory and are zeroized when a vault locks.
 5. **Safe failure** — cancelled/failed operations do not leave plaintext temporary files, corrupt the committed vault state, or silently overwrite existing data.
 
