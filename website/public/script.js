@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded', function () {
       el.textContent = 'Beta ended';
     });
     document.querySelectorAll('[data-beta-cta-label]').forEach(function (el) {
-      el.textContent = 'Beta ended — details';
+      el.textContent = 'Beta ended: details';
     });
     document.querySelectorAll('[data-beta-hero-line]').forEach(function (el) {
       el.textContent = 'Public beta ended · this build is read & export only';

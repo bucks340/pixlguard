@@ -257,9 +257,9 @@ document.addEventListener('DOMContentLoaded', function () {
         required +
         ' confirmations). Still needed: ' +
         order.remaining_ltc +
-        ' LTC — send the remaining amount to the same address, then submit that transaction ID.';
+        '. Send the remaining LTC amount to the same address, then submit that transaction ID.';
     } else if (best >= required) {
-      text = 'Confirmed — finalising your license…';
+      text = 'Confirmed. Finalising your license…';
     } else {
       text =
         'Payment seen in the mempool: ' +

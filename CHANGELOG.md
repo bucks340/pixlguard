@@ -2,6 +2,50 @@
 
 All notable public releases of PixlGuard. The application source is currently private; this repository hosts release assets, documentation, the website source and the issue tracker.
 
+## v0.2.1 — 31 December 2026
+
+**Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**
+
+**0.2.1 beta (build 26)** is a review and accessibility pass over the Flutter app and website. It fixes privacy copy that contradicted the app's opt-in cloud accounts, live folder sync and updater, removes the Dashboard marketing footer, removes the 1.3× text-scale clamp, raises touch targets to at least 44 px, strengthens light-theme contrast, enlarges captions, stacks Storage location/Browse on phones, returns Android system Back to the vault library after create/unlock, and rewrites fallback error copy. The 0.2.0 provider chips/slider, 0.1.20 live-sync safety, 0.1.19 Drive/OneDrive live sync, 0.1.18 Android landscape fixes, 0.1.17 keyboard dialog fix, 0.1.16 clean Windows updates and styled macOS `.dmg` installer are retained.
+
+### What's new in 0.2.1
+
+- **Truthful network/cloud copy:** Welcome "NETWORK USE" note; Dashboard marketing footer removed; Settings About "No telemetry · update check on Settings open", badges "Vaults local-first / No PixlGuard account / Cloud is opt-in", footer "LOCAL-FIRST, CLOUD OPT-IN".
+- **Text scaling without the clamp:** removed the 0.9–1.3 `MediaQuery.textScaler` limit; Create vault footer wraps, helper/error lines allow four lines, page subtitles wrap to two; layouts hold at 200% text (previously Create vault overflowed 43 px at 390 px / 2.0 scale).
+- **Android Back:** Create vault and Unlock use `pushReplacement` so system Back returns to the vault library instead of exiting.
+- **44 px targets:** dense/text/icon/back/settings buttons and vault menus are at least 44 px; menu tooltip names the vault ("Actions for Personal").
+- **Light contrast & legibility:** darker muted/warning/danger/stamp inks (`#6B6457`/`#7A4E12`/`#A03D27`/`#AE432C`), footer alpha removed, key captions 10.5–11 px; regression test asserts ratios.
+- **Phone layout/copy:** Storage location + Browse stack under 680 px; Welcome start choices labelled OPTION 01/02; fallback errors name failure and next step.
+- **Website:** truthful opt-in privacy copy, hero plate "Network: Off by default", stronger stamp/brass/hero-separator contrast, removed feature-card hover lift and layout-animating CSS transitions, fewer interface em dashes, brand typography kept.
+- **Version:** `0.2.1+26`; Android `versionCode` 26 / `versionName` 0.2.1; Windows `FileVersion` 0.2.1+26; setup EXE `FileVersion` 0.2.1 beta / `ProductVersion` 0.2.1.26. No Rust/vault/crypto/DB-schema/OAuth/updater changes; fake next build 27.
+
+### Downloads
+
+| Platform | Asset | Size | SHA-256 |
+|---|---|---|---|
+| Android 8.0+ | `PixlGuard-0.2.1-android.apk` | 74,860,834 bytes | `5f138081d0b2eebbfa8bef4dcfe5147cb7a774ed87295ddf121a790e7d9d1603` |
+| macOS 12+ — installer disk image (.dmg), universal x86_64 + arm64, ad-hoc signed | `PixlGuard-0.2.1-macos-universal.dmg` | 28,249,088 bytes | `7eee4a4a58f01bd39fc95b58ef8bccb4987f5a4b78d2c96a5d4129100f733156` |
+| macOS 12+ — portable/updater ZIP, universal, unsigned/ad-hoc | `PixlGuard-0.2.1-macos-universal-unsigned.zip` | 27,534,499 bytes | `be1291a6c7fc56c23063633f27df54f321404ee4790ba90db6cde2c5e09943da` |
+| Windows 10/11 x64 — installer | `PixlGuard-0.2.1-windows-x64-setup.exe` | 13,642,451 bytes | `f0174c906c0f3db25f519c42f2420b5e8e016786ca4d24bdb8bfbdbb83595bb8` |
+| Windows 10/11 x64 — portable ZIP | `PixlGuard-0.2.1-windows-x64.zip` | 16,316,529 bytes | `18e64ee81ffd22d3c83d9e1e2144f5cb4e73b48d9fff3e9a2efacf73dc7afc10` |
+
+A `SHA256SUMS.txt` file (5 entries, 509 bytes) is attached to the release as well (`0b2923333263e0f323f893e6a14677211d9fb08f95be84e89785f9f56d16b426`). Earlier builds remain available under their own tags (`v0.2.0`, `v0.1.20`, `v0.1.19`, `v0.1.18`, `v0.1.17`, `v0.1.16`, `v0.1.15`, `v0.1.14`, `v0.1.13`, `v0.1.12`, `v0.1.11`, `v0.1.10`, `v0.1.9`, `v0.1.8`, `v0.1.7`, `v0.1.6`, `v0.1.5`, `v0.1.4`, `v0.1.3`, `v0.1.2`, `v0.1.1`, `v0.1.0-beta.4`, `v0.1.0-beta.3`, `v0.1.0-beta.2`, `v0.1.0-beta.1`).
+
+### Important notes
+
+- **Tests:** `flutter analyze` clean; **52 Rust tests, 111 Flutter tests and 18 licensing-worker tests** passed; `cargo fmt --check` clean. New `test/review_regressions_test.dart` covers light-theme contrast ratios and fallback error copy.
+- **Probes:** font-loaded widget probe at 320–400 px and 1.3/2.0 text scale in light/dark: 0 overflows/0 sub-44 px controls; GoRouter probe confirmed system Back returns to the library; headless Chrome checks at 375–1920 px on home/security/license/404: zero page overflow, unnamed controls, clickable non-controls, missing alts or contrast failures.
+- **Windows upgrade:** final 0.2.1 setup installed silently over installed 0.2.0 with exit 0; installed payload matches the 0.2.1 portable ZIP, one `PixlGuard 0.2.1 beta` uninstall entry, updated shortcuts.
+- **macOS CI build:** GitHub Actions `macos-15` (run `53008744951`) passed Rust tests, Flutter analyze/tests, `flutter build macos --release`, ZIP + `dmgbuild` DMG, `hdiutil verify`, DMG content checks and upload. DMG 28,249,088 bytes / ZIP 27,534,499 bytes. Physical-Mac UI/Touch ID/updater swap was not exercised.
+- **Android emulator limitation:** local emulator still renders a black app surface (reproduced with older builds); 0.2.1 UI was verified by widget tests/probe.
+- **Not exercised:** physical Android/Windows/macOS UI, screen-reader traversal on a device, live OAuth/provider transfers, hardware biometrics, Windows SmartScreen, physical-Mac DMG/Touch ID/updater.
+- **Windows installer and build are unsigned.** SmartScreen may warn; verify the SHA-256 above. **macOS DMG/ZIP are ad-hoc signed only** — Gatekeeper warns on first launch and Keychain/Touch ID items may prompt after an ad-hoc update.
+- **Beta builds expire to read/export-only after 5 February 2027, 23:59:59 UTC.** There are no free keys for testers. Beta expiry is a local clock check, not tamper-proof DRM.
+- **Not independently audited yet.**
+- **Android APK is signed with the permanent PixlGuard release key** (certificate SHA-256 `349303c425d0a650d87e501616d0fd0e072178180c5b266e58127c5a54b34f21`).
+
+---
+
 ## v0.2.0 — 29 December 2026
 
 **Free public beta — 28 December 2026 until 5 February 2027, 23:59:59 UTC.**

@@ -67,9 +67,9 @@
   --blue-2: #1d405f;
   --blue-soft: #dde6ec;
   --blue-light: #9dc1ee;
-  --stamp: #b54a32;
+  --stamp: #a63d28;
   --stamp-soft: #f3ddd4;
-  --brass: #9a6319;
+  --brass: #7a4e12;
   --brass-light: #e4b166;
   --sage: #2e6b52;
   --sage-light: #9ad6b4;
@@ -123,7 +123,7 @@ body::before {
   bottom: 0;
   left: max(18px, calc(50vw - 640px));
   width: 2px;
-  background: linear-gradient(180deg, transparent, rgba(181, 74, 50, 0.18) 12%, rgba(181, 74, 50, 0.18) 88%, transparent);
+  background: linear-gradient(180deg, transparent, rgba(166, 61, 40, 0.18) 12%, rgba(166, 61, 40, 0.18) 88%, transparent);
   pointer-events: none;
   z-index: 0;
 }
@@ -209,7 +209,6 @@ em {
   font-weight: 700;
   font-size: 13px;
   border-radius: 2px;
-  transition: top 0.15s;
 }
 .skip-link:focus {
   top: 14px;
@@ -343,11 +342,13 @@ em {
   content: '';
   position: absolute;
   left: 0;
-  right: 100%;
+  right: 0;
   bottom: 0;
   height: 1.5px;
   background: var(--stamp);
-  transition: right 0.2s ease;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
 }
 .nav-links > a:hover,
 .nav-links > a[aria-current='page'] {
@@ -355,7 +356,7 @@ em {
 }
 .nav-links > a:hover::after,
 .nav-links > a[aria-current='page']::after {
-  right: 0;
+  transform: scaleX(1);
 }
 .nav-links .btn {
   margin-left: 4px;
@@ -535,7 +536,7 @@ em {
   font-weight: 700;
   color: var(--blue);
   border-bottom: 1px solid rgba(43, 84, 118, 0.4);
-  padding-bottom: 1px;
+  padding-block: 2px 1px;
   transition: color 0.15s, border-color 0.15s;
 }
 .text-link:hover {
@@ -861,7 +862,7 @@ em {
 }
 .mini-tag--locked {
   color: var(--stamp);
-  border-color: rgba(181, 74, 50, 0.55);
+  border-color: rgba(166, 61, 40, 0.55);
   background: var(--stamp-soft);
 }
 .mini-foot {
@@ -1101,11 +1102,6 @@ em {
   flex-direction: column;
   min-height: 252px;
   padding: 22px 24px 20px;
-  transition: transform 0.2s ease, filter 0.2s ease;
-}
-.feature:hover {
-  transform: translate(-2px, -2px);
-  filter: drop-shadow(7px 7px 0 rgba(29, 36, 42, 0.17));
 }
 .feature--wide {
   grid-column: span 7;
@@ -1255,7 +1251,7 @@ em {
 }
 .chip--danger {
   color: var(--stamp);
-  border-color: rgba(181, 74, 50, 0.55);
+  border-color: rgba(166, 61, 40, 0.55);
   background: var(--stamp-soft);
 }
 .viz-seal {
@@ -2730,7 +2726,7 @@ em {
   clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 0 100%);
 }
 .hero-beta-sep {
-  color: var(--rule-strong);
+  color: var(--muted);
 }
 .hero-beta .px {
   margin-right: 2px;
